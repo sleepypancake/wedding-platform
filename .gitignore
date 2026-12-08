@@ -1,0 +1,69 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+
+# Environments
+.venv/
+venv/
+env/
+.env
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+
+
+docs/.obsidian/
+
+# ============================================
+# ИИ-агентское дерьмо
+# ============================================
+# Конфиги поддерживаемых агентов (Cline, Claude Code, Codex, OpenCode) сюда НЕ
+# добавляем — init-project.sh складывает их в managed-блок в конце этого файла
+# (см. маркеры "# === AI agents config ... ==="; отключается --no-gitignore-agents).
+# Ниже — прочие AI-инструменты, конфиги которых шаблон не генерирует.
+
+# Cursor
+.cursor/
+.cursorignore
+*.cursorindex
+
+# ChatGPT (сохранения, контекст, экспорт)
+.chatgpt/
+*.chatgpt.json
+*.chatgpt.log
+chatgpt_export_*.html
+
+# LangChain, LlamaIndex и подобные
+.langchain/
+.llamaindex/
+*.chaincache
+
+# Общие файлы сессий ИИ
+.ai/
+.ai_cache/
+*.ai_session
+*.ai_context
+*.ai_output
+
+# Файлы, содержащие результаты генерации или промпты
+*.ai_prompt.txt
+*.ai_output.txt
+*.generated_by_ai
+*.ai_review.txt
+
+# Синхронизация шаблона (sidecar-ы конфликтов/предложений и кэш синка)
+*.sync-conflict
+*.template-proposed
+.template-cache/
