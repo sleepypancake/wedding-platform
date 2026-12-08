@@ -1,7 +1,7 @@
 ---
 title: "Решения дизайн-слоя"
 tags:
-  - <project>
+  - wedding-platform
   - дизайн
   - решения
 category: index

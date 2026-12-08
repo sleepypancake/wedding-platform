@@ -1,3 +1,18 @@
+# Node.js / Next.js / тесты
+node_modules/
+.next/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+*.log
+
+# Секреты и локальные настройки
+.env.*
+!.env.example
+*.pem
+.claude/settings.local.json
+
 # Python
 __pycache__/
 *.py[cod]

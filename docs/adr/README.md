@@ -1,7 +1,7 @@
 ---
 title: "ADR — решения сессий (Act)"
 tags:
-  - <project>
+  - wedding-platform
   - adr
   - документация
 aliases:
@@ -29,7 +29,7 @@ title: "ADR-2026-11-17: Тема сессии"
 date: 2026-11-17
 status: accepted
 tags:
-  - <project>
+  - wedding-platform
   - adr
   - <тема>
 ---

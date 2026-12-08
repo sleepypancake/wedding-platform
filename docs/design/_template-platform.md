@@ -1,7 +1,7 @@
 ---
 title: "Платформа: <platform>"
 tags:
-  - <project>
+  - wedding-platform
   - дизайн
   - платформа
 category: reference

@@ -5,7 +5,7 @@ access: "Все"
 source: "docs/features/_example-feature.md"
 module: ExampleFeature
 tags:
-  - <project>
+  - wedding-platform
   - фича
   - general
 ---

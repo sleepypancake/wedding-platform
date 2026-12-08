@@ -1,18 +1,18 @@
 ---
 title: "Дизайн-слой проекта"
 tags:
-  - <project>
+  - wedding-platform
   - дизайн
 aliases:
   - "Дизайн"
   - "UI"
 category: index
-platforms: []          # заполнить: web, ios, android, ...
+platforms: [web]
 conformance: {}        # map: платформа → решение проекта
 themes: []             # заполнить: light, dark, ...
 tokens: {}             # пути к файлам; в артефактах tokens — имена
-owner: <role>
-updated: "YYYY-MM-DD"
+owner: "PLATFORM_ADMIN"
+updated: "2026-12-08"
 ---
 
 # Дизайн-слой проекта

@@ -1,7 +1,7 @@
 ---
 title: "Sequence-диаграммы"
 tags:
-  - <project>
+  - wedding-platform
   - диаграммы
   - sequence
 aliases:
@@ -30,12 +30,6 @@ category: diagrams
 
 ---
 
-## 2. <Фича 1> (<краткое описание>)
+## Диаграммы фич
 
-![[<feature-1>#Sequence-диаграмма]]
-
----
-
-## 3. <Фича 2> (<краткое описание>)
-
-![[<feature-2>#Sequence-диаграмма]]
+Пока нет: фичи не реализованы.

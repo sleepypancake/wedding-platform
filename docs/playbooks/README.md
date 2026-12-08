@@ -20,7 +20,7 @@ title: "Короткое название"
 description: "Когда применять и какой результат"
 scope: generic   # generic — кандидат в шаблон | project — только этот проект
 tags:
-  - <project>
+  - wedding-platform
   - playbook
   - <тема>
 ---

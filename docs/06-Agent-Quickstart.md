@@ -1,7 +1,7 @@
 ---
 title: "Agent Quickstart"
 tags:
-  - <project>
+  - wedding-platform
   - agent-context
   - quickstart
 aliases:
@@ -23,29 +23,16 @@ category: quickstart
 
 ## Что делает проект
 
-<project> — <краткое описание: тип приложения, основное назначение, ключевые внешние системы>.
+Wedding Platform — сайты-приглашения на свадьбу: общий API (NestJS, PostgreSQL)
+и админка (React + Vite), у каждой свадьбы — свой фронтенд на Next.js.
+**Код ещё не создан.**
 
 ---
 
 ## Структура проекта
 
-> Стек: Node.js 20+. Имена файлов и команды подставлены из профиля стека (`templates/stacks/*.env`); стек-специфика — в специализации стека в конце `AGENTS.md`; расширенные конвенции — в справочнике стека `docs/stacks/` (доставляется, если у стека есть подробное приложение).
-
-```
-index.js          # Точка входа
-config.js          # Конфигурация и ENV
-utils.js           # Утилиты
-<module>.js   # Описание модуля
-features/                # Фичи / модули
-  ├── <feature_a>.js
-  └── <feature_b>.js
-tests/                    # Unit-тесты
-```
-
-> Подробнее: [[01-Архитектура]]
-
-> [!info] Multi-repo workspace
-> Много-модульный проект (фронт, бэкенд, мобайл, боты — отдельные git-репозитории): доки, скрипты и `kits/` — в корне workspace, код — в подпроектах (там допустимы свои `AGENTS.md`, `docs/`, `kits/`). Аудит и команды коммита — плейбук `docs/playbooks/monorepo-docs.md`; роли `repo-coordinator` и `docs-writer`.
+`apps/api`, `apps/admin`, `sites/<свадьба>`, `packages/` (pnpm workspaces,
+Node.js 24). Подробнее: [[01-Архитектура]]. Решения — `docs/adr/`.
 
 ---
 
@@ -76,15 +63,14 @@ Git push из Docker Sandbox (`sbx`) идёт через SSH-agent forwarding �
 ## Тестирование
 
 ```bash
-npm test           # краткий вывод
-npm test -- --verbose   # расширенный вывод
+pnpm test
 ```
 
 > [!important]
-> Каждая новая фича сопровождается unit-тестами. Правила проверки кода (запрет
-> прямого запуска интерпретатора, изоляция от `.env`), ENV и Sequence-диаграммы —
-> в `AGENTS.md` («Проверка кода», «Плейбуки и проектные ассеты»): ENV читается
-> через `process.env.NAME ?? default`, код переживает необъявленную ENV.
+> Каждая новая фича сопровождается unit-тестами (Vitest; сценарии в браузере —
+> Playwright). Правила проверки кода, ENV и Sequence-диаграммы — в `AGENTS.md`
+> («Проверка кода», «Плейбуки и проектные ассеты»): ENV читается через
+> `process.env.NAME ?? default`, код переживает необъявленную ENV.
 
 ---
 

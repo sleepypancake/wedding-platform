@@ -3,7 +3,7 @@ title: "Пример плана — Добавление кэширования"
 date: 2026-01-15
 status: draft
 tags:
-  - <project>
+  - wedding-platform
   - план
   - cache
 ---
@@ -22,7 +22,7 @@ Worktree: `plan/add-caching`
 ## Предусловия
 
 - [ ] Прочитан [[../01-Архитектура]] (структура проекта, паттерны)
-- [ ] `npm test` зелёный на `main`
+- [ ] `pnpm test` зелёный на `main`
 
 ---
 
