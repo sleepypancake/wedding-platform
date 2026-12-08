@@ -107,6 +107,7 @@ describe('Семьи и гости', () => {
           firstName: 'Пётр',
           lastName: null,
           isChild: false,
+          plusOneAllowed: false,
           notes: null,
         },
       ],
@@ -228,6 +229,63 @@ describe('Семьи и гости', () => {
     ).toBe(409);
     expect((await addGuest()).status).toBe(201);
     expect((await addGuest()).status).toBe(409);
+  });
+});
+
+describe('«+1»', () => {
+  const solo = async (name = 'Олег') =>
+    (await createHousehold({ name, guests: [{ firstName: name, plusOneAllowed: true }] })).body;
+  const flags = async (householdId: string) =>
+    (await list()).body
+      .find(({ id }) => id === householdId)
+      ?.guests.map(({ plusOneAllowed }) => plusOneAllowed);
+
+  it('разрешается гостю, который в семье один, и снимается', async () => {
+    const household = await solo();
+    expect(household.guests[0]?.plusOneAllowed).toBe(true);
+
+    const patched = await send<Guest>('couple', guestPath(household.guests[0]!.id), 'PATCH', {
+      plusOneAllowed: false,
+    });
+    expect(patched.body.plusOneAllowed).toBe(false);
+  });
+
+  it('семье из нескольких человек не даётся', async () => {
+    const { body } = await createHousehold({
+      name: 'Михаил & Анна',
+      guests: [{ firstName: 'Михаил', plusOneAllowed: true }, { firstName: 'Анна' }],
+    });
+    expect(body.guests.map(({ plusOneAllowed }) => plusOneAllowed)).toEqual([false, false]);
+
+    const patched = await send<Guest>('couple', guestPath(body.guests[0]!.id), 'PATCH', {
+      plusOneAllowed: true,
+    });
+    expect(patched.body.plusOneAllowed).toBe(false);
+  });
+
+  it('снимается, когда в семью добавляют второго человека', async () => {
+    const household = await solo();
+
+    const added = await send<Guest>('couple', `${householdPath(household.id)}/guests`, 'POST', {
+      firstName: 'Анна',
+      plusOneAllowed: true,
+    });
+
+    expect(added.body.plusOneAllowed).toBe(false);
+    expect(await flags(household.id)).toEqual([false, false]);
+  });
+
+  it('снимается при переносе в чужую семью и остаётся при переносе в пустую', async () => {
+    const first = await solo('Олег');
+    const second = await solo('Анна');
+    const empty = (await createHousehold({ name: 'Пустая' })).body;
+    const guest = first.guests[0]!;
+    const move = (householdId: string) =>
+      send<Guest>('couple', guestPath(guest.id), 'PATCH', { householdId });
+
+    expect((await move(empty.id)).body.plusOneAllowed).toBe(true);
+    expect((await move(second.id)).body.plusOneAllowed).toBe(false);
+    expect(await flags(second.id)).toEqual([false, false]);
   });
 });
 

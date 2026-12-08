@@ -314,16 +314,18 @@ model Household {
 }
 
 model Guest {
-  id          String    @id @default(uuid()) @db.Uuid
-  weddingId   String    @db.Uuid
-  householdId String    @db.Uuid
-  firstName   String
-  lastName    String?
-  isChild     Boolean   @default(false)
-  birthDate   DateTime? @db.Date
-  notes       String?
-  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
-  updatedAt   DateTime  @updatedAt @db.Timestamptz(3)
+  id             String    @id @default(uuid()) @db.Uuid
+  weddingId      String    @db.Uuid
+  householdId    String    @db.Uuid
+  firstName      String
+  lastName       String?
+  isChild        Boolean   @default(false)
+  // только у гостя, который в семье один; следит API
+  plusOneAllowed Boolean   @default(false)
+  birthDate      DateTime? @db.Date
+  notes          String?
+  createdAt      DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @db.Timestamptz(3)
 
   wedding     Wedding             @relation(fields: [weddingId], references: [id], onDelete: Cascade)
   household   Household           @relation(fields: [householdId, weddingId], references: [id, weddingId], onDelete: Cascade)

@@ -11,14 +11,18 @@ import {
 import {
   createGuestRequestSchema,
   createHouseholdRequestSchema,
+  GUESTS_PER_REQUEST_LIMIT,
+  type CreateHouseholdRequest,
   type Guest,
   type Household,
 } from '@wedding/contracts';
+import { useRef, useState } from 'react';
 import { apiClient } from '@/api';
 import { ConfirmDialog, FormDialog } from '@/components/dialogs';
 import { CheckboxField, SelectField, TextAreaField, TextField } from '@/components/fields';
+import { Button } from '@/components/ui/button';
 import { errorMessage } from '@/lib/error-message';
-import { guestName, soloHouseholdName } from '@/lib/guest-list';
+import { familyName, guestName, soloHouseholdName } from '@/lib/guest-list';
 import { formValues, useValidation } from '@/lib/use-validation';
 import { useWedding } from '@/pages/wedding/wedding-context';
 
@@ -46,7 +50,14 @@ export function GuestDialogs({
     case 'add-member':
       return <AddToHousehold household={dialog.household} onClose={onClose} />;
     case 'edit-guest':
-      return <EditGuest guest={dialog.guest} households={households} onClose={onClose} />;
+      return (
+        <EditGuest
+          guest={dialog.guest}
+          alone={dialog.household.guests.length === 1}
+          households={households}
+          onClose={onClose}
+        />
+      );
     case 'delete-guest':
       return <DeleteGuest household={dialog.household} guest={dialog.guest} onClose={onClose} />;
     case 'delete-household':
@@ -87,11 +98,28 @@ type GuestValidation = ReturnType<typeof useValidation<keyof typeof GUEST_MESSAG
 
 function readGuest(form: HTMLFormElement) {
   const { firstName, lastName, notes, isChild } = formValues(form);
+  // галочки «+1» нет у гостя из семьи в несколько человек
+  const plusOne = form.elements.namedItem('plusOneAllowed') as HTMLInputElement | null;
 
-  return { firstName, lastName, notes, isChild: isChild !== undefined };
+  return {
+    firstName,
+    lastName,
+    notes,
+    isChild: isChild !== undefined,
+    ...(plusOne ? { plusOneAllowed: plusOne.checked } : {}),
+  };
 }
 
-function GuestFields({ guest, validation }: { guest?: Guest; validation: GuestValidation }) {
+function GuestFields({
+  guest,
+  plusOne,
+  validation,
+}: {
+  guest?: Guest;
+  // «+1» бывает только у гостя, который в семье один
+  plusOne: boolean;
+  validation: GuestValidation;
+}) {
   return (
     <>
       <TextField
@@ -110,6 +138,13 @@ function GuestFields({ guest, validation }: { guest?: Guest; validation: GuestVa
         error={validation.error('lastName')}
       />
       <CheckboxField name="isChild" label="Ребёнок" defaultChecked={guest?.isChild} />
+      {plusOne && (
+        <CheckboxField
+          name="plusOneAllowed"
+          label="Может прийти с +1"
+          defaultChecked={guest?.plusOneAllowed}
+        />
+      )}
       <TextAreaField
         name="notes"
         label="Заметка"
@@ -142,7 +177,7 @@ function AddSoloGuest({ onClose }: Props) {
         );
       }}
     >
-      <GuestFields validation={validation} />
+      <GuestFields plusOne validation={validation} />
     </FormDialog>
   );
 }
@@ -166,16 +201,17 @@ function AddToHousehold({ household, onClose }: Props & { household: Household }
         create.mutate({ path: { weddingId, householdId: household.id }, body }, closeOnSuccess);
       }}
     >
-      <GuestFields validation={validation} />
+      <GuestFields plusOne={household.guests.length === 0} validation={validation} />
     </FormDialog>
   );
 }
 
 function EditGuest({
   guest,
+  alone,
   households,
   onClose,
-}: Props & { guest: Guest; households: Household[] }) {
+}: Props & { guest: Guest; alone: boolean; households: Household[] }) {
   const { weddingId, options, closeOnSuccess } = useListChange({ onClose });
   const validation = useValidation(GUEST_MESSAGES);
   const update = useMutation({ ...updateGuestMutation({ client: apiClient }), ...options });
@@ -200,7 +236,7 @@ function EditGuest({
         );
       }}
     >
-      <GuestFields guest={guest} validation={validation} />
+      <GuestFields guest={guest} plusOne={alone} validation={validation} />
       <SelectField
         name="householdId"
         label="Семья"
@@ -218,33 +254,152 @@ const HOUSEHOLD_MESSAGES = {
   notes: 'Заметка не длиннее 1000 символов',
 };
 
+// Поля людей новой семьи: имя поля — «firstName-<номер строки>»
+function PeopleFields({
+  rows,
+  onChange,
+  error,
+}: {
+  rows: number[];
+  onChange: (rows: number[]) => void;
+  error: (field: string) => string | undefined;
+}) {
+  const addButton = useRef<HTMLButtonElement>(null);
+  // номера не повторяются, иначе новая строка унаследовала бы ошибку удалённой
+  const nextRow = useRef(rows.length);
+
+  return (
+    <>
+      {rows.map((row, index) => (
+        <fieldset key={row} className="flex flex-col gap-2 rounded-lg border p-3">
+          <legend className="px-1 font-medium">Гость {index + 1}</legend>
+          <TextField
+            name={`firstName-${row}`}
+            label="Имя"
+            autoComplete="off"
+            error={error(`firstName-${row}`)}
+          />
+          <TextField
+            name={`lastName-${row}`}
+            label="Фамилия"
+            autoComplete="off"
+            error={error(`lastName-${row}`)}
+          />
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <CheckboxField name={`isChild-${row}`} label="Ребёнок" />
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              aria-label={`Убрать гостя ${index + 1}`}
+              onClick={() => {
+                onChange(rows.filter((other) => other !== row));
+                // кнопка исчезает вместе со строкой, фокус не должен потеряться
+                addButton.current?.focus();
+              }}
+            >
+              Убрать
+            </Button>
+          </div>
+        </fieldset>
+      ))}
+      <Button
+        ref={addButton}
+        type="button"
+        variant="outline"
+        className="self-start aria-disabled:opacity-50"
+        disabled={rows.length >= GUESTS_PER_REQUEST_LIMIT}
+        // на пределе фокус всё равно должен оставаться на кнопке
+        focusableWhenDisabled
+        onClick={() => onChange([...rows, nextRow.current++])}
+      >
+        Ещё человек
+      </Button>
+    </>
+  );
+}
+
+// пустые строки пропускаются
+function readPeople(form: HTMLFormElement, rows: number[]) {
+  const values = formValues(form);
+
+  return rows
+    .map((row) => ({
+      row,
+      firstName: values[`firstName-${row}`] ?? '',
+      lastName: values[`lastName-${row}`] ?? '',
+      isChild: values[`isChild-${row}`] !== undefined,
+    }))
+    .filter(({ firstName, lastName, isChild }) => firstName.trim() || lastName.trim() || isChild);
+}
+
 function HouseholdForm({ household, onClose }: Props & { household?: Household }) {
   const { weddingId, options, closeOnSuccess } = useListChange({ onClose });
-  const validation = useValidation(HOUSEHOLD_MESSAGES);
+  // два пустых места: семья обычно начинается с пары
+  const [rows, setRows] = useState(household ? [] : [0, 1]);
+  const validation = useValidation<string>({
+    ...HOUSEHOLD_MESSAGES,
+    ...Object.fromEntries(
+      rows.flatMap((row) => [
+        [`firstName-${row}`, GUEST_MESSAGES.firstName],
+        [`lastName-${row}`, GUEST_MESSAGES.lastName],
+      ]),
+    ),
+  });
   const create = useMutation({ ...createHouseholdMutation({ client: apiClient }), ...options });
   const update = useMutation({ ...updateHouseholdMutation({ client: apiClient }), ...options });
+
+  const submit = (form: HTMLFormElement) => {
+    const { name = '', contactPhone, contactEmail, notes } = formValues(form);
+    const people = readPeople(form, rows);
+    const result = createHouseholdRequestSchema.safeParse({
+      name: name.trim() || familyName(people),
+      contactPhone,
+      contactEmail,
+      notes,
+      ...(household ? {} : { guests: people }),
+    });
+
+    if (!result.success) {
+      const fields = result.error.issues.map(({ path }) =>
+        path[0] === 'guests'
+          ? `${String(path[2])}-${people[Number(path[1])]?.row}`
+          : String(path[0]),
+      );
+      const inPeople = fields.filter((field) => field.includes('-'));
+      // пустое название при ошибке в людях не ошибка: оно составится из исправленных имён
+      const rest = fields.filter(
+        (field) => !field.includes('-') && (field !== 'name' || name.trim() || !inPeople.length),
+      );
+      // сначала люди: они в окне выше названия
+      return validation.fail(form, [...inPeople, ...rest]);
+    }
+    validation.fail(form, []);
+
+    const body: CreateHouseholdRequest = result.data;
+    if (household) {
+      update.mutate({ path: { weddingId, householdId: household.id }, body }, closeOnSuccess);
+    } else create.mutate({ path: { weddingId }, body }, closeOnSuccess);
+  };
 
   return (
     <FormDialog
       title={household ? 'Изменить семью' : 'Новая семья'}
+      description={household ? undefined : 'Одно приглашение на всех, кого здесь впишете'}
       submitLabel={household ? 'Сохранить' : 'Добавить'}
       pending={create.isPending || update.isPending}
       error={failure(create.error ?? update.error)}
       onClose={onClose}
-      onSubmit={(form) => {
-        const body = validation.validate(form, createHouseholdRequestSchema, formValues(form));
-        if (!body) return;
-        if (household) {
-          update.mutate({ path: { weddingId, householdId: household.id }, body }, closeOnSuccess);
-        } else create.mutate({ path: { weddingId }, body }, closeOnSuccess);
-      }}
+      onSubmit={submit}
     >
+      {!household && <PeopleFields rows={rows} onChange={setRows} error={validation.error} />}
       <TextField
         name="name"
         label="Название семьи"
-        required
+        required={Boolean(household)}
         autoComplete="off"
         defaultValue={household?.name}
+        hint={household ? undefined : 'Если не заполнить, составится из имён: «Михаил & Анна»'}
         error={validation.error('name')}
       />
       <TextField

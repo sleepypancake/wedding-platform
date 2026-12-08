@@ -583,6 +583,7 @@ export type ListHouseholdsResponses = {
             firstName: string;
             lastName: string | null;
             isChild: boolean;
+            plusOneAllowed: boolean;
             notes: string | null;
         }>;
     }>;
@@ -600,6 +601,7 @@ export type CreateHouseholdData = {
             firstName: string;
             lastName?: string | null;
             isChild?: boolean;
+            plusOneAllowed?: boolean;
             notes?: string | null;
         }>;
     };
@@ -645,6 +647,7 @@ export type CreateHouseholdResponses = {
             firstName: string;
             lastName: string | null;
             isChild: boolean;
+            plusOneAllowed: boolean;
             notes: string | null;
         }>;
     };
@@ -732,6 +735,7 @@ export type UpdateHouseholdResponses = {
             firstName: string;
             lastName: string | null;
             isChild: boolean;
+            plusOneAllowed: boolean;
             notes: string | null;
         }>;
     };
@@ -744,6 +748,7 @@ export type CreateGuestData = {
         firstName: string;
         lastName?: string | null;
         isChild?: boolean;
+        plusOneAllowed?: boolean;
         notes?: string | null;
     };
     path: {
@@ -783,6 +788,7 @@ export type CreateGuestResponses = {
         firstName: string;
         lastName: string | null;
         isChild: boolean;
+        plusOneAllowed: boolean;
         notes: string | null;
     };
 };
@@ -828,6 +834,7 @@ export type UpdateGuestData = {
         firstName?: string;
         lastName?: string | null;
         isChild?: boolean;
+        plusOneAllowed?: boolean;
         notes?: string | null;
         householdId?: string;
     };
@@ -864,6 +871,7 @@ export type UpdateGuestResponses = {
         firstName: string;
         lastName: string | null;
         isChild: boolean;
+        plusOneAllowed: boolean;
         notes: string | null;
     };
 };

@@ -7,6 +7,14 @@ export const guestName = ({ firstName, lastName }: Pick<Guest, 'firstName' | 'la
 export const soloHouseholdName = (guest: { firstName: string; lastName?: string | null }) =>
   [guest.firstName, guest.lastName].filter(Boolean).join(' ').slice(0, HOUSEHOLD_NAME_MAX_LENGTH);
 
+// название семьи, если его не вписали: «Михаил & Анна»
+export const familyName = (guests: { firstName: string }[]) =>
+  guests
+    .map(({ firstName }) => firstName.trim())
+    .filter(Boolean)
+    .join(' & ')
+    .slice(0, HOUSEHOLD_NAME_MAX_LENGTH);
+
 // ё и е при поиске не различаются
 const normalize = (text: string) => text.trim().toLowerCase().replaceAll('ё', 'е');
 

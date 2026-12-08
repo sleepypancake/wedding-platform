@@ -20,6 +20,7 @@ const guestSelect = {
   firstName: true,
   lastName: true,
   isChild: true,
+  plusOneAllowed: true,
   notes: true,
 } satisfies Prisma.GuestSelect;
 
@@ -59,8 +60,11 @@ export class GuestsService {
       }
       await this.checkGuestLimit(tx, weddingId, guests.length);
 
+      const people =
+        guests.length > 1 ? guests.map((guest) => ({ ...guest, plusOneAllowed: false })) : guests;
+
       return tx.household.create({
-        data: { ...household, weddingId, guests: { create: guests } },
+        data: { ...household, weddingId, guests: { create: people } },
         select: householdSelect,
       });
     });
@@ -92,24 +96,37 @@ export class GuestsService {
         await this.checkHousehold(tx, weddingId, householdId);
         await this.checkGuestLimit(tx, weddingId, 1);
 
-        return tx.guest.create({
+        const { id } = await tx.guest.create({
           data: { ...data, weddingId, householdId },
-          select: guestSelect,
+          select: { id: true },
         });
+        await this.keepPlusOneForSoleGuest(tx, weddingId, householdId);
+
+        return tx.guest.findUniqueOrThrow({ where: { id }, select: guestSelect });
       });
 
     // семью могли удалить после проверки: её удаление блокировки не берёт
     return mapPrismaErrors(create, { P2003: householdNotFound });
   }
 
-  async updateGuest(weddingId: string, id: string, data: UpdateGuestRequest): Promise<Guest> {
-    if (data.householdId) await this.checkHousehold(this.prisma, weddingId, data.householdId);
+  updateGuest(weddingId: string, id: string, data: UpdateGuestRequest): Promise<Guest> {
+    const update = () =>
+      this.prisma.$transaction(async (tx) => {
+        // состав семьи не должен меняться, пока решается судьба «+1»
+        await this.lockWedding(tx, weddingId);
+        if (data.householdId) await this.checkHousehold(tx, weddingId, data.householdId);
+        const { householdId } = await tx.guest.update({
+          where: { id, weddingId },
+          data,
+          select: { householdId: true },
+        });
+        await this.keepPlusOneForSoleGuest(tx, weddingId, householdId);
 
-    return mapPrismaErrors(
-      () => this.prisma.guest.update({ where: { id, weddingId }, data, select: guestSelect }),
-      // семью могли удалить после проверки
-      { P2025: guestNotFound, P2003: householdNotFound },
-    );
+        return tx.guest.findUniqueOrThrow({ where: { id }, select: guestSelect });
+      });
+
+    // семью могли удалить после проверки
+    return mapPrismaErrors(update, { P2025: guestNotFound, P2003: householdNotFound });
   }
 
   async deleteGuest(weddingId: string, id: string): Promise<void> {
@@ -130,7 +147,21 @@ export class GuestsService {
     if (!household) throw householdNotFound();
   }
 
+  // «+1» остаётся только у гостя, который в семье один
+  private async keepPlusOneForSoleGuest(
+    tx: Prisma.TransactionClient,
+    weddingId: string,
+    householdId: string,
+  ): Promise<void> {
+    if ((await tx.guest.count({ where: { weddingId, householdId } })) < 2) return;
+    await tx.guest.updateMany({
+      where: { weddingId, householdId, plusOneAllowed: true },
+      data: { plusOneAllowed: false },
+    });
+  }
+
   // одновременные добавления ждут друг друга, иначе лимит можно перешагнуть
+  // (и изменения гостей: иначе «+1» мог бы остаться в семье из двух)
   private async lockWedding(tx: Prisma.TransactionClient, weddingId: string): Promise<void> {
     await tx.$queryRaw`SELECT 1 FROM "Wedding" WHERE "id" = ${weddingId}::uuid FOR NO KEY UPDATE`;
   }

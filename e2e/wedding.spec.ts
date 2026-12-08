@@ -125,6 +125,16 @@ test('свадьба → участник → пароль по ссылке →
   await dialog(member).getByRole('button', { name: 'Удалить' }).click();
   await expect(member.getByText('Гостей: 1, из них детей: 0. Семей: 1')).toBeVisible();
 
+  // семья сразу с людьми: название составляется из имён
+  await button(member, 'Добавить семью').click();
+  const person = (number: number) => member.getByRole('group', { name: `Гость ${number}` });
+  await person(1).getByLabel('Имя').fill('Михаил');
+  await person(2).getByLabel('Имя').fill('Анна');
+  await expectNoSidewaysScroll(member);
+  await button(member, 'Добавить').click();
+  await expect(member.getByRole('heading', { name: 'Михаил & Анна' })).toBeVisible();
+  await expect(member.getByText('Гостей: 3, из них детей: 0. Семей: 2')).toBeVisible();
+
   // ссылка одноразовая
   await member.goto('about:blank');
   await member.goto(link);

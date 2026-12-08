@@ -24,6 +24,7 @@ const guest = (id: string, firstName: string, householdId: string, isChild = fal
   firstName,
   lastName: null,
   isChild,
+  plusOneAllowed: false,
   notes: null,
 });
 
@@ -168,7 +169,15 @@ describe('Список гостей', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(await api.sent(`POST ${API}/households`)).toEqual({
       name: 'Анна Белова',
-      guests: [{ firstName: 'Анна', lastName: 'Белова', isChild: true, notes: null }],
+      guests: [
+        {
+          firstName: 'Анна',
+          lastName: 'Белова',
+          isChild: true,
+          plusOneAllowed: false,
+          notes: null,
+        },
+      ],
     });
   });
 
@@ -226,6 +235,133 @@ describe('Список гостей', () => {
     fireEvent.click(await button('Удалить: Олег'));
 
     expect(await dialog()).toHaveTextContent('Семья «Орловы» останется без гостей');
+  });
+});
+
+describe('Новая семья и «+1»', () => {
+  const open = async (list: Household[] = []) => {
+    const api = stubApi({
+      ...signedIn(),
+      [LIST]: json(list),
+      [`POST ${API}/households`]: json(households[0], 201),
+      [`PATCH ${API}/guests/g3`]: json(households[1]!.guests[0]),
+    });
+    renderAt(PAGE);
+    await button('Добавить семью');
+    return api;
+  };
+  const person = (number: number) => within(screen.getByRole('group', { name: `Гость ${number}` }));
+  const name = (number: number, value: string) =>
+    fireEvent.change(person(number).getByLabelText('Имя'), { target: { value } });
+
+  it('людей вписывают сразу, а название составляется из имён', async () => {
+    const api = await open();
+    fireEvent.click(await button('Добавить семью'));
+    await dialog();
+
+    name(1, 'Михаил');
+    name(2, 'Анна');
+    fireEvent.click(await button('Ещё человек'));
+    name(3, 'Петя');
+    fireEvent.click(person(3).getByRole('checkbox', { name: 'Ребёнок' }));
+    fireEvent.click(await button('Ещё человек'));
+    expect(screen.queryByRole('checkbox', { name: 'Может прийти с +1' })).toBeNull();
+    fireEvent.click(await button('Добавить'));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(await api.sent(`POST ${API}/households`)).toMatchObject({
+      name: 'Михаил & Анна & Петя',
+      guests: [
+        { firstName: 'Михаил', isChild: false },
+        { firstName: 'Анна', isChild: false },
+        { firstName: 'Петя', isChild: true },
+      ],
+    });
+  });
+
+  it('убранный и незаполненный не отправляются, вписанное название сохраняется', async () => {
+    const api = await open();
+    fireEvent.click(await button('Добавить семью'));
+    await dialog();
+
+    name(1, 'Лишний');
+    fireEvent.click(await button('Убрать гостя 1'));
+    expect(screen.getByRole('button', { name: 'Ещё человек' })).toHaveFocus();
+    type('Название семьи', 'Орловы');
+    fireEvent.click(await button('Добавить'));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(await api.sent(`POST ${API}/households`)).toMatchObject({ name: 'Орловы', guests: [] });
+  });
+
+  it('человека без имени не отправляет и переходит к его полю', async () => {
+    const api = await open();
+    fireEvent.click(await button('Добавить семью'));
+    await dialog();
+
+    fireEvent.click(person(2).getByRole('checkbox', { name: 'Ребёнок' }));
+    fireEvent.click(await button('Добавить'));
+
+    expect(person(2).getByLabelText('Имя')).toHaveFocus();
+    expect(person(2).getByLabelText('Имя')).toHaveAccessibleDescription(
+      'Введите имя, не длиннее 100 символов',
+    );
+    expect(api.requests.some(({ method }) => method === 'POST')).toBe(false);
+  });
+
+  it('не винит название, пока не хватает имени, и не переносит ошибку на новую строку', async () => {
+    await open();
+    fireEvent.click(await button('Добавить семью'));
+    await dialog();
+
+    fireEvent.click(person(2).getByRole('checkbox', { name: 'Ребёнок' }));
+    fireEvent.click(await button('Добавить'));
+    expect(screen.getByLabelText('Название семьи')).not.toBeInvalid();
+
+    fireEvent.click(await button('Убрать гостя 2'));
+    fireEvent.click(await button('Ещё человек'));
+    expect(person(2).getByLabelText('Имя')).not.toBeInvalid();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('на пределе людей не добавляет и не теряет фокус', async () => {
+    await open();
+    fireEvent.click(await button('Добавить семью'));
+    await dialog();
+    const more = await button('Ещё человек');
+    for (let count = 2; count < 20; count += 1) fireEvent.click(more);
+
+    expect(more).toHaveAttribute('aria-disabled', 'true');
+    fireEvent.click(more);
+    expect(screen.getAllByRole('group', { name: /^Гость \d+$/ })).toHaveLength(20);
+    fireEvent.click(screen.getByRole('button', { name: 'Убрать гостя 20' }));
+    expect(more).toHaveFocus();
+  });
+
+  it('«+1» есть у гостя, который в семье один, и виден в списке', async () => {
+    const alone = structuredClone(households);
+    alone[1]!.guests[0]!.plusOneAllowed = true;
+    const api = await open(alone);
+    expect(screen.getByText('· можно +1')).toBeInTheDocument();
+
+    fireEvent.click(await button('Изменить: Олег'));
+    await dialog();
+    const plusOne = screen.getByRole('checkbox', { name: 'Может прийти с +1' });
+    expect(plusOne).toBeChecked();
+    fireEvent.click(plusOne);
+    fireEvent.click(await button('Сохранить'));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(await api.sent(`PATCH ${API}/guests/g3`)).toMatchObject({ plusOneAllowed: false });
+  });
+
+  it('у гостя из семьи в несколько человек «+1» нет', async () => {
+    await open(households);
+
+    fireEvent.click(await button('Изменить: Алёна'));
+    await dialog();
+
+    expect(screen.queryByRole('checkbox', { name: 'Может прийти с +1' })).toBeNull();
   });
 });
 

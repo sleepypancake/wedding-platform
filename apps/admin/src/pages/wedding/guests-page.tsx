@@ -115,6 +115,9 @@ function HouseholdCard({
                   <TableCell className="break-words whitespace-normal">
                     {guestName(guest)}
                     {guest.isChild && <span className="text-muted-foreground"> · ребёнок</span>}
+                    {guest.plusOneAllowed && (
+                      <span className="text-muted-foreground"> · можно +1</span>
+                    )}
                     {guest.notes && (
                       <span className="block text-muted-foreground">{guest.notes}</span>
                     )}

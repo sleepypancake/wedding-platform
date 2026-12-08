@@ -32,6 +32,8 @@ const guestFields = {
   firstName,
   lastName: optionalText(GUEST_NAME_MAX_LENGTH),
   isChild: z.boolean().optional(),
+  // «может прийти с +1»; действует, только пока гость в семье один
+  plusOneAllowed: z.boolean().optional(),
   notes: optionalText(NOTES_MAX_LENGTH),
 };
 
@@ -69,6 +71,7 @@ export const guestSchema = z.object({
   firstName: z.string(),
   lastName: z.string().nullable(),
   isChild: z.boolean(),
+  plusOneAllowed: z.boolean(),
   notes: z.string().nullable(),
 });
 
