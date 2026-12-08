@@ -4,6 +4,104 @@ export type ClientOptions = {
     baseUrl: string;
 };
 
+export type LoginData = {
+    body: {
+        email: string;
+        password: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/auth/login';
+};
+
+export type LoginErrors = {
+    /**
+     * Неверный email или пароль
+     */
+    401: unknown;
+    /**
+     * Запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Слишком много попыток
+     */
+    429: unknown;
+};
+
+export type LoginResponses = {
+    /**
+     * Вход выполнен
+     */
+    200: {
+        email: string;
+        weddings: Array<{
+            id: string;
+            name: string;
+            slug: string;
+            role: 'COUPLE' | 'PLANNER' | 'PLATFORM_ADMIN';
+            permissions: Array<'wedding.view' | 'settings.edit' | 'content.edit' | 'guests.view' | 'guests.edit' | 'invitations.manage' | 'gallery.manage' | 'site.publish' | 'members.manage'>;
+        }>;
+    };
+};
+
+export type LoginResponse = LoginResponses[keyof LoginResponses];
+
+export type LogoutData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/auth/logout';
+};
+
+export type LogoutErrors = {
+    /**
+     * Запрос с чужого источника
+     */
+    403: unknown;
+};
+
+export type LogoutResponses = {
+    /**
+     * Сессия завершена или её не было
+     */
+    204: void;
+};
+
+export type LogoutResponse = LogoutResponses[keyof LogoutResponses];
+
+export type GetMeData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/auth/me';
+};
+
+export type GetMeErrors = {
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+};
+
+export type GetMeResponses = {
+    /**
+     * Сессия действует
+     */
+    200: {
+        email: string;
+        weddings: Array<{
+            id: string;
+            name: string;
+            slug: string;
+            role: 'COUPLE' | 'PLANNER' | 'PLATFORM_ADMIN';
+            permissions: Array<'wedding.view' | 'settings.edit' | 'content.edit' | 'guests.view' | 'guests.edit' | 'invitations.manage' | 'gallery.manage' | 'site.publish' | 'members.manage'>;
+        }>;
+    };
+};
+
+export type GetMeResponse = GetMeResponses[keyof GetMeResponses];
+
 export type GetHealthData = {
     body?: never;
     path?: never;

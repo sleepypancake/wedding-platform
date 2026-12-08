@@ -3,9 +3,11 @@ import { Test } from '@nestjs/testing';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { AppModule } from '../src/app.module.js';
+import { Public } from '../src/modules/auth/public.decorator.js';
 
 const probeSchema = z.object({ name: z.string().min(1) });
 
+@Public()
 @Controller('probe')
 class ProbeController {
   @Post()

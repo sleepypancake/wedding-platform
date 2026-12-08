@@ -1,19 +1,12 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { ADMIN_URL, SITE_URL } from '../playwright.config';
+import { collectErrors, signIn } from './helpers';
 
-function collectErrors(page: Page): string[] {
-  const errors: string[] = [];
-  page.on('pageerror', (error) => errors.push(error.message));
-  page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(message.text());
-  });
-  return errors;
-}
-
-test('админка открывается и получает ответ API', async ({ page }) => {
+test('админка после входа получает ответ API', async ({ page }) => {
   const errors = collectErrors(page);
 
   await page.goto(ADMIN_URL);
+  await signIn(page);
 
   await expect(page.getByRole('status')).toHaveText('API работает');
   expect(errors).toEqual([]);

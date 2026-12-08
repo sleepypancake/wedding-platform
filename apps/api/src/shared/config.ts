@@ -6,6 +6,11 @@ const configSchema = z.object({
   DATABASE_URL: z
     .url({ protocol: /^postgres(ql)?$/ })
     .default(() => localDatabaseUrl('wedding_dev')),
+  // cookie сессии только по HTTPS; выключается лишь для локальной работы по http (ADR-01)
+  COOKIE_SECURE: z
+    .enum(['true', 'false'])
+    .default('true')
+    .transform((value) => value === 'true'),
 });
 
 export type AppConfig = z.infer<typeof configSchema>;

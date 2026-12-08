@@ -6,7 +6,11 @@ import { testDatabaseUrl } from './test-database-url.js';
 const FOREIGN_KEY_VIOLATION = { code: 'P2003' };
 const UNIQUE_VIOLATION = { code: 'P2002' };
 
-const prisma = new PrismaService({ PORT: 3000, DATABASE_URL: testDatabaseUrl() });
+const prisma = new PrismaService({
+  PORT: 3000,
+  DATABASE_URL: testDatabaseUrl(),
+  COOKIE_SECURE: true,
+});
 const createdWeddingIds: string[] = [];
 
 async function createWedding() {

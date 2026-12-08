@@ -9,6 +9,7 @@ export const SITE_URL = 'http://localhost:3101';
 // Проверяется результат `pnpm build`; запуск целиком — `pnpm test:e2e`.
 export default defineConfig({
   testDir: 'e2e',
+  globalSetup: './e2e/global-setup.ts',
   forbidOnly: Boolean(process.env.CI),
   use: { trace: 'retain-on-failure' },
   projects: [{ name: 'chromium', use: devices['Desktop Chrome'] }],

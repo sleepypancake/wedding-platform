@@ -1,6 +1,6 @@
 {
   "name": "@wedding/api",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -12,6 +12,10 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
     "db:migrate:dev": "prisma migrate dev",
+    "user:create": "nest build && node dist/cli/main.js user:create",
+    "user:password": "nest build && node dist/cli/main.js user:password",
+    "wedding:create": "nest build && node dist/cli/main.js wedding:create",
+    "member:add": "nest build && node dist/cli/main.js member:add",
     "openapi:generate": "nest build && node dist/openapi.js"
   },
   "dependencies": {
@@ -19,6 +23,8 @@
     "@nestjs/core": "12.6.3",
     "@nestjs/platform-express": "12.6.3",
     "@nestjs/swagger": "12.1.3",
+    "@nestjs/throttler": "6.8.0",
+    "@node-rs/argon2": "2.2.2",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
     "@wedding/contracts": "workspace:*",
