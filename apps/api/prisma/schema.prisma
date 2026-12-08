@@ -1,0 +1,517 @@
+// Изменения схемы относительно черновика:
+// docs/plans/project-init/adr/adr-02.md и adr-03.md.
+// Частичные уникальные индексы заданы SQL-миграцией и здесь не видны.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  runtime             = "nodejs"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum WeddingStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+enum PlatformRoleType {
+  PLATFORM_ADMIN
+}
+
+enum WeddingRole {
+  COUPLE
+  PLANNER
+}
+
+enum ModuleKey {
+  RSVP
+  GALLERY
+  GUEST_UPLOADS
+  COUNTDOWN
+  MULTILINGUAL
+  PERSONALIZED_INVITATIONS
+}
+
+enum WebsiteStatus {
+  DRAFT
+  PUBLISHED
+  UNPUBLISHED
+}
+
+enum InvitationStatus {
+  DRAFT
+  SENT
+  OPENED
+  RESPONDED
+  REVOKED
+}
+
+enum RSVPStatus {
+  DRAFT
+  SUBMITTED
+}
+
+enum AttendanceStatus {
+  ACCEPTED
+  DECLINED
+  UNDECIDED
+}
+
+enum QuestionType {
+  TEXT
+  TEXTAREA
+  NUMBER
+  BOOLEAN
+  SINGLE_CHOICE
+  MULTIPLE_CHOICE
+}
+
+enum QuestionScope {
+  HOUSEHOLD
+  GUEST
+}
+
+enum GalleryVisibility {
+  PUBLIC
+  PRIVATE
+  INVITATION_ONLY
+}
+
+enum ModerationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum NotificationStatus {
+  PENDING
+  PROCESSING
+  SENT
+  FAILED
+}
+
+enum DeliveryStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+enum NotificationChannel {
+  TELEGRAM
+  EMAIL
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @db.Timestamptz(3)
+
+  platformRoles PlatformRole[]
+  memberships   WeddingMember[]
+  sessions      Session[]
+}
+
+// Серверные сессии админки (httpOnly-cookie)
+model Session {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  tokenHash String   @unique
+  expiresAt DateTime @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model PlatformRole {
+  id        String           @id @default(uuid()) @db.Uuid
+  userId    String           @db.Uuid
+  role      PlatformRoleType
+  createdAt DateTime         @default(now()) @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, role])
+}
+
+model Wedding {
+  id        String        @id @default(uuid()) @db.Uuid
+  name      String
+  slug      String        @unique
+  status    WeddingStatus @default(DRAFT)
+  createdAt DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime      @updatedAt @db.Timestamptz(3)
+
+  settings WeddingSettings?
+  members  WeddingMember[]
+  modules  WeddingModule[]
+  website  WeddingWebsite?
+
+  households    Household[]
+  guests        Guest[]
+  invitations   Invitation[]
+  questions     RSVPQuestion[]
+  mediaAssets   MediaAsset[]
+  galleries     Gallery[]
+  notifications Notification[]
+
+  @@index([status])
+}
+
+model WeddingMember {
+  id        String      @id @default(uuid()) @db.Uuid
+  weddingId String      @db.Uuid
+  userId    String      @db.Uuid
+  role      WeddingRole
+  createdAt DateTime    @default(now()) @db.Timestamptz(3)
+
+  wedding Wedding @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([weddingId, userId])
+  @@index([userId])
+}
+
+model WeddingSettings {
+  weddingId String    @id @db.Uuid
+  eventDate DateTime? @db.Timestamptz(3)
+  timezone  String    @default("Asia/Yerevan")
+  settings  Json      @default("{}")
+  updatedAt DateTime  @updatedAt @db.Timestamptz(3)
+
+  wedding Wedding @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+}
+
+model WeddingModule {
+  id        String    @id @default(uuid()) @db.Uuid
+  weddingId String    @db.Uuid
+  moduleKey ModuleKey
+  enabled   Boolean   @default(true)
+  config    Json      @default("{}")
+
+  wedding Wedding @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+
+  @@unique([weddingId, moduleKey])
+}
+
+model WeddingWebsite {
+  id          String        @id @default(uuid()) @db.Uuid
+  weddingId   String        @unique @db.Uuid
+  status      WebsiteStatus @default(DRAFT)
+  frontendKey String
+  themeKey    String?
+  createdAt   DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime      @updatedAt @db.Timestamptz(3)
+
+  wedding Wedding         @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+  pages   WebsitePage[]
+  locales WebsiteLocale[]
+  domains Domain[]
+}
+
+model WebsitePage {
+  id          String  @id @default(uuid()) @db.Uuid
+  websiteId   String  @db.Uuid
+  pageKey     String
+  isPublished Boolean @default(false)
+  sortOrder   Int     @default(0)
+
+  website  WeddingWebsite   @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  sections WebsiteSection[]
+
+  @@unique([websiteId, pageKey])
+}
+
+model WebsiteSection {
+  id         String  @id @default(uuid()) @db.Uuid
+  pageId     String  @db.Uuid
+  sectionKey String
+  type       String
+  content    Json    @default("{}")
+  sortOrder  Int     @default(0)
+  isVisible  Boolean @default(true)
+
+  page         WebsitePage          @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  translations WebsiteTranslation[]
+
+  @@unique([pageId, sectionKey])
+}
+
+model WebsiteLocale {
+  id        String  @id @default(uuid()) @db.Uuid
+  websiteId String  @db.Uuid
+  locale    String
+  isDefault Boolean @default(false)
+
+  website WeddingWebsite @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+
+  @@unique([websiteId, locale])
+}
+
+model WebsiteTranslation {
+  id        String @id @default(uuid()) @db.Uuid
+  sectionId String @db.Uuid
+  locale    String
+  content   Json
+
+  section WebsiteSection @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+
+  @@unique([sectionId, locale])
+}
+
+model Domain {
+  id         String    @id @default(uuid()) @db.Uuid
+  websiteId  String    @db.Uuid
+  hostname   String    @unique
+  isPrimary  Boolean   @default(false)
+  verifiedAt DateTime? @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+
+  website WeddingWebsite @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+}
+
+// Внутри свадьбы связи идут составными ключами (id, weddingId):
+// база не даёт смешать данные разных свадеб.
+
+model Household {
+  id           String   @id @default(uuid()) @db.Uuid
+  weddingId    String   @db.Uuid
+  name         String
+  contactEmail String?
+  contactPhone String?
+  notes        String?
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @db.Timestamptz(3)
+
+  wedding     Wedding      @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+  guests      Guest[]
+  invitations Invitation[]
+
+  @@unique([id, weddingId])
+  @@index([weddingId, name])
+}
+
+model Guest {
+  id          String    @id @default(uuid()) @db.Uuid
+  weddingId   String    @db.Uuid
+  householdId String    @db.Uuid
+  firstName   String
+  lastName    String?
+  isChild     Boolean   @default(false)
+  birthDate   DateTime? @db.Date
+  notes       String?
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @db.Timestamptz(3)
+
+  wedding     Wedding             @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+  household   Household           @relation(fields: [householdId, weddingId], references: [id, weddingId], onDelete: Cascade)
+  invitations InvitationMember[]
+  responses   RSVPGuestResponse[]
+  answers     RSVPAnswer[]
+
+  @@unique([id, weddingId])
+  @@index([weddingId, householdId])
+}
+
+model Invitation {
+  id             String           @id @default(uuid()) @db.Uuid
+  weddingId      String           @db.Uuid
+  householdId    String           @db.Uuid
+  tokenHash      String           @unique
+  // шифрование — в плане приглашений (ADR-02)
+  tokenEncrypted String
+  status         InvitationStatus @default(DRAFT)
+  sentAt         DateTime?        @db.Timestamptz(3)
+  expiresAt      DateTime?        @db.Timestamptz(3)
+  createdAt      DateTime         @default(now()) @db.Timestamptz(3)
+
+  wedding   Wedding            @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+  household Household          @relation(fields: [householdId, weddingId], references: [id, weddingId], onDelete: Cascade)
+  members   InvitationMember[]
+  rsvp      RSVP?
+
+  @@unique([id, weddingId])
+  @@index([weddingId, householdId])
+}
+
+model InvitationMember {
+  id           String  @id @default(uuid()) @db.Uuid
+  weddingId    String  @db.Uuid
+  invitationId String  @db.Uuid
+  guestId      String  @db.Uuid
+  isEligible   Boolean @default(true)
+
+  invitation Invitation @relation(fields: [invitationId, weddingId], references: [id, weddingId], onDelete: Cascade)
+  guest      Guest      @relation(fields: [guestId, weddingId], references: [id, weddingId], onDelete: Cascade)
+
+  @@unique([invitationId, guestId])
+}
+
+model RSVP {
+  id           String     @id @default(uuid()) @db.Uuid
+  weddingId    String     @db.Uuid
+  invitationId String     @unique @db.Uuid
+  status       RSVPStatus @default(DRAFT)
+  submittedAt  DateTime?  @db.Timestamptz(3)
+  createdAt    DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime   @updatedAt @db.Timestamptz(3)
+
+  invitation     Invitation          @relation(fields: [invitationId, weddingId], references: [id, weddingId], onDelete: Cascade)
+  guestResponses RSVPGuestResponse[]
+  answers        RSVPAnswer[]
+  history        RSVPHistory[]
+
+  @@unique([id, weddingId])
+  @@unique([invitationId, weddingId])
+}
+
+model RSVPGuestResponse {
+  id               String           @id @default(uuid()) @db.Uuid
+  weddingId        String           @db.Uuid
+  rsvpId           String           @db.Uuid
+  guestId          String           @db.Uuid
+  attendanceStatus AttendanceStatus @default(UNDECIDED)
+
+  rsvp  RSVP  @relation(fields: [rsvpId, weddingId], references: [id, weddingId], onDelete: Cascade)
+  guest Guest @relation(fields: [guestId, weddingId], references: [id, weddingId], onDelete: Cascade)
+
+  @@unique([rsvpId, guestId])
+}
+
+model RSVPQuestion {
+  id         String        @id @default(uuid()) @db.Uuid
+  weddingId  String        @db.Uuid
+  key        String
+  type       QuestionType
+  scope      QuestionScope
+  label      Json
+  isRequired Boolean       @default(false)
+  sortOrder  Int           @default(0)
+  config     Json          @default("{}")
+  isActive   Boolean       @default(true)
+
+  wedding Wedding      @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+  answers RSVPAnswer[]
+
+  @@unique([id, weddingId])
+  @@unique([weddingId, key])
+}
+
+model RSVPAnswer {
+  id         String   @id @default(uuid()) @db.Uuid
+  weddingId  String   @db.Uuid
+  rsvpId     String   @db.Uuid
+  questionId String   @db.Uuid
+  // null — ответ на семью целиком
+  guestId    String?  @db.Uuid
+  value      Json
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @db.Timestamptz(3)
+
+  rsvp     RSVP         @relation(fields: [rsvpId, weddingId], references: [id, weddingId], onDelete: Cascade)
+  question RSVPQuestion @relation(fields: [questionId, weddingId], references: [id, weddingId], onDelete: Cascade)
+  guest    Guest?       @relation(fields: [guestId, weddingId], references: [id, weddingId], onDelete: Cascade)
+
+  @@index([rsvpId, questionId])
+}
+
+model RSVPHistory {
+  id        String   @id @default(uuid()) @db.Uuid
+  rsvpId    String   @db.Uuid
+  snapshot  Json
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  rsvp RSVP @relation(fields: [rsvpId], references: [id], onDelete: Cascade)
+
+  @@index([rsvpId, createdAt])
+}
+
+model MediaAsset {
+  id         String   @id @default(uuid()) @db.Uuid
+  weddingId  String   @db.Uuid
+  storageKey String
+  mimeType   String
+  sizeBytes  BigInt
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+
+  wedding Wedding        @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+  photos  GalleryPhoto[]
+
+  @@unique([id, weddingId])
+  @@unique([weddingId, storageKey])
+}
+
+model Gallery {
+  id        String   @id @default(uuid()) @db.Uuid
+  weddingId String   @db.Uuid
+  name      String
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  wedding Wedding        @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+  albums  GalleryAlbum[]
+
+  @@unique([id, weddingId])
+}
+
+model GalleryAlbum {
+  id           String            @id @default(uuid()) @db.Uuid
+  weddingId    String            @db.Uuid
+  galleryId    String            @db.Uuid
+  name         String
+  visibility   GalleryVisibility @default(PRIVATE)
+  passwordHash String?
+  createdAt    DateTime          @default(now()) @db.Timestamptz(3)
+
+  gallery Gallery        @relation(fields: [galleryId, weddingId], references: [id, weddingId], onDelete: Cascade)
+  photos  GalleryPhoto[]
+
+  @@unique([id, weddingId])
+}
+
+model GalleryPhoto {
+  id               String           @id @default(uuid()) @db.Uuid
+  weddingId        String           @db.Uuid
+  albumId          String           @db.Uuid
+  mediaAssetId     String           @db.Uuid
+  moderationStatus ModerationStatus @default(APPROVED)
+  uploadedAt       DateTime         @default(now()) @db.Timestamptz(3)
+
+  album      GalleryAlbum @relation(fields: [albumId, weddingId], references: [id, weddingId], onDelete: Cascade)
+  mediaAsset MediaAsset   @relation(fields: [mediaAssetId, weddingId], references: [id, weddingId], onDelete: Cascade)
+}
+
+model Notification {
+  id        String             @id @default(uuid()) @db.Uuid
+  weddingId String             @db.Uuid
+  type      String
+  payload   Json
+  status    NotificationStatus @default(PENDING)
+  createdAt DateTime           @default(now()) @db.Timestamptz(3)
+
+  wedding    Wedding                @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+  deliveries NotificationDelivery[]
+}
+
+model NotificationDelivery {
+  id             String              @id @default(uuid()) @db.Uuid
+  notificationId String              @db.Uuid
+  channel        NotificationChannel
+  status         DeliveryStatus      @default(PENDING)
+  externalId     String?
+  error          String?
+  sentAt         DateTime?           @db.Timestamptz(3)
+  createdAt      DateTime            @default(now()) @db.Timestamptz(3)
+
+  notification Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+
+  @@index([notificationId, channel])
+}
