@@ -11,6 +11,9 @@ export const PERMISSIONS = [
   'gallery.manage',
   'site.publish',
   'members.manage',
+  // только у администратора платформы
+  'members.invite',
+  'wedding.manage',
 ] as const;
 
 export const permissionSchema = z.enum(PERMISSIONS);

@@ -2,7 +2,7 @@
 
 import { client } from './client.gen.js';
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client/index.js';
-import type { GetHealthData, GetHealthResponses, GetMeData, GetMeErrors, GetMeResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses } from './types.gen.js';
+import type { AcceptLinkData, AcceptLinkErrors, AcceptLinkResponses, AddMemberData, AddMemberErrors, AddMemberResponses, CreateGuestData, CreateGuestErrors, CreateGuestResponses, CreateHouseholdData, CreateHouseholdErrors, CreateHouseholdResponses, CreateMemberLinkData, CreateMemberLinkErrors, CreateMemberLinkResponses, CreateWeddingData, CreateWeddingErrors, CreateWeddingResponses, DeleteGuestData, DeleteGuestErrors, DeleteGuestResponses, DeleteHouseholdData, DeleteHouseholdErrors, DeleteHouseholdResponses, GetHealthData, GetHealthResponses, GetMeData, GetMeErrors, GetMeResponses, GetWeddingData, GetWeddingErrors, GetWeddingResponses, ListHouseholdsData, ListHouseholdsErrors, ListHouseholdsResponses, ListMembersData, ListMembersErrors, ListMembersResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, RemoveMemberData, RemoveMemberErrors, RemoveMemberResponses, UpdateGuestData, UpdateGuestErrors, UpdateGuestResponses, UpdateHouseholdData, UpdateHouseholdErrors, UpdateHouseholdResponses, UpdateMemberData, UpdateMemberErrors, UpdateMemberResponses, UpdateWeddingData, UpdateWeddingErrors, UpdateWeddingManagementData, UpdateWeddingManagementErrors, UpdateWeddingManagementResponses, UpdateWeddingResponses } from './types.gen.js';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -31,6 +31,18 @@ export const login = <ThrowOnError extends boolean = false>(options: Options<Log
 });
 
 /**
+ * Задать пароль по одноразовой ссылке
+ */
+export const acceptLink = <ThrowOnError extends boolean = false>(options: Options<AcceptLinkData, ThrowOnError>): RequestResult<AcceptLinkResponses, AcceptLinkErrors, ThrowOnError> => (options.client ?? client).post<AcceptLinkResponses, AcceptLinkErrors, ThrowOnError>({
+    url: '/auth/accept-link',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
  * Выход
  */
 export const logout = <ThrowOnError extends boolean = false>(options?: Options<LogoutData, ThrowOnError>): RequestResult<LogoutResponses, LogoutErrors, ThrowOnError> => (options?.client ?? client).post<LogoutResponses, LogoutErrors, ThrowOnError>({ url: '/auth/logout', ...options });
@@ -44,3 +56,146 @@ export const getMe = <ThrowOnError extends boolean = false>(options?: Options<Ge
  * Состояние API
  */
 export const getHealth = <ThrowOnError extends boolean = false>(options?: Options<GetHealthData, ThrowOnError>): RequestResult<GetHealthResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetHealthResponses, unknown, ThrowOnError>({ url: '/health', ...options });
+
+/**
+ * Создать свадьбу
+ */
+export const createWedding = <ThrowOnError extends boolean = false>(options: Options<CreateWeddingData, ThrowOnError>): RequestResult<CreateWeddingResponses, CreateWeddingErrors, ThrowOnError> => (options.client ?? client).post<CreateWeddingResponses, CreateWeddingErrors, ThrowOnError>({
+    url: '/weddings',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Свадьба и её настройки
+ */
+export const getWedding = <ThrowOnError extends boolean = false>(options: Options<GetWeddingData, ThrowOnError>): RequestResult<GetWeddingResponses, GetWeddingErrors, ThrowOnError> => (options.client ?? client).get<GetWeddingResponses, GetWeddingErrors, ThrowOnError>({ url: '/weddings/{weddingId}', ...options });
+
+/**
+ * Название, дата и часовой пояс
+ */
+export const updateWedding = <ThrowOnError extends boolean = false>(options: Options<UpdateWeddingData, ThrowOnError>): RequestResult<UpdateWeddingResponses, UpdateWeddingErrors, ThrowOnError> => (options.client ?? client).patch<UpdateWeddingResponses, UpdateWeddingErrors, ThrowOnError>({
+    url: '/weddings/{weddingId}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Адрес (slug) и статус
+ */
+export const updateWeddingManagement = <ThrowOnError extends boolean = false>(options: Options<UpdateWeddingManagementData, ThrowOnError>): RequestResult<UpdateWeddingManagementResponses, UpdateWeddingManagementErrors, ThrowOnError> => (options.client ?? client).patch<UpdateWeddingManagementResponses, UpdateWeddingManagementErrors, ThrowOnError>({
+    url: '/weddings/{weddingId}/management',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Участники свадьбы
+ */
+export const listMembers = <ThrowOnError extends boolean = false>(options: Options<ListMembersData, ThrowOnError>): RequestResult<ListMembersResponses, ListMembersErrors, ThrowOnError> => (options.client ?? client).get<ListMembersResponses, ListMembersErrors, ThrowOnError>({ url: '/weddings/{weddingId}/members', ...options });
+
+/**
+ * Добавить участника по email
+ */
+export const addMember = <ThrowOnError extends boolean = false>(options: Options<AddMemberData, ThrowOnError>): RequestResult<AddMemberResponses, AddMemberErrors, ThrowOnError> => (options.client ?? client).post<AddMemberResponses, AddMemberErrors, ThrowOnError>({
+    url: '/weddings/{weddingId}/members',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Убрать участника; пара — только организатора
+ */
+export const removeMember = <ThrowOnError extends boolean = false>(options: Options<RemoveMemberData, ThrowOnError>): RequestResult<RemoveMemberResponses, RemoveMemberErrors, ThrowOnError> => (options.client ?? client).delete<RemoveMemberResponses, RemoveMemberErrors, ThrowOnError>({ url: '/weddings/{weddingId}/members/{memberId}', ...options });
+
+/**
+ * Сменить роль участника
+ */
+export const updateMember = <ThrowOnError extends boolean = false>(options: Options<UpdateMemberData, ThrowOnError>): RequestResult<UpdateMemberResponses, UpdateMemberErrors, ThrowOnError> => (options.client ?? client).patch<UpdateMemberResponses, UpdateMemberErrors, ThrowOnError>({
+    url: '/weddings/{weddingId}/members/{memberId}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Новая ссылка для задания или сброса пароля
+ */
+export const createMemberLink = <ThrowOnError extends boolean = false>(options: Options<CreateMemberLinkData, ThrowOnError>): RequestResult<CreateMemberLinkResponses, CreateMemberLinkErrors, ThrowOnError> => (options.client ?? client).post<CreateMemberLinkResponses, CreateMemberLinkErrors, ThrowOnError>({ url: '/weddings/{weddingId}/members/{memberId}/link', ...options });
+
+/**
+ * Семьи с гостями
+ */
+export const listHouseholds = <ThrowOnError extends boolean = false>(options: Options<ListHouseholdsData, ThrowOnError>): RequestResult<ListHouseholdsResponses, ListHouseholdsErrors, ThrowOnError> => (options.client ?? client).get<ListHouseholdsResponses, ListHouseholdsErrors, ThrowOnError>({ url: '/weddings/{weddingId}/households', ...options });
+
+/**
+ * Добавить семью, можно сразу с гостями
+ */
+export const createHousehold = <ThrowOnError extends boolean = false>(options: Options<CreateHouseholdData, ThrowOnError>): RequestResult<CreateHouseholdResponses, CreateHouseholdErrors, ThrowOnError> => (options.client ?? client).post<CreateHouseholdResponses, CreateHouseholdErrors, ThrowOnError>({
+    url: '/weddings/{weddingId}/households',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Удалить семью вместе с гостями
+ */
+export const deleteHousehold = <ThrowOnError extends boolean = false>(options: Options<DeleteHouseholdData, ThrowOnError>): RequestResult<DeleteHouseholdResponses, DeleteHouseholdErrors, ThrowOnError> => (options.client ?? client).delete<DeleteHouseholdResponses, DeleteHouseholdErrors, ThrowOnError>({ url: '/weddings/{weddingId}/households/{householdId}', ...options });
+
+/**
+ * Изменить семью
+ */
+export const updateHousehold = <ThrowOnError extends boolean = false>(options: Options<UpdateHouseholdData, ThrowOnError>): RequestResult<UpdateHouseholdResponses, UpdateHouseholdErrors, ThrowOnError> => (options.client ?? client).patch<UpdateHouseholdResponses, UpdateHouseholdErrors, ThrowOnError>({
+    url: '/weddings/{weddingId}/households/{householdId}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Добавить гостя в семью
+ */
+export const createGuest = <ThrowOnError extends boolean = false>(options: Options<CreateGuestData, ThrowOnError>): RequestResult<CreateGuestResponses, CreateGuestErrors, ThrowOnError> => (options.client ?? client).post<CreateGuestResponses, CreateGuestErrors, ThrowOnError>({
+    url: '/weddings/{weddingId}/households/{householdId}/guests',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Удалить гостя
+ */
+export const deleteGuest = <ThrowOnError extends boolean = false>(options: Options<DeleteGuestData, ThrowOnError>): RequestResult<DeleteGuestResponses, DeleteGuestErrors, ThrowOnError> => (options.client ?? client).delete<DeleteGuestResponses, DeleteGuestErrors, ThrowOnError>({ url: '/weddings/{weddingId}/guests/{guestId}', ...options });
+
+/**
+ * Изменить гостя или перенести в семью
+ */
+export const updateGuest = <ThrowOnError extends boolean = false>(options: Options<UpdateGuestData, ThrowOnError>): RequestResult<UpdateGuestResponses, UpdateGuestErrors, ThrowOnError> => (options.client ?? client).patch<UpdateGuestResponses, UpdateGuestErrors, ThrowOnError>({
+    url: '/weddings/{weddingId}/guests/{guestId}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});

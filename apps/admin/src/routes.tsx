@@ -1,15 +1,29 @@
 import { Navigate, Route, Routes } from 'react-router';
+import { AppLayout } from '@/components/app-layout';
+import { AcceptLinkPage } from '@/pages/accept-link-page';
 import { HomePage } from '@/pages/home-page';
 import { LoginPage } from '@/pages/login-page';
+import { GuestsPage } from '@/pages/wedding/guests-page';
+import { MembersPage } from '@/pages/wedding/members-page';
+import { SettingsPage } from '@/pages/wedding/settings-page';
+import { WeddingLayout } from '@/pages/wedding/wedding-layout';
 import { RequireSession } from '@/require-session';
 
 export function AppRoutes() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/accept-link" element={<AcceptLinkPage />} />
       <Route element={<RequireSession />}>
-        <Route index element={<HomePage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route element={<AppLayout />}>
+          <Route index element={<HomePage />} />
+          <Route path="weddings/:weddingId" element={<WeddingLayout />}>
+            <Route index element={<SettingsPage />} />
+            <Route path="guests" element={<GuestsPage />} />
+            <Route path="members" element={<MembersPage />} />
+          </Route>
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Route>
       </Route>
     </Routes>
   );

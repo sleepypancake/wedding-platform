@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { Controller, Get, Param, Post } from '@nestjs/common';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { PlatformAdminOnly } from '../src/modules/access/platform-admin.decorator.js';
 import { RequirePermission } from '../src/modules/access/require-permission.decorator.js';
 import { Public } from '../src/modules/auth/public.decorator.js';
 import { login, sessionCookie, startTestApp, testData } from './helpers/test-app.js';
@@ -41,6 +42,35 @@ class MisconfiguredController {
   }
 }
 
+@Controller('platform-probe')
+class PlatformProbeController {
+  @Get()
+  @PlatformAdminOnly()
+  open() {
+    return {};
+  }
+
+  @Public()
+  @Get('public')
+  @PlatformAdminOnly()
+  publicRoute() {
+    return {};
+  }
+
+  @Get('with-permission')
+  @PlatformAdminOnly()
+  @RequirePermission('wedding.view')
+  withPermission() {
+    return {};
+  }
+
+  @Get(':weddingId')
+  @PlatformAdminOnly()
+  withWeddingId() {
+    return {};
+  }
+}
+
 type TestApp = Awaited<ReturnType<typeof startTestApp>>;
 type Who = 'couple' | 'planner' | 'admin' | 'stranger';
 
@@ -51,7 +81,11 @@ let ours: string;
 let theirs: string;
 
 beforeAll(async () => {
-  ctx = await startTestApp([ProbeWeddingController, MisconfiguredController]);
+  ctx = await startTestApp([
+    ProbeWeddingController,
+    MisconfiguredController,
+    PlatformProbeController,
+  ]);
 
   const users = {
     couple: await data.createUser(),
@@ -129,6 +163,22 @@ describe('Доступ к свадьбе', () => {
   it('открытый маршрут свадьбы и право без :weddingId закрыты', async () => {
     expect(await status('admin', `/weddings/${ours}/public`)).toBe(403);
     expect(await status('admin', '/misconfigured')).toBe(403);
+  });
+
+  it.each([
+    ['admin', 200],
+    ['couple', 403],
+    ['planner', 403],
+    ['stranger', 403],
+    [null, 401],
+  ] as const)('маршрут только для администратора платформы: %s — %i', async (who, expected) => {
+    expect(await status(who, '/platform-probe')).toBe(expected);
+  });
+
+  it('противоречиво настроенный маршрут администратора закрыт всем', async () => {
+    expect(await status('admin', '/platform-probe/public')).toBe(403);
+    expect(await status('admin', '/platform-probe/with-permission')).toBe(403);
+    expect(await status('admin', `/platform-probe/${ours}`)).toBe(403);
   });
 
   it('GET /auth/me: у каждого свои свадьбы, у администратора — все', async () => {

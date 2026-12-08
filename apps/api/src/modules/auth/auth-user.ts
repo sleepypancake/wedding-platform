@@ -1,4 +1,5 @@
 import type { IncomingHttpHeaders } from 'node:http';
+import type { AccessRole } from '@wedding/contracts';
 
 export interface AuthUser {
   id: string;
@@ -13,4 +14,6 @@ export interface HttpRequest {
   params: Record<string, unknown>;
   // заполняет SessionGuard
   user?: AuthUser;
+  // заполняет WeddingAccessGuard на маршрутах свадьбы
+  weddingRole?: AccessRole;
 }

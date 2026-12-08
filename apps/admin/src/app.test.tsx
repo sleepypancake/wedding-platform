@@ -1,74 +1,11 @@
-import { QueryClientProvider, useQuery } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import type { MeResponse } from '@wedding/contracts';
-import { useState, type ReactNode } from 'react';
-import { MemoryRouter, useLocation } from 'react-router';
+import { useQuery } from '@tanstack/react-query';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '@/api';
-import { createQueryClient } from '@/query-client';
-import { AppRoutes } from '@/routes';
+import { failure, json, location, meAs, never, renderAt, stubApi, unreachable } from '@/test-utils';
 
-const me: MeResponse = {
-  email: 'test-user@example.test',
-  weddings: [
-    {
-      id: '00000000-0000-4000-8000-000000000001',
-      name: 'Тестовая свадьба',
-      slug: 'test-wedding',
-      role: 'PLANNER',
-      permissions: ['wedding.view'],
-    },
-  ],
-};
-
-type Reply = () => Response | Promise<Response>;
-
-const json =
-  (body: unknown, status = 200): Reply =>
-  () =>
-    Response.json(body, { status });
-const failure = (status: number) => json({ statusCode: status }, status);
-const unreachable: Reply = () => Promise.reject(new TypeError('fetch failed'));
-const never: Reply = () => new Promise<Response>(() => {});
-
-// Заглушка API: ответ по «МЕТОД путь»
-function stubApi(replies: Record<string, Reply>) {
-  const requests: Request[] = [];
-  const handlers = { 'GET /api/health': json({ status: 'ok' }), ...replies };
-
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async (request: Request) => {
-      requests.push(request.clone());
-      const key = `${request.method} ${new URL(request.url).pathname}`;
-      const reply = handlers[key as keyof typeof handlers] as Reply | undefined;
-      if (!reply) throw new Error(`Неожиданный запрос: ${key}`);
-      return reply();
-    }),
-  );
-
-  return { requests, handlers: handlers as Record<string, Reply> };
-}
-
-function Location() {
-  return <span data-testid="location">{useLocation().pathname}</span>;
-}
-
-function renderAt(path: string, extra?: ReactNode) {
-  const queryClient = createQueryClient();
-  render(
-    <QueryClientProvider client={queryClient}>
-      <MemoryRouter initialEntries={[path]}>
-        <AppRoutes />
-        <Location />
-        {extra}
-      </MemoryRouter>
-    </QueryClientProvider>,
-  );
-  return queryClient;
-}
-
-const location = () => screen.getByTestId('location').textContent;
+const me = meAs('PLANNER');
 
 async function submitLogin(email = 'test-user@example.test', password = 'test-password-123') {
   fireEvent.change(await screen.findByLabelText('Email'), { target: { value: email } });

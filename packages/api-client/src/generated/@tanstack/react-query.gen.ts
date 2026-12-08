@@ -3,8 +3,8 @@
 import { type DefaultError, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen.js';
-import { getHealth, getMe, login, logout, type Options } from '../sdk.gen.js';
-import type { GetHealthData, GetHealthResponse, GetMeData, GetMeResponse, LoginData, LoginResponse, LogoutData, LogoutResponse } from '../types.gen.js';
+import { acceptLink, addMember, createGuest, createHousehold, createMemberLink, createWedding, deleteGuest, deleteHousehold, getHealth, getMe, getWedding, listHouseholds, listMembers, login, logout, type Options, removeMember, updateGuest, updateHousehold, updateMember, updateWedding, updateWeddingManagement } from '../sdk.gen.js';
+import type { AcceptLinkData, AcceptLinkResponse, AddMemberData, AddMemberResponse, CreateGuestData, CreateGuestResponse, CreateHouseholdData, CreateHouseholdResponse, CreateMemberLinkData, CreateMemberLinkResponse, CreateWeddingData, CreateWeddingResponse, DeleteGuestData, DeleteGuestResponse, DeleteHouseholdData, DeleteHouseholdResponse, GetHealthData, GetHealthResponse, GetMeData, GetMeResponse, GetWeddingData, GetWeddingResponse, ListHouseholdsData, ListHouseholdsResponse, ListMembersData, ListMembersResponse, LoginData, LoginResponse, LogoutData, LogoutResponse, RemoveMemberData, RemoveMemberResponse, UpdateGuestData, UpdateGuestResponse, UpdateHouseholdData, UpdateHouseholdResponse, UpdateMemberData, UpdateMemberResponse, UpdateWeddingData, UpdateWeddingManagementData, UpdateWeddingManagementResponse, UpdateWeddingResponse } from '../types.gen.js';
 
 /**
  * Вход по email и паролю
@@ -13,6 +13,23 @@ export const loginMutation = (options?: Partial<Options<LoginData>>): UseMutatio
     const mutationOptions: UseMutationOptions<LoginResponse, DefaultError, Options<LoginData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await login({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Задать пароль по одноразовой ссылке
+ */
+export const acceptLinkMutation = (options?: Partial<Options<AcceptLinkData>>): UseMutationOptions<AcceptLinkResponse, DefaultError, Options<AcceptLinkData>> => {
+    const mutationOptions: UseMutationOptions<AcceptLinkResponse, DefaultError, Options<AcceptLinkData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await acceptLink({
                 ...options,
                 ...fnOptions,
                 throwOnError: true
@@ -108,3 +125,278 @@ export const getHealthOptions = (options?: Options<GetHealthData>) => queryOptio
     },
     queryKey: getHealthQueryKey(options)
 });
+
+/**
+ * Создать свадьбу
+ */
+export const createWeddingMutation = (options?: Partial<Options<CreateWeddingData>>): UseMutationOptions<CreateWeddingResponse, DefaultError, Options<CreateWeddingData>> => {
+    const mutationOptions: UseMutationOptions<CreateWeddingResponse, DefaultError, Options<CreateWeddingData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createWedding({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getWeddingQueryKey = (options: Options<GetWeddingData>) => createQueryKey('getWedding', options);
+
+/**
+ * Свадьба и её настройки
+ */
+export const getWeddingOptions = (options: Options<GetWeddingData>) => queryOptions<GetWeddingResponse, DefaultError, GetWeddingResponse, ReturnType<typeof getWeddingQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getWedding({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getWeddingQueryKey(options)
+});
+
+/**
+ * Название, дата и часовой пояс
+ */
+export const updateWeddingMutation = (options?: Partial<Options<UpdateWeddingData>>): UseMutationOptions<UpdateWeddingResponse, DefaultError, Options<UpdateWeddingData>> => {
+    const mutationOptions: UseMutationOptions<UpdateWeddingResponse, DefaultError, Options<UpdateWeddingData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updateWedding({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Адрес (slug) и статус
+ */
+export const updateWeddingManagementMutation = (options?: Partial<Options<UpdateWeddingManagementData>>): UseMutationOptions<UpdateWeddingManagementResponse, DefaultError, Options<UpdateWeddingManagementData>> => {
+    const mutationOptions: UseMutationOptions<UpdateWeddingManagementResponse, DefaultError, Options<UpdateWeddingManagementData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updateWeddingManagement({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listMembersQueryKey = (options: Options<ListMembersData>) => createQueryKey('listMembers', options);
+
+/**
+ * Участники свадьбы
+ */
+export const listMembersOptions = (options: Options<ListMembersData>) => queryOptions<ListMembersResponse, DefaultError, ListMembersResponse, ReturnType<typeof listMembersQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listMembers({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listMembersQueryKey(options)
+});
+
+/**
+ * Добавить участника по email
+ */
+export const addMemberMutation = (options?: Partial<Options<AddMemberData>>): UseMutationOptions<AddMemberResponse, DefaultError, Options<AddMemberData>> => {
+    const mutationOptions: UseMutationOptions<AddMemberResponse, DefaultError, Options<AddMemberData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await addMember({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Убрать участника; пара — только организатора
+ */
+export const removeMemberMutation = (options?: Partial<Options<RemoveMemberData>>): UseMutationOptions<RemoveMemberResponse, DefaultError, Options<RemoveMemberData>> => {
+    const mutationOptions: UseMutationOptions<RemoveMemberResponse, DefaultError, Options<RemoveMemberData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await removeMember({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Сменить роль участника
+ */
+export const updateMemberMutation = (options?: Partial<Options<UpdateMemberData>>): UseMutationOptions<UpdateMemberResponse, DefaultError, Options<UpdateMemberData>> => {
+    const mutationOptions: UseMutationOptions<UpdateMemberResponse, DefaultError, Options<UpdateMemberData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updateMember({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Новая ссылка для задания или сброса пароля
+ */
+export const createMemberLinkMutation = (options?: Partial<Options<CreateMemberLinkData>>): UseMutationOptions<CreateMemberLinkResponse, DefaultError, Options<CreateMemberLinkData>> => {
+    const mutationOptions: UseMutationOptions<CreateMemberLinkResponse, DefaultError, Options<CreateMemberLinkData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createMemberLink({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listHouseholdsQueryKey = (options: Options<ListHouseholdsData>) => createQueryKey('listHouseholds', options);
+
+/**
+ * Семьи с гостями
+ */
+export const listHouseholdsOptions = (options: Options<ListHouseholdsData>) => queryOptions<ListHouseholdsResponse, DefaultError, ListHouseholdsResponse, ReturnType<typeof listHouseholdsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listHouseholds({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listHouseholdsQueryKey(options)
+});
+
+/**
+ * Добавить семью, можно сразу с гостями
+ */
+export const createHouseholdMutation = (options?: Partial<Options<CreateHouseholdData>>): UseMutationOptions<CreateHouseholdResponse, DefaultError, Options<CreateHouseholdData>> => {
+    const mutationOptions: UseMutationOptions<CreateHouseholdResponse, DefaultError, Options<CreateHouseholdData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createHousehold({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Удалить семью вместе с гостями
+ */
+export const deleteHouseholdMutation = (options?: Partial<Options<DeleteHouseholdData>>): UseMutationOptions<DeleteHouseholdResponse, DefaultError, Options<DeleteHouseholdData>> => {
+    const mutationOptions: UseMutationOptions<DeleteHouseholdResponse, DefaultError, Options<DeleteHouseholdData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deleteHousehold({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Изменить семью
+ */
+export const updateHouseholdMutation = (options?: Partial<Options<UpdateHouseholdData>>): UseMutationOptions<UpdateHouseholdResponse, DefaultError, Options<UpdateHouseholdData>> => {
+    const mutationOptions: UseMutationOptions<UpdateHouseholdResponse, DefaultError, Options<UpdateHouseholdData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updateHousehold({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Добавить гостя в семью
+ */
+export const createGuestMutation = (options?: Partial<Options<CreateGuestData>>): UseMutationOptions<CreateGuestResponse, DefaultError, Options<CreateGuestData>> => {
+    const mutationOptions: UseMutationOptions<CreateGuestResponse, DefaultError, Options<CreateGuestData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createGuest({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Удалить гостя
+ */
+export const deleteGuestMutation = (options?: Partial<Options<DeleteGuestData>>): UseMutationOptions<DeleteGuestResponse, DefaultError, Options<DeleteGuestData>> => {
+    const mutationOptions: UseMutationOptions<DeleteGuestResponse, DefaultError, Options<DeleteGuestData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deleteGuest({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Изменить гостя или перенести в семью
+ */
+export const updateGuestMutation = (options?: Partial<Options<UpdateGuestData>>): UseMutationOptions<UpdateGuestResponse, DefaultError, Options<UpdateGuestData>> => {
+    const mutationOptions: UseMutationOptions<UpdateGuestResponse, DefaultError, Options<UpdateGuestData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updateGuest({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};

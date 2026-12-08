@@ -6,12 +6,24 @@ import { WeddingAccessGuard } from './modules/access/wedding-access.guard.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { SameOriginGuard } from './modules/auth/same-origin.guard.js';
 import { SessionGuard } from './modules/auth/session.guard.js';
+import { GuestsModule } from './modules/guests/guests.module.js';
 import { HealthModule } from './modules/health/health.module.js';
+import { MembersModule } from './modules/members/members.module.js';
+import { WeddingsModule } from './modules/weddings/weddings.module.js';
 import { ConfigModule } from './shared/config.module.js';
 import { InvalidJsonFilter } from './shared/invalid-json.filter.js';
 
 @Module({
-  imports: [ConfigModule, DatabaseModule, AccessModule, AuthModule, HealthModule],
+  imports: [
+    ConfigModule,
+    DatabaseModule,
+    AccessModule,
+    AuthModule,
+    HealthModule,
+    WeddingsModule,
+    MembersModule,
+    GuestsModule,
+  ],
   providers: [
     { provide: APP_FILTER, useClass: InvalidJsonFilter },
     // проверяет параметры, у которых указана Zod-схема: @Body({ schema })

@@ -1,0 +1,54 @@
+import type { MeResponse, Permission } from '@wedding/contracts';
+import { Link, NavLink, Outlet, useOutletContext, useParams } from 'react-router';
+import { ROLE_NAMES, STATUS_NAMES } from '@/lib/labels';
+import type { WeddingContext } from '@/pages/wedding/wedding-context';
+
+const TABS: { path: string; label: string; permission: Permission }[] = [
+  { path: '', label: 'Настройки', permission: 'wedding.view' },
+  { path: 'guests', label: 'Гости', permission: 'guests.view' },
+  { path: 'members', label: 'Участники', permission: 'members.manage' },
+];
+
+// Каркас одной свадьбы. Права из GET /auth/me только скрывают лишнее: решает всегда API.
+export function WeddingLayout() {
+  const me = useOutletContext<MeResponse>();
+  const { weddingId } = useParams();
+  const wedding = me.weddings.find(({ id }) => id === weddingId);
+
+  if (!wedding) {
+    return (
+      <>
+        <p role="alert">Свадьба не найдена</p>
+        <Link to="/" className="underline">
+          К списку свадеб
+        </Link>
+      </>
+    );
+  }
+
+  const can = (permission: Permission) => wedding.permissions.includes(permission);
+
+  return (
+    <>
+      <div className="flex flex-col gap-1">
+        <h1 className="text-2xl font-semibold break-words">{wedding.name}</h1>
+        <p className="text-muted-foreground">
+          {ROLE_NAMES[wedding.role]} · {STATUS_NAMES[wedding.status]}
+        </p>
+      </div>
+      <nav aria-label="Разделы свадьбы" className="flex flex-wrap gap-1 border-b">
+        {TABS.filter((tab) => can(tab.permission)).map((tab) => (
+          <NavLink
+            key={tab.path}
+            to={tab.path}
+            end
+            className="-mb-px border-b-2 border-transparent px-3 py-2 text-muted-foreground aria-[current=page]:border-primary aria-[current=page]:text-foreground"
+          >
+            {tab.label}
+          </NavLink>
+        ))}
+      </nav>
+      <Outlet key={wedding.id} context={{ wedding, can } satisfies WeddingContext} />
+    </>
+  );
+}

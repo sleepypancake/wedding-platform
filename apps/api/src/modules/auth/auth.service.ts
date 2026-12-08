@@ -28,9 +28,10 @@ export class AuthService implements OnModuleInit {
       where: { email },
       include: { platformRoles: { select: { role: true } } },
     });
+    // участник без пароля проверяется так же, как неизвестный email
     const valid = await verifyPassword(user?.passwordHash ?? this.dummyHash, password);
 
-    if (!user || !valid) throw invalidCredentials();
+    if (!user?.passwordHash || !valid) throw invalidCredentials();
 
     return {
       user: {

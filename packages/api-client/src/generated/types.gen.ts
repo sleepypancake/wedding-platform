@@ -35,17 +35,55 @@ export type LoginResponses = {
      */
     200: {
         email: string;
+        isPlatformAdmin: boolean;
         weddings: Array<{
             id: string;
             name: string;
             slug: string;
+            status: 'DRAFT' | 'ACTIVE' | 'ARCHIVED';
             role: 'COUPLE' | 'PLANNER' | 'PLATFORM_ADMIN';
-            permissions: Array<'wedding.view' | 'settings.edit' | 'content.edit' | 'guests.view' | 'guests.edit' | 'invitations.manage' | 'gallery.manage' | 'site.publish' | 'members.manage'>;
+            permissions: Array<'wedding.view' | 'settings.edit' | 'content.edit' | 'guests.view' | 'guests.edit' | 'invitations.manage' | 'gallery.manage' | 'site.publish' | 'members.manage' | 'members.invite' | 'wedding.manage'>;
         }>;
     };
 };
 
 export type LoginResponse = LoginResponses[keyof LoginResponses];
+
+export type AcceptLinkData = {
+    body: {
+        token: string;
+        password: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/auth/accept-link';
+};
+
+export type AcceptLinkErrors = {
+    /**
+     * Запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Ссылка недействительна или истекла
+     */
+    410: unknown;
+    /**
+     * Слишком много попыток
+     */
+    429: unknown;
+};
+
+export type AcceptLinkResponses = {
+    /**
+     * Пароль задан
+     */
+    200: {
+        email: string;
+    };
+};
+
+export type AcceptLinkResponse = AcceptLinkResponses[keyof AcceptLinkResponses];
 
 export type LogoutData = {
     body?: never;
@@ -90,12 +128,14 @@ export type GetMeResponses = {
      */
     200: {
         email: string;
+        isPlatformAdmin: boolean;
         weddings: Array<{
             id: string;
             name: string;
             slug: string;
+            status: 'DRAFT' | 'ACTIVE' | 'ARCHIVED';
             role: 'COUPLE' | 'PLANNER' | 'PLATFORM_ADMIN';
-            permissions: Array<'wedding.view' | 'settings.edit' | 'content.edit' | 'guests.view' | 'guests.edit' | 'invitations.manage' | 'gallery.manage' | 'site.publish' | 'members.manage'>;
+            permissions: Array<'wedding.view' | 'settings.edit' | 'content.edit' | 'guests.view' | 'guests.edit' | 'invitations.manage' | 'gallery.manage' | 'site.publish' | 'members.manage' | 'members.invite' | 'wedding.manage'>;
         }>;
     };
 };
@@ -119,3 +159,713 @@ export type GetHealthResponses = {
 };
 
 export type GetHealthResponse = GetHealthResponses[keyof GetHealthResponses];
+
+export type CreateWeddingData = {
+    body: {
+        name: string;
+        slug: string;
+        eventDate?: string | null;
+        timezone?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/weddings';
+};
+
+export type CreateWeddingErrors = {
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Адрес (slug) занят
+     */
+    409: unknown;
+};
+
+export type CreateWeddingResponses = {
+    /**
+     * Свадьба создана
+     */
+    201: {
+        id: string;
+        name: string;
+        slug: string;
+        status: 'DRAFT' | 'ACTIVE' | 'ARCHIVED';
+        eventDate: string | null;
+        timezone: string;
+    };
+};
+
+export type CreateWeddingResponse = CreateWeddingResponses[keyof CreateWeddingResponses];
+
+export type GetWeddingData = {
+    body?: never;
+    path: {
+        weddingId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}';
+};
+
+export type GetWeddingErrors = {
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы нет или она чужая
+     */
+    404: unknown;
+};
+
+export type GetWeddingResponses = {
+    /**
+     * Свадьба
+     */
+    200: {
+        id: string;
+        name: string;
+        slug: string;
+        status: 'DRAFT' | 'ACTIVE' | 'ARCHIVED';
+        eventDate: string | null;
+        timezone: string;
+    };
+};
+
+export type GetWeddingResponse = GetWeddingResponses[keyof GetWeddingResponses];
+
+export type UpdateWeddingData = {
+    body: {
+        name?: string;
+        eventDate?: string | null;
+        timezone?: string;
+    };
+    path: {
+        weddingId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}';
+};
+
+export type UpdateWeddingErrors = {
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы нет или она чужая
+     */
+    404: unknown;
+};
+
+export type UpdateWeddingResponses = {
+    /**
+     * Изменено
+     */
+    200: {
+        id: string;
+        name: string;
+        slug: string;
+        status: 'DRAFT' | 'ACTIVE' | 'ARCHIVED';
+        eventDate: string | null;
+        timezone: string;
+    };
+};
+
+export type UpdateWeddingResponse = UpdateWeddingResponses[keyof UpdateWeddingResponses];
+
+export type UpdateWeddingManagementData = {
+    body: {
+        slug?: string;
+        status?: 'DRAFT' | 'ACTIVE' | 'ARCHIVED';
+    };
+    path: {
+        weddingId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/management';
+};
+
+export type UpdateWeddingManagementErrors = {
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы нет или она чужая
+     */
+    404: unknown;
+    /**
+     * Адрес (slug) занят
+     */
+    409: unknown;
+};
+
+export type UpdateWeddingManagementResponses = {
+    /**
+     * Изменено
+     */
+    200: {
+        id: string;
+        name: string;
+        slug: string;
+        status: 'DRAFT' | 'ACTIVE' | 'ARCHIVED';
+        eventDate: string | null;
+        timezone: string;
+    };
+};
+
+export type UpdateWeddingManagementResponse = UpdateWeddingManagementResponses[keyof UpdateWeddingManagementResponses];
+
+export type ListMembersData = {
+    body?: never;
+    path: {
+        weddingId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/members';
+};
+
+export type ListMembersErrors = {
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы или участника нет
+     */
+    404: unknown;
+};
+
+export type ListMembersResponses = {
+    /**
+     * Участники
+     */
+    200: Array<{
+        id: string;
+        email: string;
+        role: 'COUPLE' | 'PLANNER';
+        hasPassword: boolean;
+    }>;
+};
+
+export type ListMembersResponse = ListMembersResponses[keyof ListMembersResponses];
+
+export type AddMemberData = {
+    body: {
+        email: string;
+        role: 'COUPLE' | 'PLANNER';
+    };
+    path: {
+        weddingId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/members';
+};
+
+export type AddMemberErrors = {
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы или участника нет
+     */
+    404: unknown;
+    /**
+     * Уже участвует
+     */
+    409: unknown;
+};
+
+export type AddMemberResponses = {
+    /**
+     * Добавлен
+     */
+    201: {
+        member: {
+            id: string;
+            email: string;
+            role: 'COUPLE' | 'PLANNER';
+            hasPassword: boolean;
+        };
+        link: {
+            token: string;
+            expiresAt: string;
+        } | null;
+    };
+};
+
+export type AddMemberResponse = AddMemberResponses[keyof AddMemberResponses];
+
+export type RemoveMemberData = {
+    body?: never;
+    path: {
+        weddingId: string;
+        memberId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/members/{memberId}';
+};
+
+export type RemoveMemberErrors = {
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы или участника нет
+     */
+    404: unknown;
+    /**
+     * Участник изменился во время удаления
+     */
+    409: unknown;
+};
+
+export type RemoveMemberResponses = {
+    /**
+     * Участник удалён
+     */
+    204: void;
+};
+
+export type RemoveMemberResponse = RemoveMemberResponses[keyof RemoveMemberResponses];
+
+export type UpdateMemberData = {
+    body: {
+        role: 'COUPLE' | 'PLANNER';
+    };
+    path: {
+        weddingId: string;
+        memberId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/members/{memberId}';
+};
+
+export type UpdateMemberErrors = {
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы или участника нет
+     */
+    404: unknown;
+};
+
+export type UpdateMemberResponses = {
+    /**
+     * Изменено
+     */
+    200: {
+        id: string;
+        email: string;
+        role: 'COUPLE' | 'PLANNER';
+        hasPassword: boolean;
+    };
+};
+
+export type UpdateMemberResponse = UpdateMemberResponses[keyof UpdateMemberResponses];
+
+export type CreateMemberLinkData = {
+    body?: never;
+    path: {
+        weddingId: string;
+        memberId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/members/{memberId}/link';
+};
+
+export type CreateMemberLinkErrors = {
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы или участника нет
+     */
+    404: unknown;
+    /**
+     * Администратору платформы ссылки не выдаются
+     */
+    409: unknown;
+};
+
+export type CreateMemberLinkResponses = {
+    /**
+     * Ссылка выдана
+     */
+    201: {
+        token: string;
+        expiresAt: string;
+    };
+};
+
+export type CreateMemberLinkResponse = CreateMemberLinkResponses[keyof CreateMemberLinkResponses];
+
+export type ListHouseholdsData = {
+    body?: never;
+    path: {
+        weddingId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/households';
+};
+
+export type ListHouseholdsErrors = {
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы, семьи или гостя нет
+     */
+    404: unknown;
+};
+
+export type ListHouseholdsResponses = {
+    /**
+     * Семьи
+     */
+    200: Array<{
+        id: string;
+        name: string;
+        contactEmail: string | null;
+        contactPhone: string | null;
+        notes: string | null;
+        guests: Array<{
+            id: string;
+            householdId: string;
+            firstName: string;
+            lastName: string | null;
+            isChild: boolean;
+            notes: string | null;
+        }>;
+    }>;
+};
+
+export type ListHouseholdsResponse = ListHouseholdsResponses[keyof ListHouseholdsResponses];
+
+export type CreateHouseholdData = {
+    body: {
+        name: string;
+        contactEmail?: '' | string | null;
+        contactPhone?: string | null;
+        notes?: string | null;
+        guests?: Array<{
+            firstName: string;
+            lastName?: string | null;
+            isChild?: boolean;
+            notes?: string | null;
+        }>;
+    };
+    path: {
+        weddingId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/households';
+};
+
+export type CreateHouseholdErrors = {
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы, семьи или гостя нет
+     */
+    404: unknown;
+    /**
+     * Достигнут предел списка
+     */
+    409: unknown;
+};
+
+export type CreateHouseholdResponses = {
+    /**
+     * Семья добавлена
+     */
+    201: {
+        id: string;
+        name: string;
+        contactEmail: string | null;
+        contactPhone: string | null;
+        notes: string | null;
+        guests: Array<{
+            id: string;
+            householdId: string;
+            firstName: string;
+            lastName: string | null;
+            isChild: boolean;
+            notes: string | null;
+        }>;
+    };
+};
+
+export type CreateHouseholdResponse = CreateHouseholdResponses[keyof CreateHouseholdResponses];
+
+export type DeleteHouseholdData = {
+    body?: never;
+    path: {
+        weddingId: string;
+        householdId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/households/{householdId}';
+};
+
+export type DeleteHouseholdErrors = {
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы, семьи или гостя нет
+     */
+    404: unknown;
+};
+
+export type DeleteHouseholdResponses = {
+    /**
+     * Удалено
+     */
+    204: void;
+};
+
+export type DeleteHouseholdResponse = DeleteHouseholdResponses[keyof DeleteHouseholdResponses];
+
+export type UpdateHouseholdData = {
+    body: {
+        name?: string;
+        contactEmail?: '' | string | null;
+        contactPhone?: string | null;
+        notes?: string | null;
+    };
+    path: {
+        weddingId: string;
+        householdId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/households/{householdId}';
+};
+
+export type UpdateHouseholdErrors = {
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы, семьи или гостя нет
+     */
+    404: unknown;
+};
+
+export type UpdateHouseholdResponses = {
+    /**
+     * Изменено
+     */
+    200: {
+        id: string;
+        name: string;
+        contactEmail: string | null;
+        contactPhone: string | null;
+        notes: string | null;
+        guests: Array<{
+            id: string;
+            householdId: string;
+            firstName: string;
+            lastName: string | null;
+            isChild: boolean;
+            notes: string | null;
+        }>;
+    };
+};
+
+export type UpdateHouseholdResponse = UpdateHouseholdResponses[keyof UpdateHouseholdResponses];
+
+export type CreateGuestData = {
+    body: {
+        firstName: string;
+        lastName?: string | null;
+        isChild?: boolean;
+        notes?: string | null;
+    };
+    path: {
+        weddingId: string;
+        householdId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/households/{householdId}/guests';
+};
+
+export type CreateGuestErrors = {
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы, семьи или гостя нет
+     */
+    404: unknown;
+    /**
+     * Достигнут предел списка
+     */
+    409: unknown;
+};
+
+export type CreateGuestResponses = {
+    /**
+     * Гость добавлен
+     */
+    201: {
+        id: string;
+        householdId: string;
+        firstName: string;
+        lastName: string | null;
+        isChild: boolean;
+        notes: string | null;
+    };
+};
+
+export type CreateGuestResponse = CreateGuestResponses[keyof CreateGuestResponses];
+
+export type DeleteGuestData = {
+    body?: never;
+    path: {
+        weddingId: string;
+        guestId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/guests/{guestId}';
+};
+
+export type DeleteGuestErrors = {
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы, семьи или гостя нет
+     */
+    404: unknown;
+};
+
+export type DeleteGuestResponses = {
+    /**
+     * Удалено
+     */
+    204: void;
+};
+
+export type DeleteGuestResponse = DeleteGuestResponses[keyof DeleteGuestResponses];
+
+export type UpdateGuestData = {
+    body: {
+        firstName?: string;
+        lastName?: string | null;
+        isChild?: boolean;
+        notes?: string | null;
+        householdId?: string;
+    };
+    path: {
+        weddingId: string;
+        guestId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/guests/{guestId}';
+};
+
+export type UpdateGuestErrors = {
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы, семьи или гостя нет
+     */
+    404: unknown;
+};
+
+export type UpdateGuestResponses = {
+    /**
+     * Изменено
+     */
+    200: {
+        id: string;
+        householdId: string;
+        firstName: string;
+        lastName: string | null;
+        isChild: boolean;
+        notes: string | null;
+    };
+};
+
+export type UpdateGuestResponse = UpdateGuestResponses[keyof UpdateGuestResponses];

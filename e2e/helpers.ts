@@ -13,8 +13,8 @@ export function collectErrors(page: Page): string[] {
   return errors;
 }
 
-export async function signIn(page: Page, password = PASSWORD): Promise<void> {
-  await page.getByLabel('Email').fill(COUPLE_EMAIL);
+export async function signIn(page: Page, password = PASSWORD, email = COUPLE_EMAIL): Promise<void> {
+  await page.getByLabel('Email').fill(email);
   await page.getByLabel('Пароль').fill(password);
   await page.getByRole('button', { name: 'Войти' }).click();
 }

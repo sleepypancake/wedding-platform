@@ -49,11 +49,13 @@ describe('POST /auth/login', () => {
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({
       email: user.email,
+      isPlatformAdmin: false,
       weddings: [
         {
           id: wedding.id,
           name: wedding.name,
           slug: wedding.slug,
+          status: 'DRAFT',
           role: 'PLANNER',
           permissions: expect.arrayContaining(['wedding.view', 'guests.edit']),
         },
@@ -253,7 +255,7 @@ describe('Смена пароля во время входа', () => {
     await changed.promise;
 
     // пароль уже проверен по прежнему хешу, а смена идёт
-    const attempt = ctx.app.get(SessionService).create(user.id, user.passwordHash);
+    const attempt = ctx.app.get(SessionService).create(user.id, user.passwordHash!);
     setTimeout(() => commit.resolve(), 200);
 
     expect(await attempt).toBeNull();

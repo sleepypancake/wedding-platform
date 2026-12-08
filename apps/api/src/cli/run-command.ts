@@ -103,6 +103,8 @@ const commands: Record<string, Command> = {
     await prisma.$transaction([
       prisma.user.update({ where: { id }, data: { passwordHash } }),
       prisma.session.deleteMany({ where: { userId: id } }),
+      // выданная раньше ссылка не должна сменить только что заданный пароль
+      prisma.accountLink.deleteMany({ where: { userId: id } }),
     ]);
 
     return `Пароль ${email} изменён, все сессии завершены`;

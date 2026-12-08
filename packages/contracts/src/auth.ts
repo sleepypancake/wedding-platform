@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { accessRoleSchema, permissionSchema } from './permissions.js';
+import { weddingStatusSchema } from './wedding.js';
 
 export const PASSWORD_MIN_LENGTH = 12;
 export const PASSWORD_MAX_LENGTH = 128;
@@ -21,12 +22,15 @@ export const meWeddingSchema = z.object({
   id: z.uuid(),
   name: z.string(),
   slug: z.string(),
+  status: weddingStatusSchema,
   role: accessRoleSchema,
   permissions: z.array(permissionSchema),
 });
 
 export const meResponseSchema = z.object({
   email: z.string(),
+  // действия вне конкретной свадьбы: сейчас это создание свадьбы
+  isPlatformAdmin: z.boolean(),
   weddings: z.array(meWeddingSchema),
 });
 
