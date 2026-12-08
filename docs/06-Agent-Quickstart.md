@@ -25,7 +25,8 @@ category: quickstart
 
 Wedding Platform — сайты-приглашения на свадьбу: общий API (NestJS, PostgreSQL)
 и админка (React + Vite), у каждой свадьбы — свой фронтенд на Next.js.
-Сейчас это каркас: из фич есть только [[health]], бизнес-модулей и входа нет.
+Есть вход в админку ([[auth]]), права на свадьбу ([[wedding-access]]) и
+[[health]]; бизнес-модулей пока нет.
 
 ---
 
@@ -80,6 +81,17 @@ pnpm typecheck
 pnpm build
 pnpm test:e2e
 ```
+
+Учётные записи и свадьбы заводятся командами `@wedding/api`: `user:create`,
+`user:password`, `wedding:create`, `member:add`; порядок и первый вход —
+`README.md` → «Первый вход в админку».
+
+> [!warning] Пароли
+> Настоящую учётную запись создаёт пользователь: агент не вводит и не видит
+> пароли. Тесты используют только тестовые значения в `wedding_test`.
+
+Новый эндпоинт закрыт по умолчанию; маршрут свадьбы требует `:weddingId` и
+`@RequirePermission` — [[wedding-access]].
 
 После изменения контракта API:
 

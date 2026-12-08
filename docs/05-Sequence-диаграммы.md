@@ -32,6 +32,14 @@ category: diagrams
 
 ## Диаграммы фич
 
+### auth
+
+![[auth#Sequence-диаграмма]]
+
+### wedding-access
+
+![[wedding-access#Sequence-диаграмма]]
+
 ### health
 
 ![[health#Sequence-диаграмма]]
