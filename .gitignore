@@ -82,3 +82,9 @@ chatgpt_export_*.html
 *.sync-conflict
 *.template-proposed
 .template-cache/
+
+# Сгенерированный Prisma Client (pnpm build / pnpm deps:build)
+apps/api/src/generated/
+
+# Next.js создаёт заново при dev/build/typegen
+next-env.d.ts

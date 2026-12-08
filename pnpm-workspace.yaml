@@ -1,0 +1,18 @@
+packages:
+  - apps/*
+  - sites/*
+  - packages/*
+
+engineStrict: true
+saveExact: true
+
+# Install-скрипты зависимостей выполняются только из этого списка;
+# появление нового пакета со скриптом роняет `pnpm install`.
+strictDepBuilds: true
+onlyBuiltDependencies:
+  - '@prisma/engines'
+  - '@swc/core'
+  - prisma
+ignoredBuiltDependencies:
+  # телеметрия установки (зависимость swagger-ui-dist)
+  - '@scarf/scarf'

@@ -25,14 +25,16 @@ category: quickstart
 
 Wedding Platform — сайты-приглашения на свадьбу: общий API (NestJS, PostgreSQL)
 и админка (React + Vite), у каждой свадьбы — свой фронтенд на Next.js.
-**Код ещё не создан.**
+Сейчас это каркас: из фич есть только [[health]], бизнес-модулей и входа нет.
 
 ---
 
 ## Структура проекта
 
-`apps/api`, `apps/admin`, `sites/<свадьба>`, `packages/` (pnpm workspaces,
-Node.js 24). Подробнее: [[01-Архитектура]]. Решения — `docs/adr/`.
+`apps/api`, `apps/admin`, `sites/demo`, `packages/contracts`,
+`packages/api-client`, `e2e` (pnpm workspaces, Node.js 24.15+, pnpm 10.34).
+Новый сайт свадьбы — копия `sites/demo`. Подробнее: [[01-Архитектура]].
+Решения — `docs/adr/`.
 
 ---
 
@@ -60,17 +62,45 @@ Git push из Docker Sandbox (`sbx`) идёт через SSH-agent forwarding �
 
 ---
 
-## Тестирование
+## Команды и тестирование
+
+Подготовка окружения и запуск — `README.md` → «Быстрый старт для разработчика».
+`.env` для локальной разработки не нужен.
 
 ```bash
 pnpm test
 ```
 
+Нужна запущенная PostgreSQL с базой `wedding_test`; миграции в неё применяются
+сами.
+
+```bash
+pnpm lint
+pnpm typecheck
+pnpm build
+pnpm test:e2e
+```
+
+После изменения контракта API:
+
+```bash
+pnpm api:generate
+```
+
+После изменения `schema.prisma`:
+
+```bash
+pnpm --filter @wedding/api db:migrate:dev --name <имя>
+```
+
+> [!warning] `.env` и агент
+> `pnpm dev` и `pnpm build` не отключают автозагрузку `.env` в Vite и Next.js:
+> перед запуском учитывай ИБ-ограничения `AGENTS.md`.
+
 > [!important]
 > Каждая новая фича сопровождается unit-тестами (Vitest; сценарии в браузере —
-> Playwright). Правила проверки кода, ENV и Sequence-диаграммы — в `AGENTS.md`
-> («Проверка кода», «Плейбуки и проектные ассеты»): ENV читается через
-> `process.env.NAME ?? default`, код переживает необъявленную ENV.
+> Playwright). Правила проверки кода — `AGENTS.md` («Проверка кода»), правила
+> ENV — [[01-Архитектура#Переменные окружения]].
 
 ---
 

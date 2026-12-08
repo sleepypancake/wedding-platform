@@ -1,0 +1,37 @@
+{
+  "name": "wedding-platform",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.34.9",
+  "engines": {
+    "node": ">=24.15.0 <25",
+    "pnpm": ">=10.34.0 <11"
+  },
+  "scripts": {
+    "deps:build": "pnpm --filter @wedding/api db:generate && pnpm --filter \"./packages/*\" build",
+    "dev": "pnpm run deps:build && pnpm --parallel --filter \"./apps/*\" --filter \"./sites/*\" --filter \"./packages/*\" dev",
+    "build": "pnpm --filter @wedding/api db:generate && pnpm -r build",
+    "typecheck": "pnpm run deps:build && tsc -p e2e/tsconfig.json && pnpm -r typecheck",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "test": "pnpm run deps:build && pnpm -r --workspace-concurrency=1 test",
+    "test:e2e": "WEDDING_NO_DOTENV=1 __NEXT_PROCESSED_ENV=true pnpm run build && WEDDING_NO_DOTENV=1 __NEXT_PROCESSED_ENV=true playwright test",
+    "api:generate": "pnpm run deps:build && pnpm --filter @wedding/api openapi:generate && pnpm --filter @wedding/api-client generate && pnpm --filter @wedding/api-client build",
+    "db:migrate": "pnpm --filter @wedding/api db:migrate"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@next/eslint-plugin-next": "16.5.1",
+    "@playwright/test": "1.65.2",
+    "@types/node": "24.19.4",
+    "eslint": "10.16.0",
+    "eslint-config-prettier": "10.2.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "eslint-plugin-react-refresh": "0.5.8",
+    "globals": "17.15.0",
+    "prettier": "3.10.2",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0"
+  }
+}
