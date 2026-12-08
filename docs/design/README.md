@@ -14,7 +14,7 @@ themes: [light]
 tokens:
   web: "apps/admin/src/index.css"
 owner: "PLATFORM_ADMIN"
-updated: "2026-12-08"
+updated: "2026-12-09"
 ---
 
 # Дизайн-слой проекта
@@ -71,6 +71,10 @@ updated: "2026-12-08"
 |---|---|---|---|---|
 | `admin-login` | screen | web | draft | `screens/admin-login.md` |
 | `admin-home` | screen | web | draft | `screens/admin-home.md` |
+| `admin-wedding` | screen | web | draft | `screens/admin-wedding.md` |
+| `admin-members` | screen | web | draft | `screens/admin-members.md` |
+| `admin-guests` | screen | web | draft | `screens/admin-guests.md` |
+| `admin-accept-link` | screen | web | draft | `screens/admin-accept-link.md` |
 
 Индекс ведёт проект; ревью проверяет, что новый артефакт здесь есть.
 
