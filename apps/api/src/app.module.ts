@@ -1,14 +1,25 @@
 import { Module, StandardSchemaValidationPipe } from '@nestjs/common';
-import { APP_PIPE } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD, APP_PIPE } from '@nestjs/core';
 import { DatabaseModule } from './infrastructure/database/database.module.js';
+import { AccessModule } from './modules/access/access.module.js';
+import { WeddingAccessGuard } from './modules/access/wedding-access.guard.js';
+import { AuthModule } from './modules/auth/auth.module.js';
+import { SameOriginGuard } from './modules/auth/same-origin.guard.js';
+import { SessionGuard } from './modules/auth/session.guard.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { ConfigModule } from './shared/config.module.js';
+import { InvalidJsonFilter } from './shared/invalid-json.filter.js';
 
 @Module({
-  imports: [ConfigModule, DatabaseModule, HealthModule],
+  imports: [ConfigModule, DatabaseModule, AccessModule, AuthModule, HealthModule],
   providers: [
+    { provide: APP_FILTER, useClass: InvalidJsonFilter },
     // проверяет параметры, у которых указана Zod-схема: @Body({ schema })
     { provide: APP_PIPE, useValue: new StandardSchemaValidationPipe() },
+    // порядок важен: источник запроса, затем сессия, затем доступ к свадьбе
+    { provide: APP_GUARD, useClass: SameOriginGuard },
+    { provide: APP_GUARD, useClass: SessionGuard },
+    { provide: APP_GUARD, useClass: WeddingAccessGuard },
   ],
 })
 export class AppModule {}

@@ -4,8 +4,8 @@
 свадьбы — свой фронтенд под концепцию проекта.
 
 > [!info] Состояние
-> Каркас монорепы: API с `GET /health`, схема БД с миграциями, заготовки админки
-> и демо-сайта. Бизнес-функций и входа ещё нет. Архитектура и решения —
+> Есть каркас монорепы, вход в админку и права, схема БД с миграциями и заготовка
+> демо-сайта. Бизнес-функций ещё нет. Архитектура и решения —
 > `docs/01-Архитектура.md` и `docs/adr/`.
 
 ## Стек
@@ -49,6 +49,65 @@ pnpm db:migrate
 pnpm dev
 ```
 
+### Первый вход в админку
+
+Регистрации нет: учётные записи и свадьбы заводятся командами. Сначала нужны
+`pnpm install` и `pnpm db:migrate` (повторите после получения новых изменений).
+Общие пакеты и Prisma Client должны быть собраны — это делает `pnpm dev`, без
+него:
+
+```bash
+pnpm run deps:build
+```
+
+Команды работают с базой из `DATABASE_URL`, по умолчанию — `wedding_dev`. Пароль
+(12–128 символов) спрашивается скрытым вводом дважды; из конвейера читается
+первая строка stdin. Аргументом пароль не передаётся. Адреса ниже — примеры.
+
+Администратор платформы (видит все свадьбы):
+
+```bash
+pnpm --filter @wedding/api user:create --email admin@example.test --platform-admin
+```
+
+Свадьба:
+
+```bash
+pnpm --filter @wedding/api wedding:create --name "Тестовая свадьба" --slug test-wedding
+```
+
+Пользователь пары или организатора:
+
+```bash
+pnpm --filter @wedding/api user:create --email couple@example.test
+```
+
+Добавить его в свадьбу (`COUPLE` или `PLANNER`):
+
+```bash
+pnpm --filter @wedding/api member:add --email couple@example.test --wedding test-wedding --role COUPLE
+```
+
+После этого откройте <http://localhost:5173> и войдите.
+
+Сменить забытый пароль (все сессии пользователя завершатся):
+
+```bash
+pnpm --filter @wedding/api user:password --email couple@example.test
+```
+
+После 10 попыток входа на один email или 30 с одного IP за 15 минут API отвечает
+отказом; счётчики сбрасывает перезапуск API.
+
+> [!warning] Safari
+> Вход проверен только в Chromium (e2e). Cookie с `Secure` на `http://localhost`
+> в Safari не проверялась: если вход не сохраняется после перезагрузки страницы,
+> запустите так (только локально):
+>
+> ```bash
+> COOKIE_SECURE=false pnpm dev
+> ```
+
 ### Проверки
 
 ```bash
@@ -70,8 +129,8 @@ pnpm test
 pnpm exec playwright install --only-shell chromium
 ```
 
-Прогон собирает проект, использует `wedding_test` и занимает порты 3100, 5174,
-3101:
+Прогон собирает проект, использует `wedding_test` (заново создаёт там тестовые
+учётную запись и свадьбу) и занимает порты 3100, 5174, 3101:
 
 ```bash
 pnpm test:e2e

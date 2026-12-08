@@ -28,14 +28,14 @@ GET /health
 
 - Ответ постоянный: `{ "status": "ok" }`. База данных и внешние системы не проверяются.
 - Схема ответа — `healthResponseSchema` из `packages/contracts`; из неё строится OpenAPI (`apps/api/openapi.json`, `operationId: getHealth`), по которому генерируется `packages/api-client`.
-- Админка (`apps/admin/src/api-status.tsx`) запрашивает `/api/health` своего origin, прокси Vite отрезает `/api`. Состояния: «Проверяем API…», «API работает», «API недоступен»; кнопка «Проверить снова».
+- Админка показывает карточку состояния на главной после входа ([[auth]]). Она (`apps/admin/src/api-status.tsx`) запрашивает `/api/health` своего origin, прокси Vite отрезает `/api`. Состояния: «Проверяем API…», «API работает», «API недоступен»; кнопка «Проверить снова».
 - Демо-сайт (`sites/demo/lib/api-status.ts`) запрашивает API с сервера Next.js при каждом открытии страницы, таймаут 3 с. Ошибка или таймаут — «API недоступен».
 
 Адрес API задаётся переменной `API_URL` — [[01-Архитектура#Переменные окружения]].
 
 ## Доступ
 
-Все, без входа: проверок доступа на эндпоинте нет.
+Все, без входа: контроллер помечен `@Public()`.
 
 ## Интеграции
 
@@ -51,7 +51,7 @@ sequenceDiagram
     participant Site as Демо-сайт (сервер Next.js)
     participant API
 
-    User->>Admin: Открывает админку
+    User->>Admin: Открывает главную админки после входа
     Admin->>Proxy: GET /api/health
     Proxy->>API: GET /health
     API-->>Proxy: 200 status ok

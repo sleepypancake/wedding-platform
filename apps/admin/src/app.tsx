@@ -1,10 +1,16 @@
-import { ApiStatus } from '@/api-status';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { BrowserRouter } from 'react-router';
+import { createQueryClient } from '@/query-client';
+import { AppRoutes } from '@/routes';
+
+const queryClient = createQueryClient();
 
 export function App() {
   return (
-    <main className="flex min-h-svh flex-col items-center justify-center gap-6 p-4">
-      <h1 className="text-2xl font-semibold">Wedding Platform</h1>
-      <ApiStatus />
-    </main>
+    <QueryClientProvider client={queryClient}>
+      <BrowserRouter>
+        <AppRoutes />
+      </BrowserRouter>
+    </QueryClientProvider>
   );
 }

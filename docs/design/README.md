@@ -8,9 +8,11 @@ aliases:
   - "UI"
 category: index
 platforms: [web]
-conformance: {}        # map: платформа → решение проекта
-themes: []             # заполнить: light, dark, ...
-tokens: {}             # пути к файлам; в артефактах tokens — имена
+conformance:
+  web: "shadcn/ui (стиль base-nova) поверх Base UI"
+themes: [light]
+tokens:
+  web: "apps/admin/src/index.css"
 owner: "PLATFORM_ADMIN"
 updated: "2026-12-08"
 ---
@@ -30,6 +32,12 @@ updated: "2026-12-08"
 - конкретных чисел (размеры, отступы, контраст, тап-зоны);
 - готовых компонентов, экранов и примеров;
 - решений «native-first / гибрид / бренд» — это выбор проекта.
+
+## Источник значений
+
+Отдельных файлов токенов нет: значения — CSS-переменные shadcn/ui в
+`apps/admin/src/index.css`. В артефактах указываются их имена без значений.
+Тёмная тема там объявлена, но в админке не включается.
 
 ## Что заполнить в проекте
 
@@ -61,7 +69,8 @@ updated: "2026-12-08"
 
 | Артефакт | Категория | Платформы | Статус | Путь |
 |---|---|---|---|---|
-| `<artifact>` | component/screen/flow | | draft | `components/<artifact>.md` |
+| `admin-login` | screen | web | draft | `screens/admin-login.md` |
+| `admin-home` | screen | web | draft | `screens/admin-home.md` |
 
 Индекс ведёт проект; ревью проверяет, что новый артефакт здесь есть.
 

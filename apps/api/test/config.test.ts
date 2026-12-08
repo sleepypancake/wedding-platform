@@ -7,6 +7,7 @@ describe('loadConfig', () => {
 
     expect(config.PORT).toBe(3000);
     expect(config.DATABASE_URL).toMatch(/^postgresql:\/\/[^@]+@localhost:5432\/wedding_dev$/);
+    expect(config.COOKIE_SECURE).toBe(true);
   });
 
   it('пустую строку считает отсутствием переменной', () => {
@@ -16,7 +17,16 @@ describe('loadConfig', () => {
   it('читает заданные значения', () => {
     const env = { PORT: '4000', DATABASE_URL: 'postgres://db.example.test:5432/app' };
 
-    expect(loadConfig(env)).toEqual({ PORT: 4000, DATABASE_URL: env.DATABASE_URL });
+    expect(loadConfig(env)).toEqual({
+      PORT: 4000,
+      DATABASE_URL: env.DATABASE_URL,
+      COOKIE_SECURE: true,
+    });
+  });
+
+  it('выключает Secure у cookie только явным false', () => {
+    expect(loadConfig({ COOKIE_SECURE: 'false' }).COOKIE_SECURE).toBe(false);
+    expect(() => loadConfig({ COOKIE_SECURE: '0' })).toThrow(/COOKIE_SECURE/);
   });
 
   it('называет некорректную переменную, не раскрывая значение', () => {
