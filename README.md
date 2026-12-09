@@ -265,6 +265,19 @@ pnpm --filter @wedding/api db:migrate:dev --name <имя>
 Скопируйте `sites/demo` в `sites/<свадьба>`, в `package.json` копии задайте своё
 имя пакета и свободный порт (в `dev` и `start`), затем выполните `pnpm install`.
 
+Пример готового сайта — `sites/dolce-vita` (одна страница по макету Figma, порт 3002):
+
+```bash
+pnpm --filter @wedding/site-dolce-vita dev
+```
+
+Что есть на сайте, задаёт `sites/dolce-vita/site.config.ts`: языки, основной язык и включаемые
+части `rsvp` и `gallery` (сейчас выключены: страницы и маршруты отвечают 404, к API сайт не
+обращается). Чтобы включить часть: включить модуль свадьбы в админке (администратор платформы),
+поставить флаг `true` в `site.config.ts`, добавить в сайт `WEDDING_ID` и `API_URL` и пересобрать
+сайт (`pnpm build`). Тексты — `content/{ru,en,hy}.ts`, дата и места — `content/event.ts`;
+шрифты и картинки лежат в репозитории (`app/fonts/`, `public/art/`). Подробнее — `docs/features/site-dolce-vita.md`.
+
 Документацию можно открыть в Obsidian: File → Open Vault → папка `docs/`.
 
 ## Быстрый старт для AI-агента

@@ -29,15 +29,15 @@ Wedding Platform — сайты-приглашения на свадьбу: об
 ([[weddings]]), участники ([[wedding-members]]), гости с импортом и выгрузкой ([[guests]]), приглашения
 ([[invitations]]), ответы гостей и их выгрузка ([[rsvp]]), анкета ([[rsvp-questions]]), галерея
 ([[gallery]]), фото от гостей ([[gallery-guest-uploads]]) и [[health]].
-Сайта (страниц, контента) в API пока нет.
+Сайта (страниц, контента) в API пока нет; сайты свадеб лежат в `sites/*` ([[site-dolce-vita]]).
 
 ---
 
 ## Структура проекта
 
-`apps/api`, `apps/admin`, `sites/demo`, `packages/contracts`,
+`apps/api`, `apps/admin`, `sites/demo`, `sites/dolce-vita`, `packages/contracts`,
 `packages/api-client`, `packages/site-kit`, `e2e` (pnpm workspaces, Node.js 24.15+, pnpm 10.34).
-Новый сайт свадьбы — копия `sites/demo`. Подробнее: [[01-Архитектура]].
+Новый сайт свадьбы — копия `sites/demo`; части сайта включаются в его `site.config.ts` ([[site-dolce-vita]]). Подробнее: [[01-Архитектура]].
 Решения — `docs/adr/`.
 
 ---
