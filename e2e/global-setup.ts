@@ -6,6 +6,8 @@ import {
   ADMIN_EMAIL,
   COUPLE_EMAIL,
   GALLERY_WEDDING,
+  IMPORT_TARGET_WEDDING,
+  IMPORT_WEDDING,
   INVITE_WEDDING,
   MEMBER_EMAIL,
   NEW_WEDDING,
@@ -29,7 +31,7 @@ export default function prepareAccounts(): void {
     'pnpm',
     ['exec', 'prisma', 'db', 'execute', '--stdin'],
     `DELETE FROM "User" WHERE "email" IN (${emails.map((email) => `'${email}'`).join(', ')});
-     DELETE FROM "Wedding" WHERE "slug" IN ('${WEDDING.slug}', '${NEW_WEDDING.slug}', '${INVITE_WEDDING.slug}', '${GALLERY_WEDDING.slug}');`,
+     DELETE FROM "Wedding" WHERE "slug" IN ('${WEDDING.slug}', '${NEW_WEDDING.slug}', '${INVITE_WEDDING.slug}', '${GALLERY_WEDDING.slug}', '${IMPORT_WEDDING.slug}', '${IMPORT_TARGET_WEDDING.slug}');`,
   );
   cli(['user:create', '--email', COUPLE_EMAIL], `${PASSWORD}\n`);
   cli(['user:create', '--email', ADMIN_EMAIL, '--platform-admin'], `${PASSWORD}\n`);
@@ -61,4 +63,8 @@ export default function prepareAccounts(): void {
     '--role',
     'COUPLE',
   ]);
+  for (const { name, slug } of [IMPORT_WEDDING, IMPORT_TARGET_WEDDING]) {
+    cli(['wedding:create', '--name', name, '--slug', slug]);
+    cli(['member:add', '--email', COUPLE_EMAIL, '--wedding', slug, '--role', 'COUPLE']);
+  }
 }

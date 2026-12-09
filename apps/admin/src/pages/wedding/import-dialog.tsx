@@ -73,7 +73,16 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
       first.current = false;
       return;
     }
-    heading.current?.focus();
+    // диалог сам возвращает фокус на окно, когда убранный с экрана элемент (кнопка шага)
+    // теряет фокус, — поэтому ставим фокус на заголовок после него, а не сразу
+    let inner = 0;
+    const outer = window.requestAnimationFrame(() => {
+      inner = window.requestAnimationFrame(() => heading.current?.focus());
+    });
+    return () => {
+      window.cancelAnimationFrame(outer);
+      window.cancelAnimationFrame(inner);
+    };
   }, [state.step]);
 
   return (

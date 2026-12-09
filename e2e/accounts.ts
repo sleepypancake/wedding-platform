@@ -16,3 +16,6 @@ export const GALLERY_WEDDING = {
   name: 'E2E галерея',
   slug: 'e2e-gallery',
 };
+// две свадьбы для сценария импорта и выгрузки гостей: из первой выгружают, во вторую загружают
+export const IMPORT_WEDDING = { name: 'E2E импорт гостей', slug: 'e2e-guests-import' };
+export const IMPORT_TARGET_WEDDING = { name: 'E2E импорт во вторую', slug: 'e2e-guests-import-2' };
