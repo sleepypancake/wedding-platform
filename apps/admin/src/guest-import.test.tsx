@@ -217,7 +217,8 @@ describe('Импорт гостей: колонки', () => {
     });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Проверить' }));
 
-    await within(dialog).findByText('Проверьте, что добавится');
+    // при параллельном прогоне всех тестов разбор файла и запрос идут дольше секунды
+    await within(dialog).findByText('Проверьте, что добавится', undefined, { timeout: 5000 });
     expect(await api.sent(PREVIEW)).toEqual({ rows: [{ row: 2, firstName: 'Иван Петров' }] });
   });
 

@@ -26,7 +26,7 @@ const LIST = [
 const csvFile = (text: string, name = 'гости.csv') => ({
   name,
   mimeType: 'text/csv',
-  buffer: Buffer.from(`﻿${text}`, 'utf8'),
+  buffer: Buffer.from(`\uFEFF${text}`, 'utf8'),
 });
 
 async function expectNoSidewaysScroll(page: Page): Promise<void> {

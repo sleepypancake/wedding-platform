@@ -139,9 +139,10 @@ function toTable(grid: string[][]): Table {
 }
 
 function limit(table: Table): Table {
-  const width = Math.max(
+  // reduce, а не Math.max(...rows): на сотнях тысяч строк spread падает с RangeError
+  const width = table.rows.reduce(
+    (widest, { cells }) => Math.max(widest, lastFilled(cells)),
     lastFilled(table.headers),
-    ...table.rows.map(({ cells }) => lastFilled(cells)),
   );
   if (width > IMPORT_COLUMNS_LIMIT) {
     throw new TableReadError(`В файле больше ${IMPORT_COLUMNS_LIMIT} колонок`);
