@@ -9,7 +9,7 @@ export const ART = {
   bow: { src: '/art/bow.webp', width: 172, height: 165 },
   cake: { src: '/art/cake.webp', width: 177, height: 265 },
   bouquet: { src: '/art/bouquet.webp', width: 214, height: 257 },
-  church: { src: '/art/church.webp', width: 349, height: 357 },
+  church: { src: '/art/church.webp', width: 351, height: 326 },
   palette: { src: '/art/palette.webp', width: 349, height: 58 },
   dresses: { src: '/art/dresses.webp', width: 356, height: 105 },
   suits: { src: '/art/suits.webp', width: 356, height: 137 },
