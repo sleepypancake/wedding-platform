@@ -100,7 +100,9 @@ test('свадьба → участник → пароль по ссылке →
   await member.getByLabel('Имя').fill('Маша');
   await member.getByLabel('Ребёнок').check();
   await button(member, 'Добавить').click();
-  await expect(member.getByText('Гостей: 2, из них детей: 1. Семей: 2')).toBeVisible();
+  await expect(
+    member.getByText('Гостей: 2, из них детей: 1. Семей: 1. Отдельных гостей: 1'),
+  ).toBeVisible();
   await expectNoSidewaysScroll(member);
 
   // перенос в другую семью
@@ -123,7 +125,9 @@ test('свадьба → участник → пароль по ссылке →
   await button(member, 'Удалить семью: Ивановы').click();
   await expect(dialog(member)).toContainText('вместе с гостями: 1');
   await dialog(member).getByRole('button', { name: 'Удалить' }).click();
-  await expect(member.getByText('Гостей: 1, из них детей: 0. Семей: 1')).toBeVisible();
+  await expect(
+    member.getByText('Гостей: 1, из них детей: 0. Семей: 0. Отдельных гостей: 1'),
+  ).toBeVisible();
 
   // семья сразу с людьми: название составляется из имён
   await button(member, 'Добавить семью').click();
@@ -133,7 +137,9 @@ test('свадьба → участник → пароль по ссылке →
   await expectNoSidewaysScroll(member);
   await button(member, 'Добавить').click();
   await expect(member.getByRole('heading', { name: 'Михаил & Анна' })).toBeVisible();
-  await expect(member.getByText('Гостей: 3, из них детей: 0. Семей: 2')).toBeVisible();
+  await expect(
+    member.getByText('Гостей: 3, из них детей: 0. Семей: 1. Отдельных гостей: 1'),
+  ).toBeVisible();
 
   // ссылка одноразовая
   await member.goto('about:blank');
