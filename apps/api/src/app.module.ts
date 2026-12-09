@@ -1,6 +1,7 @@
 import { Module, StandardSchemaValidationPipe } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD, APP_PIPE } from '@nestjs/core';
 import { DatabaseModule } from './infrastructure/database/database.module.js';
+import { ImagesModule } from './infrastructure/images/images.module.js';
 import { StorageModule } from './infrastructure/storage/storage.module.js';
 import { AccessModule } from './modules/access/access.module.js';
 import { WeddingAccessGuard } from './modules/access/wedding-access.guard.js';
@@ -23,6 +24,7 @@ import { InvalidJsonFilter } from './shared/invalid-json.filter.js';
     ConfigModule,
     DatabaseModule,
     StorageModule,
+    ImagesModule,
     AccessModule,
     AuthModule,
     HealthModule,
