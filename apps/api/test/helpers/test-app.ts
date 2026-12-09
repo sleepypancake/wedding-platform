@@ -1,8 +1,10 @@
 import { randomUUID } from 'node:crypto';
-import type { INestApplication, Type } from '@nestjs/common';
+import type { Type } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import type { WeddingRole } from '@wedding/contracts';
 import { AppModule } from '../../src/app.module.js';
+import { configureApp } from '../../src/shared/configure-app.js';
 import { PrismaService } from '../../src/infrastructure/database/prisma.service.js';
 import { hashPassword } from '../../src/modules/auth/password.js';
 
@@ -15,7 +17,8 @@ export async function startTestApp(controllers: Type[] = []) {
     imports: [AppModule],
     controllers,
   }).compile();
-  const app: INestApplication = moduleRef.createNestApplication();
+  const app = moduleRef.createNestApplication<NestExpressApplication>();
+  configureApp(app);
   await app.listen(0);
 
   return {

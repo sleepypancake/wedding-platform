@@ -2081,6 +2081,476 @@
         ]
       }
     },
+    "/weddings/{weddingId}/guests/import/preview": {
+      "post": {
+        "operationId": "previewGuestImport",
+        "parameters": [
+          {
+            "name": "weddingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "rows": {
+                    "minItems": 1,
+                    "maxItems": 1000,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "row": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 1000000
+                        },
+                        "household": {
+                          "type": "string",
+                          "maxLength": 1001
+                        },
+                        "firstName": {
+                          "type": "string",
+                          "maxLength": 1001
+                        },
+                        "lastName": {
+                          "type": "string",
+                          "maxLength": 1001
+                        },
+                        "isChild": {
+                          "type": "string",
+                          "maxLength": 1001
+                        },
+                        "plusOne": {
+                          "type": "string",
+                          "maxLength": 1001
+                        },
+                        "email": {
+                          "type": "string",
+                          "maxLength": 1001
+                        },
+                        "phone": {
+                          "type": "string",
+                          "maxLength": 1001
+                        },
+                        "locale": {
+                          "type": "string",
+                          "maxLength": 1001
+                        },
+                        "guestNotes": {
+                          "type": "string",
+                          "maxLength": 1001
+                        },
+                        "householdNotes": {
+                          "type": "string",
+                          "maxLength": 1001
+                        }
+                      },
+                      "required": [
+                        "row"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "rows"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Отчёт",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "rows": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "newHouseholds": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "newGuests": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "guestsInExistingHouseholds": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "duplicates": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "row": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "row",
+                          "message"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "row": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "row",
+                          "message"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "warnings": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "row": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "row",
+                          "message"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "limitMessage": {
+                      "nullable": true,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "rows",
+                    "newHouseholds",
+                    "newGuests",
+                    "guestsInExistingHouseholds",
+                    "duplicates",
+                    "errors",
+                    "warnings",
+                    "limitMessage"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Строки не прошли проверку формы"
+          },
+          "401": {
+            "description": "Нет действующей сессии"
+          },
+          "403": {
+            "description": "Нет права или запрос с чужого источника"
+          },
+          "404": {
+            "description": "Свадьбы нет"
+          }
+        },
+        "summary": "Проверить строки импорта: что добавится, что повтор, что с ошибкой. Ничего не пишет",
+        "tags": [
+          "guests"
+        ]
+      }
+    },
+    "/weddings/{weddingId}/guests/import": {
+      "post": {
+        "operationId": "applyGuestImport",
+        "parameters": [
+          {
+            "name": "weddingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "rows": {
+                    "minItems": 1,
+                    "maxItems": 1000,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "row": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 1000000
+                        },
+                        "household": {
+                          "type": "string",
+                          "maxLength": 1001
+                        },
+                        "firstName": {
+                          "type": "string",
+                          "maxLength": 1001
+                        },
+                        "lastName": {
+                          "type": "string",
+                          "maxLength": 1001
+                        },
+                        "isChild": {
+                          "type": "string",
+                          "maxLength": 1001
+                        },
+                        "plusOne": {
+                          "type": "string",
+                          "maxLength": 1001
+                        },
+                        "email": {
+                          "type": "string",
+                          "maxLength": 1001
+                        },
+                        "phone": {
+                          "type": "string",
+                          "maxLength": 1001
+                        },
+                        "locale": {
+                          "type": "string",
+                          "maxLength": 1001
+                        },
+                        "guestNotes": {
+                          "type": "string",
+                          "maxLength": 1001
+                        },
+                        "householdNotes": {
+                          "type": "string",
+                          "maxLength": 1001
+                        }
+                      },
+                      "required": [
+                        "row"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "expected": {
+                    "type": "object",
+                    "properties": {
+                      "households": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000
+                      },
+                      "guests": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000
+                      }
+                    },
+                    "required": [
+                      "households",
+                      "guests"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "rows",
+                  "expected"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Результат и отчёт",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "applied": {
+                      "type": "boolean"
+                    },
+                    "report": {
+                      "type": "object",
+                      "properties": {
+                        "rows": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "newHouseholds": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "newGuests": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "guestsInExistingHouseholds": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "duplicates": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "row": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "message": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "row",
+                              "message"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "errors": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "row": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "message": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "row",
+                              "message"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "warnings": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "row": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "message": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "row",
+                              "message"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "limitMessage": {
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "rows",
+                        "newHouseholds",
+                        "newGuests",
+                        "guestsInExistingHouseholds",
+                        "duplicates",
+                        "errors",
+                        "warnings",
+                        "limitMessage"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "applied",
+                    "report"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Строки не прошли проверку формы"
+          },
+          "401": {
+            "description": "Нет действующей сессии"
+          },
+          "403": {
+            "description": "Нет права или запрос с чужого источника"
+          },
+          "404": {
+            "description": "Свадьбы нет"
+          }
+        },
+        "summary": "Добавить гостей из строк импорта. Всё проверяется заново; если добавится не то, что показал предпросмотр, ничего не записывается",
+        "tags": [
+          "guests"
+        ]
+      }
+    },
     "/weddings/{weddingId}/albums": {
       "get": {
         "operationId": "listAlbums",
