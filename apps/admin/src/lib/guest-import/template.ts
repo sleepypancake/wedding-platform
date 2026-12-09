@@ -1,6 +1,6 @@
 import { IMPORT_FIELDS } from '@wedding/contracts';
 import { FIELD_LABELS } from './columns';
-import { buildCsv, buildXlsx, downloadFile, type Cells } from './table-file';
+import { buildCsv, buildXlsx, downloadFile, type Cells } from '@/lib/table-file';
 
 // Заголовки совпадают с выгрузкой гостей: выгруженный файл можно загрузить обратно (ADR-04)
 export const HEADER_ROW: string[] = IMPORT_FIELDS.map((field) => FIELD_LABELS[field]);

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { guessMapping, toImportRows, duplicateFields, missingFields } from './columns';
 import { decodeCsv, readTable, TableReadError, unpackedSize } from './read-table';
-import { buildCsv, buildXlsx } from './table-file';
+import { buildCsv, buildXlsx } from '@/lib/table-file';
 import { TEMPLATE_ROWS } from './template';
 
 const NUL = String.fromCharCode(0);

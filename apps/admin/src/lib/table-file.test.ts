@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readTable } from './read-table';
+import { readTable } from './guest-import/read-table';
 import { buildCsv, buildXlsx, exportFileName, protectFormula } from './table-file';
 
 const text = async (blob: Blob) =>
