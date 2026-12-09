@@ -2,7 +2,7 @@ import type { PluralForms } from '@/content/types';
 
 // Дата праздника «день / месяц / год» одинаково на всех языках (ADR-04). Числа берутся из
 // записи даты как есть (это время на месте праздника), форматирует их Intl.
-export function formatEventDate(iso: string, locale: string, separator = ' / '): string {
+export function formatEventDate(iso: string, locale: string, separator = '  /  '): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
   if (!match) return '';
   const [, year, month, day] = match;

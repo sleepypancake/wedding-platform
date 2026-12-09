@@ -23,7 +23,7 @@ function RouteButton({ label, url }: { label: string; url: string | null }) {
   );
 }
 
-// 03 · Location: церковь, абзац со ссылкой на площадку, «Как добраться» и «Где остановиться»
+// 03 · Location: церковь, абзац со ссылкой на площадку и блок «Как добраться» с картами
 export function Location({
   content,
   routeUrl = event.routeUrl,
@@ -51,23 +51,17 @@ export function Location({
           </p>
         </div>
         <div className="stack">
-          <div className="map-block">
-            <Pin />
-            <h3 className="italic">{location.routes[0]}</h3>
-            <MapPlaceholder />
-            <Pin />
-            <h3 className="italic">{location.routes[1]}</h3>
-            <MapPlaceholder />
-            <RouteButton label={location.routeButton} url={routeUrl} />
-          </div>
-          <div className="stay">
-            <h3 className="italic">{location.stay.title}</h3>
-            <p className="body-text">
-              {location.stay.text}
-              <a href={event.stayUrl} target="_blank" rel="noopener noreferrer">
-                {location.stay.link}
-              </a>
-            </p>
+          <div className="map-wrap">
+            <Illustration name="lemons" className="decor map-lemons" />
+            <div className="map-block">
+              <Pin />
+              <h3 className="italic">{location.routes[0]}</h3>
+              <MapPlaceholder />
+              <Pin />
+              <h3 className="italic">{location.routes[1]}</h3>
+              <MapPlaceholder />
+              <RouteButton label={location.routeButton} url={routeUrl} />
+            </div>
           </div>
         </div>
       </div>

@@ -69,29 +69,24 @@ export const en: SiteContent = {
   location: {
     eyebrow: '02 / IL LUOGO',
     title: 'The venue',
-    subtitle: 'A church by the lake, a warm evening and the longest dinner',
+    subtitle: 'A church on the lake shore, a summer evening and the longest dinner',
     venue: {
-      before: 'We meet at the villa, ',
-      link: 'Villa Lago',
+      before: 'We meet at ',
+      link: 'Lago Garden Resort',
       after:
-        ', then head to the church for the ceremony and come back to the villa to celebrate together',
+        ', then head to the church for the ceremony and return to the hotel to celebrate together',
     },
     routes: [
       'How to get there if you join on your own',
-      'If you leave from the city, the transfer departs at 14:30',
+      'If you leave from Verona, the transfer departs at 14:30',
     ],
     routeButton: 'Get directions',
-    stay: {
-      title: 'Where to stay',
-      text: 'We have booked rooms at the villa at a special price — write to us and we will help you choose. ',
-      link: 'Book a room',
-    },
   },
   dressCode: {
     eyebrow: '03 / LO STILE',
     title: 'Dress code',
     subtitle: 'Colours of the Italian summer',
-    text: 'For one evening we will try to recreate an Italian evening by the lake. It may get cool later — bring a warm layer',
+    text: 'For one evening we will try to recreate an Italian evening by Lake Como. It may get cool later — bring a warm layer',
     forHer: 'Inspiration for her',
     forHim: 'Inspiration for him',
     wishesTitle: 'Wishes',

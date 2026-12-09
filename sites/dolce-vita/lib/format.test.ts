@@ -5,15 +5,15 @@ import { formatCount, formatEventDate, timeLeft } from './format';
 const ruHours: PluralForms = { one: 'час', few: 'часа', many: 'часов', other: 'часа' };
 
 describe('formatEventDate', () => {
-  it('одинаково «день / месяц / год» на всех языках сайта', () => {
+  it('одинаково «день  /  месяц  /  год» (с двойными пробелами, как в макете) на всех языках сайта', () => {
     for (const locale of ['ru', 'en', 'hy']) {
-      expect(formatEventDate('2027-06-12T16:00:00+04:00', locale)).toBe('12 / 06 / 2027');
+      expect(formatEventDate('2027-06-12T16:00:00+04:00', locale)).toBe('12  /  06  /  2027');
     }
   });
 
   it('берёт числа записи как есть, независимо от часового пояса компьютера', () => {
-    expect(formatEventDate('2027-01-02T00:30:00+04:00', 'en')).toBe('02 / 01 / 2027');
-    expect(formatEventDate('2027-12-31T23:30:00-08:00', 'ru')).toBe('31 / 12 / 2027');
+    expect(formatEventDate('2027-01-02T00:30:00+04:00', 'en')).toBe('02  /  01  /  2027');
+    expect(formatEventDate('2027-12-31T23:30:00-08:00', 'ru')).toBe('31  /  12  /  2027');
   });
 
   it('разделитель задаётся', () => {

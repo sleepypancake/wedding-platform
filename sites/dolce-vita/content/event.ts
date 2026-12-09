@@ -3,9 +3,7 @@ export const event = {
   // начало церемонии с часовым поясом места; дата на странице считается по этой записи
   startsAt: '2027-06-12T16:00:00+04:00',
   // ссылка на площадку в абзаце «Место проведения»
-  venueUrl: 'https://example.test/villa-lago',
-  // ссылка на бронирование номеров
-  stayUrl: 'https://example.test/villa-lago/rooms',
+  venueUrl: 'https://example.test/lago-garden-resort',
   // маршрут к площадке; null — адрес ещё уточняется, кнопка показывается недоступной
   routeUrl: 'https://example.test/route' as string | null,
 };

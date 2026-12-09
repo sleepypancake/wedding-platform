@@ -50,7 +50,6 @@ export interface SiteContent {
     venue: { before: string; link: string; after: string };
     routes: readonly [string, string];
     routeButton: string;
-    stay: { title: string; text: string; link: string };
   };
   dressCode: {
     eyebrow: string;

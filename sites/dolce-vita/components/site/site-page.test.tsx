@@ -47,7 +47,7 @@ describe('SitePage', () => {
 
   it('первый экран: дата в <time>, обратный отсчёт появляется после загрузки', () => {
     render(<SitePage locale="en" />);
-    const date = screen.getByText('12 / 06 / 2027');
+    const date = screen.getByText('12  /  06  /  2027', { normalizer: (text) => text });
     expect(date.tagName).toBe('TIME');
     expect(date).toHaveAttribute('datetime', '2027-06-12T16:00:00+04:00');
   });
@@ -106,12 +106,12 @@ describe('Location', () => {
     expect(screen.getByText(/Построить маршрут/).closest('[aria-disabled="true"]')).not.toBeNull();
   });
 
-  it('абзац ссылается на площадку, есть блок «Где остановиться»', () => {
+  it('абзац ссылается на площадку, блока «Где остановиться» нет (его нет в макете)', () => {
     render(<Location content={content} />);
     expect(screen.getByRole('link', { name: content.location.venue.link })).toHaveAttribute(
       'href',
       expect.stringContaining('example.test'),
     );
-    expect(screen.getByRole('heading', { name: content.location.stay.title })).toBeInTheDocument();
+    expect(screen.queryByText(/остановиться/i)).toBeNull();
   });
 });
