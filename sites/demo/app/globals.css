@@ -222,3 +222,243 @@ footer {
     background: #54331a;
   }
 }
+
+/* ---- галерея ---- */
+
+.gallery h1 {
+  text-align: center;
+}
+
+.gallery-albums {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+
+.gallery-albums button {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid #8c8176;
+  border-radius: 1.5rem;
+  background: #fff;
+  color: #2f2a26;
+  font: inherit;
+  cursor: pointer;
+}
+
+.gallery-albums button[aria-pressed='true'] {
+  border-color: #6b4220;
+  background: #6b4220;
+  color: #fff;
+}
+
+.gallery-albums button[aria-pressed='true'] .invite-sub {
+  color: #fff;
+}
+
+.gallery-grid,
+.gallery-mine,
+.gallery-queue {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: 0.5rem;
+}
+
+.gallery-grid li {
+  overflow: hidden;
+  border-radius: 0.25rem;
+  background: #e9e1d8;
+}
+
+.gallery-grid button {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.gallery-grid img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.gallery :focus-visible,
+.gallery-lightbox :focus-visible {
+  outline: 3px solid #8a5a2b;
+  outline-offset: 2px;
+}
+
+.gallery-password {
+  max-width: 24rem;
+}
+
+.gallery-password input[type='password'] {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #8c8176;
+  border-radius: 0.25rem;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+.gallery-password [aria-invalid='true'] {
+  border-color: #a4262c;
+}
+
+.gallery-upload {
+  margin-top: 3rem;
+  padding-top: 1rem;
+  border-top: 1px solid #d8cfc4;
+}
+
+.gallery-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.gallery-file-label {
+  display: inline-flex;
+  align-items: center;
+}
+
+.gallery-file-input:focus-visible + .gallery-file-label {
+  outline: 3px solid #8a5a2b;
+  outline-offset: 2px;
+}
+
+.gallery-file-label[aria-disabled='true'] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.gallery-queue li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #eee6dc;
+}
+
+.gallery-queue-name {
+  flex: 1 1 10rem;
+  overflow-wrap: anywhere;
+}
+
+.gallery-queue progress {
+  width: 8rem;
+  accent-color: #6b4220;
+}
+
+.gallery-mine {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+  gap: 0.75rem;
+}
+
+.gallery-mine li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.gallery-mine img {
+  width: 100%;
+  height: auto;
+  border-radius: 0.25rem;
+}
+
+.gallery-status {
+  font-size: 0.875rem;
+  color: #5c534b;
+}
+
+.gallery-status-approved {
+  color: #1d5e2e;
+}
+
+.gallery-status-rejected {
+  color: #a4262c;
+}
+
+.gallery-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(20 16 12 / 0.94);
+  color: #fff;
+}
+
+.gallery-lightbox img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.gallery-lightbox-close,
+.gallery-lightbox-nav {
+  position: absolute;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border: 1px solid rgb(255 255 255 / 0.6);
+  border-radius: 0.25rem;
+  background: rgb(0 0 0 / 0.5);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.gallery-lightbox-close {
+  top: 0.75rem;
+  right: 0.75rem;
+  padding: 0 1rem;
+}
+
+.gallery-lightbox-nav {
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.gallery-lightbox-nav:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.gallery-lightbox-prev {
+  left: 0.75rem;
+}
+
+.gallery-lightbox-next {
+  right: 0.75rem;
+}
+
+.gallery-lightbox-count {
+  position: absolute;
+  bottom: 0.75rem;
+  margin: 0;
+  font-size: 0.9375rem;
+}
