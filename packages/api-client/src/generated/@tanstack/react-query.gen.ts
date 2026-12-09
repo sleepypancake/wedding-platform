@@ -3,8 +3,8 @@
 import { type DefaultError, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen.js';
-import { acceptLink, addMember, createAlbum, createGuest, createHousehold, createInvitations, createMemberLink, createQuestion, createWedding, deleteAlbum, deleteGuest, deleteHousehold, deletePhoto, deleteQuestion, downloadPhotoOriginal, getGuestInvitation, getHealth, getInvitationLink, getMe, getResponses, getWedding, getWeddingModule, listAlbumPhotos, listAlbums, listHouseholds, listInvitationLinks, listInvitations, listMembers, listPhotos, listQuestions, login, logout, markInvitationSent, type Options, removeMember, reorderAlbums, reorderQuestions, restoreInvitation, revokeInvitation, rotateInvitation, submitGuestRsvp, updateAlbum, updateGuest, updateHousehold, updateInvitation, updateMember, updatePhoto, updateQuestion, updateWedding, updateWeddingManagement, updateWeddingModule, uploadPhoto } from '../sdk.gen.js';
-import type { AcceptLinkData, AcceptLinkResponse, AddMemberData, AddMemberResponse, CreateAlbumData, CreateAlbumResponse, CreateGuestData, CreateGuestResponse, CreateHouseholdData, CreateHouseholdResponse, CreateInvitationsData, CreateInvitationsResponse, CreateMemberLinkData, CreateMemberLinkResponse, CreateQuestionData, CreateQuestionResponse, CreateWeddingData, CreateWeddingResponse, DeleteAlbumData, DeleteAlbumResponse, DeleteGuestData, DeleteGuestResponse, DeleteHouseholdData, DeleteHouseholdResponse, DeletePhotoData, DeletePhotoResponse, DeleteQuestionData, DeleteQuestionResponse, DownloadPhotoOriginalData, GetGuestInvitationData, GetGuestInvitationResponse, GetHealthData, GetHealthResponse, GetInvitationLinkData, GetInvitationLinkResponse, GetMeData, GetMeResponse, GetResponsesData, GetResponsesResponse, GetWeddingData, GetWeddingModuleData, GetWeddingModuleResponse, GetWeddingResponse, ListAlbumPhotosData, ListAlbumPhotosResponse, ListAlbumsData, ListAlbumsResponse, ListHouseholdsData, ListHouseholdsResponse, ListInvitationLinksData, ListInvitationLinksResponse, ListInvitationsData, ListInvitationsResponse, ListMembersData, ListMembersResponse, ListPhotosData, ListPhotosResponse, ListQuestionsData, ListQuestionsResponse, LoginData, LoginResponse, LogoutData, LogoutResponse, MarkInvitationSentData, MarkInvitationSentResponse, RemoveMemberData, RemoveMemberResponse, ReorderAlbumsData, ReorderAlbumsResponse, ReorderQuestionsData, ReorderQuestionsResponse, RestoreInvitationData, RestoreInvitationResponse, RevokeInvitationData, RevokeInvitationResponse, RotateInvitationData, RotateInvitationResponse, SubmitGuestRsvpData, SubmitGuestRsvpResponse, UpdateAlbumData, UpdateAlbumResponse, UpdateGuestData, UpdateGuestResponse, UpdateHouseholdData, UpdateHouseholdResponse, UpdateInvitationData, UpdateInvitationResponse, UpdateMemberData, UpdateMemberResponse, UpdatePhotoData, UpdatePhotoResponse, UpdateQuestionData, UpdateQuestionResponse, UpdateWeddingData, UpdateWeddingManagementData, UpdateWeddingManagementResponse, UpdateWeddingModuleData, UpdateWeddingModuleResponse, UpdateWeddingResponse, UploadPhotoData, UploadPhotoResponse } from '../types.gen.js';
+import { acceptLink, addMember, createAlbum, createGuest, createHousehold, createInvitations, createMemberLink, createQuestion, createWedding, deleteAlbum, deleteGuest, deleteHousehold, deletePhoto, deleteQuestion, downloadPhotoOriginal, getAlbumPhotos, getGuestGallery, getGuestInvitation, getHealth, getInvitationLink, getMe, getPublicGallery, getResponses, getWedding, getWeddingModule, listAlbumPhotos, listAlbums, listHouseholds, listInvitationLinks, listInvitations, listMembers, listPhotos, listQuestions, login, logout, markInvitationSent, type Options, removeMember, reorderAlbums, reorderQuestions, restoreInvitation, revokeInvitation, rotateInvitation, submitGuestRsvp, unlockAlbum, updateAlbum, updateGuest, updateHousehold, updateInvitation, updateMember, updatePhoto, updateQuestion, updateWedding, updateWeddingManagement, updateWeddingModule, uploadPhoto } from '../sdk.gen.js';
+import type { AcceptLinkData, AcceptLinkResponse, AddMemberData, AddMemberResponse, CreateAlbumData, CreateAlbumResponse, CreateGuestData, CreateGuestResponse, CreateHouseholdData, CreateHouseholdResponse, CreateInvitationsData, CreateInvitationsResponse, CreateMemberLinkData, CreateMemberLinkResponse, CreateQuestionData, CreateQuestionResponse, CreateWeddingData, CreateWeddingResponse, DeleteAlbumData, DeleteAlbumResponse, DeleteGuestData, DeleteGuestResponse, DeleteHouseholdData, DeleteHouseholdResponse, DeletePhotoData, DeletePhotoResponse, DeleteQuestionData, DeleteQuestionResponse, DownloadPhotoOriginalData, GetAlbumPhotosData, GetAlbumPhotosResponse, GetGuestGalleryData, GetGuestGalleryResponse, GetGuestInvitationData, GetGuestInvitationResponse, GetHealthData, GetHealthResponse, GetInvitationLinkData, GetInvitationLinkResponse, GetMeData, GetMeResponse, GetPublicGalleryData, GetPublicGalleryResponse, GetResponsesData, GetResponsesResponse, GetWeddingData, GetWeddingModuleData, GetWeddingModuleResponse, GetWeddingResponse, ListAlbumPhotosData, ListAlbumPhotosResponse, ListAlbumsData, ListAlbumsResponse, ListHouseholdsData, ListHouseholdsResponse, ListInvitationLinksData, ListInvitationLinksResponse, ListInvitationsData, ListInvitationsResponse, ListMembersData, ListMembersResponse, ListPhotosData, ListPhotosResponse, ListQuestionsData, ListQuestionsResponse, LoginData, LoginResponse, LogoutData, LogoutResponse, MarkInvitationSentData, MarkInvitationSentResponse, RemoveMemberData, RemoveMemberResponse, ReorderAlbumsData, ReorderAlbumsResponse, ReorderQuestionsData, ReorderQuestionsResponse, RestoreInvitationData, RestoreInvitationResponse, RevokeInvitationData, RevokeInvitationResponse, RotateInvitationData, RotateInvitationResponse, SubmitGuestRsvpData, SubmitGuestRsvpResponse, UnlockAlbumData, UnlockAlbumResponse, UpdateAlbumData, UpdateAlbumResponse, UpdateGuestData, UpdateGuestResponse, UpdateHouseholdData, UpdateHouseholdResponse, UpdateInvitationData, UpdateInvitationResponse, UpdateMemberData, UpdateMemberResponse, UpdatePhotoData, UpdatePhotoResponse, UpdateQuestionData, UpdateQuestionResponse, UpdateWeddingData, UpdateWeddingManagementData, UpdateWeddingManagementResponse, UpdateWeddingModuleData, UpdateWeddingModuleResponse, UpdateWeddingResponse, UploadPhotoData, UploadPhotoResponse } from '../types.gen.js';
 
 /**
  * Вход по email и паролю
@@ -626,6 +626,77 @@ export const updateWeddingModuleMutation = (options?: Partial<Options<UpdateWedd
     };
     return mutationOptions;
 };
+
+export const getPublicGalleryQueryKey = (options: Options<GetPublicGalleryData>) => createQueryKey('getPublicGallery', options);
+
+/**
+ * Открытые альбомы свадьбы (для сайта)
+ */
+export const getPublicGalleryOptions = (options: Options<GetPublicGalleryData>) => queryOptions<GetPublicGalleryResponse, DefaultError, GetPublicGalleryResponse, ReturnType<typeof getPublicGalleryQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getPublicGallery({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getPublicGalleryQueryKey(options)
+});
+
+/**
+ * Пароль альбома: правильный даёт отметку доступа на 12 часов
+ */
+export const unlockAlbumMutation = (options?: Partial<Options<UnlockAlbumData>>): UseMutationOptions<UnlockAlbumResponse, DefaultError, Options<UnlockAlbumData>> => {
+    const mutationOptions: UseMutationOptions<UnlockAlbumResponse, DefaultError, Options<UnlockAlbumData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await unlockAlbum({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getGuestGalleryQueryKey = (options: Options<GetGuestGalleryData>) => createQueryKey('getGuestGallery', options);
+
+/**
+ * Альбомы для гостя с приглашением: открытые и «только по приглашению»
+ */
+export const getGuestGalleryOptions = (options: Options<GetGuestGalleryData>) => queryOptions<GetGuestGalleryResponse, DefaultError, GetGuestGalleryResponse, ReturnType<typeof getGuestGalleryQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getGuestGallery({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getGuestGalleryQueryKey(options)
+});
+
+export const getAlbumPhotosQueryKey = (options: Options<GetAlbumPhotosData>) => createQueryKey('getAlbumPhotos', options);
+
+/**
+ * Одобренные фото альбома с подписанными ссылками, если альбом гостю доступен
+ */
+export const getAlbumPhotosOptions = (options: Options<GetAlbumPhotosData>) => queryOptions<GetAlbumPhotosResponse, DefaultError, GetAlbumPhotosResponse, ReturnType<typeof getAlbumPhotosQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getAlbumPhotos({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getAlbumPhotosQueryKey(options)
+});
 
 export const listInvitationsQueryKey = (options: Options<ListInvitationsData>) => createQueryKey('listInvitations', options);
 

@@ -1494,6 +1494,173 @@ export type UpdateWeddingModuleResponses = {
 
 export type UpdateWeddingModuleResponse = UpdateWeddingModuleResponses[keyof UpdateWeddingModuleResponses];
 
+export type GetPublicGalleryData = {
+    body?: never;
+    path: {
+        siteWeddingId: string;
+    };
+    query?: never;
+    url: '/public/weddings/{siteWeddingId}/gallery';
+};
+
+export type GetPublicGalleryErrors = {
+    /**
+     * Нет, закрыт или неверный пароль: ответ всегда одинаковый
+     */
+    404: unknown;
+    /**
+     * Слишком много запросов
+     */
+    429: unknown;
+};
+
+export type GetPublicGalleryResponses = {
+    /**
+     * Альбомы
+     */
+    200: {
+        albums: Array<{
+            id: string;
+            name: string;
+            visibility: 'PUBLIC' | 'INVITATION_ONLY';
+            locked: boolean;
+            photoCount: number;
+        }>;
+    };
+};
+
+export type GetPublicGalleryResponse = GetPublicGalleryResponses[keyof GetPublicGalleryResponses];
+
+export type UnlockAlbumData = {
+    body: {
+        password: string;
+    };
+    path: {
+        albumId: string;
+    };
+    query?: never;
+    url: '/public/albums/{albumId}/unlock';
+};
+
+export type UnlockAlbumErrors = {
+    /**
+     * Нет, закрыт или неверный пароль: ответ всегда одинаковый
+     */
+    404: unknown;
+    /**
+     * Слишком много запросов
+     */
+    429: unknown;
+};
+
+export type UnlockAlbumResponses = {
+    /**
+     * Отметка доступа
+     */
+    200: {
+        access: string;
+        expiresAt: string;
+    };
+};
+
+export type UnlockAlbumResponse = UnlockAlbumResponses[keyof UnlockAlbumResponses];
+
+export type GetGuestGalleryData = {
+    body?: never;
+    headers: {
+        /**
+         * Bearer <токен приглашения>
+         */
+        Authorization: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/guest/gallery';
+};
+
+export type GetGuestGalleryErrors = {
+    /**
+     * Нет, закрыт или неверный пароль: ответ всегда одинаковый
+     */
+    404: unknown;
+    /**
+     * Слишком много запросов
+     */
+    429: unknown;
+};
+
+export type GetGuestGalleryResponses = {
+    /**
+     * Альбомы
+     */
+    200: {
+        albums: Array<{
+            id: string;
+            name: string;
+            visibility: 'PUBLIC' | 'INVITATION_ONLY';
+            locked: boolean;
+            photoCount: number;
+        }>;
+    };
+};
+
+export type GetGuestGalleryResponse = GetGuestGalleryResponses[keyof GetGuestGalleryResponses];
+
+export type GetAlbumPhotosData = {
+    body?: never;
+    headers?: {
+        /**
+         * Bearer <токен приглашения>: нужен для альбомов «только по приглашению»
+         */
+        Authorization?: string;
+        /**
+         * Отметка доступа к альбому с паролем, полученная из unlock
+         */
+        'x-album-access'?: string;
+    };
+    path: {
+        albumId: string;
+    };
+    query?: never;
+    url: '/gallery/albums/{albumId}/photos';
+};
+
+export type GetAlbumPhotosErrors = {
+    /**
+     * Нет, закрыт или неверный пароль: ответ всегда одинаковый
+     */
+    404: unknown;
+    /**
+     * Слишком много запросов
+     */
+    429: unknown;
+};
+
+export type GetAlbumPhotosResponses = {
+    /**
+     * Альбом и фото
+     */
+    200: {
+        album: {
+            id: string;
+            name: string;
+            visibility: 'PUBLIC' | 'INVITATION_ONLY';
+            locked: boolean;
+            photoCount: number;
+        };
+        photos: Array<{
+            id: string;
+            width: number;
+            height: number;
+            thumbUrl: string;
+            displayUrl: string;
+        }>;
+        linksExpireAt: string;
+    };
+};
+
+export type GetAlbumPhotosResponse = GetAlbumPhotosResponses[keyof GetAlbumPhotosResponses];
+
 export type ListInvitationsData = {
     body?: never;
     path: {

@@ -17,7 +17,7 @@ import { PrismaService } from '../../infrastructure/database/prisma.service.js';
 import { iso } from '../../shared/iso.js';
 import { lockInvitation } from '../../shared/locks.js';
 import { mapPrismaErrors } from '../../shared/prisma-errors.js';
-import { hashToken } from '../../shared/secret-token.js';
+import { activeInvitationWhere } from './active-invitation.js';
 import { readOptions } from './question-config.js';
 import { checkSubmission, type CheckedRsvp } from './rsvp-validation.js';
 
@@ -176,11 +176,7 @@ export class RsvpService {
     required = false,
   ): Promise<Row | null> {
     const row = await client.invitation.findFirst({
-      where: {
-        tokenHash: hashToken(token),
-        status: { not: 'REVOKED' },
-        OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
-      },
+      where: activeInvitationWhere(token),
       select: invitationSelect,
     });
     if (!row && required) throw invalidLink();
