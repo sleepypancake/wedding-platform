@@ -6,6 +6,7 @@ import {
   browserLanguages,
   captureToken,
   createInvitationClient,
+  forgetToken,
   matchLocale,
   pickLocale,
   readChosenLocale,
@@ -90,6 +91,8 @@ export function InviteApp({
       const result: InvitationResult = token ? await client.load(token) : { kind: 'invalid-link' };
       if (cancelled) return;
 
+      // мёртвую ссылку не нужно проверять снова при каждом заходе в этой вкладке
+      if (result.kind === 'invalid-link') forgetToken(browserStorage('sessionStorage'));
       const invitation = result.kind === 'ok' ? result.invitation : null;
       setLocale(chooseLocale(routeLocale, invitation));
       setView(

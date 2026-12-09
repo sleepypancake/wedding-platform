@@ -1,4 +1,5 @@
 import type { Prisma } from '../../generated/prisma/client.js';
+import { lockInvitations } from '../../shared/locks.js';
 
 // Состав приглашения — снимок гостей семьи; изменения в семье API переносит в приглашения
 // сам и помечает их «состав изменился» (ADR-02). Вызывается внутри транзакции под
@@ -21,6 +22,11 @@ export async function addGuestToInvitations(
   });
   if (invitations.length === 0) return;
 
+  // приглашение блокируется раньше его состава, как и при отправке ответа гостем
+  await lockInvitations(
+    tx,
+    invitations.map(({ id }) => id),
+  );
   await tx.invitationMember.createMany({
     data: invitations.map(({ id }) => ({
       weddingId,
@@ -47,6 +53,10 @@ export async function removeGuestFromInvitations(
   });
   if (members.length === 0) return;
 
+  await lockInvitations(
+    tx,
+    members.map(({ invitationId }) => invitationId),
+  );
   await tx.invitationMember.deleteMany({ where: { weddingId, guestId } });
   await tx.invitation.updateMany({
     where: { id: { in: members.map(({ invitationId }) => invitationId) } },

@@ -19,6 +19,27 @@ const reply = (status: number, body: BodyInit | null = null) =>
     },
   });
 
+// Тело как текст; null — оно длиннее лимита (в байтах). Поток обрывается на первом лишнем куске.
+async function readLimited(request: Request, limit: number): Promise<string | null> {
+  const reader = request.body?.getReader();
+  if (!reader) return '';
+
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > limit) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+
+  return new TextDecoder().decode(Buffer.concat(chunks));
+}
+
 export interface ProxyOptions {
   fetch?: typeof fetch;
   apiUrl?: string;
@@ -36,8 +57,12 @@ export async function proxyGuestRequest(
 
   let body: string | undefined;
   if (request.method === 'PUT') {
-    body = await request.text();
-    if (body.length > MAX_BODY_BYTES) return reply(400);
+    // большое тело отклоняется, не читаясь целиком: сначала заявленный размер, потом поток
+    const declared = Number(request.headers.get('content-length') ?? 0);
+    if (declared > MAX_BODY_BYTES) return reply(400);
+    const text = await readLimited(request, MAX_BODY_BYTES);
+    if (text === null) return reply(400);
+    body = text;
   }
 
   try {

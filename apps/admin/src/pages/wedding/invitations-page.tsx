@@ -22,6 +22,7 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { errorMessage } from '@/lib/error-message';
 import { formatDateTime } from '@/lib/event-date';
 import { householdTitle } from '@/lib/guest-list';
+import { languageName } from '@/lib/languages';
 import { INVITATION_STATUS_NAMES, copyToClipboard, invitationOf } from '@/lib/invitations';
 import { FamilyLanguageField } from '@/pages/wedding/family-language';
 import { useWedding } from '@/pages/wedding/wedding-context';
@@ -380,7 +381,10 @@ function FamilyCard({
               disabled={busy}
             />
           ) : (
-            <p>Язык приглашения: {household.locale ?? 'как у свадьбы'}</p>
+            <p>
+              Язык приглашения:{' '}
+              {household.locale ? languageName(household.locale) : 'как у свадьбы'}
+            </p>
           ))}
         <div className="flex flex-wrap gap-2">
           {!invitation && (

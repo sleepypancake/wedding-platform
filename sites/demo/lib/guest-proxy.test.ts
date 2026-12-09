@@ -96,6 +96,33 @@ describe('proxyGuestRequest', () => {
     expect(response.status).toBe(502);
   });
 
+  it('слишком большое тело по заявленному размеру отклоняется, не читаясь', async () => {
+    const fetchApi = upstream(200, {});
+    const big = new Request('http://site.example.test/api/guest/rsvp', {
+      method: 'PUT',
+      headers: { authorization: `Bearer ${TOKEN}`, 'content-length': String(256 * 1024 + 1) },
+      body: '{}',
+    });
+
+    const response = await proxyGuestRequest(big, '/guest/rsvp', { fetch: fetchApi, apiUrl: API });
+
+    expect(response.status).toBe(400);
+    expect(fetchApi).not.toHaveBeenCalled();
+  });
+
+  it('размер считается в байтах: кириллица занимает по два', async () => {
+    const fetchApi = upstream(200, {});
+
+    const response = await proxyGuestRequest(
+      request('PUT', TOKEN, 'я'.repeat(140_000)),
+      '/guest/rsvp',
+      { fetch: fetchApi, apiUrl: API },
+    );
+
+    expect(response.status).toBe(400);
+    expect(fetchApi).not.toHaveBeenCalled();
+  });
+
   it('слишком большое тело отклоняется до обращения к API', async () => {
     const fetchApi = upstream(200, {});
 

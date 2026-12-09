@@ -166,6 +166,8 @@ describe('загрузка приглашения', () => {
 
     expect(await screen.findByRole('heading', { name: 'Ссылка не работает' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Повторить' })).not.toBeInTheDocument();
+    // мёртвый токен не остаётся во вкладке и не гоняется в API при следующем заходе
+    expect(window.sessionStorage.length).toBe(0);
   });
 
   it.each([

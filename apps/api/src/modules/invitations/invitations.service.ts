@@ -268,41 +268,47 @@ export class InvitationsService {
     id: string,
     { guestIds, expiresAt }: UpdateInvitationRequest,
   ): Promise<Invitation> {
-    return this.change(weddingId, id, async (tx, row) => {
-      if (row.status === 'REVOKED') throw revoked();
+    // под блокировкой свадьбы: состав семьи читается тогда, когда его уже никто не меняет
+    return this.change(
+      weddingId,
+      id,
+      async (tx, row) => {
+        if (row.status === 'REVOKED') throw revoked();
 
-      if (guestIds) {
-        const wanted = [...new Set(guestIds)];
-        const guests = await tx.guest.findMany({
-          where: { weddingId, householdId: row.householdId, id: { in: wanted } },
-          select: { id: true },
-        });
-        if (guests.length !== wanted.length) {
-          throw new BadRequestException('Приглашать можно только гостей этой семьи');
+        if (guestIds) {
+          const wanted = [...new Set(guestIds)];
+          const guests = await tx.guest.findMany({
+            where: { weddingId, householdId: row.householdId, id: { in: wanted } },
+            select: { id: true },
+          });
+          if (guests.length !== wanted.length) {
+            throw new BadRequestException('Приглашать можно только гостей этой семьи');
+          }
+          await tx.invitationMember.deleteMany({
+            where: { invitationId: id, guestId: { notIn: wanted } },
+          });
+          await tx.invitationMember.createMany({
+            data: wanted.map((guestId) => ({
+              weddingId,
+              invitationId: id,
+              householdId: row.householdId,
+              guestId,
+            })),
+            skipDuplicates: true,
+          });
         }
-        await tx.invitationMember.deleteMany({
-          where: { invitationId: id, guestId: { notIn: wanted } },
-        });
-        await tx.invitationMember.createMany({
-          data: wanted.map((guestId) => ({
-            weddingId,
-            invitationId: id,
-            householdId: row.householdId,
-            guestId,
-          })),
-          skipDuplicates: true,
-        });
-      }
 
-      return tx.invitation.update({
-        where: { id },
-        data: {
-          membersChangedAt: null,
-          expiresAt: expiresAt === undefined ? undefined : expiresAt ? new Date(expiresAt) : null,
-        },
-        select,
-      });
-    });
+        return tx.invitation.update({
+          where: { id },
+          data: {
+            membersChangedAt: null,
+            expiresAt: expiresAt === undefined ? undefined : expiresAt ? new Date(expiresAt) : null,
+          },
+          select,
+        });
+      },
+      { lockWeddingFirst: true },
+    );
   }
 
   // Операция над приглашением под его блокировкой: состояние читается уже внутри неё
@@ -310,8 +316,10 @@ export class InvitationsService {
     weddingId: string,
     id: string,
     run: (tx: Prisma.TransactionClient, row: Row) => Promise<Row>,
+    { lockWeddingFirst = false }: { lockWeddingFirst?: boolean } = {},
   ): Promise<Invitation> {
     return this.prisma.$transaction(async (tx) => {
+      if (lockWeddingFirst) await lockWedding(tx, weddingId);
       await lockInvitation(tx, id);
       const row = await tx.invitation.findFirst({ where: { id, weddingId }, select });
       if (!row) throw notFound();

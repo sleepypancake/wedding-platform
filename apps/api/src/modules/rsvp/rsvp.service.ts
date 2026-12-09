@@ -29,6 +29,7 @@ const invitationSelect = {
   weddingId: true,
   status: true,
   openedAt: true,
+  expiresAt: true,
   household: { select: { name: true } },
   wedding: {
     select: {
@@ -193,6 +194,9 @@ export class RsvpService {
         where: { id },
         select: invitationSelect,
       });
+      // ссылку могли отозвать, пока запрос ждал блокировки
+      if (row.status === 'REVOKED') throw invalidLink();
+      if (row.expiresAt && row.expiresAt <= new Date()) throw invalidLink();
       if (row.openedAt) return row;
 
       return tx.invitation.update({
