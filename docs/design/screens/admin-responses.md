@@ -4,7 +4,7 @@ category: screen
 status: draft
 platforms: [web]
 code:
-  web: "apps/admin/src/pages/wedding/responses-page.tsx, apps/admin/src/lib/responses.ts"
+  web: "apps/admin/src/pages/wedding/responses-page.tsx, apps/admin/src/lib/responses.ts, apps/admin/src/components/export-dialog.tsx"
 tokens: [background, foreground, card, card-foreground, primary, primary-foreground, muted, muted-foreground, destructive, popover, popover-foreground, border, input, ring, radius]
 a11y: not verified
 updated: "2026-12-09"
@@ -55,6 +55,7 @@ updated: "2026-12-09"
 |---|---|---|
 | Card | семья | `apps/admin/src/components/ui/card.tsx` |
 | `select` браузера | фильтр | `apps/admin/src/components/fields.tsx` |
+| ExportDialog | выгрузка ответов | [[admin-guests-export]] |
 
 ## Контент
 

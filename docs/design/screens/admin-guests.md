@@ -4,7 +4,7 @@ category: screen
 status: draft
 platforms: [web]
 code:
-  web: "apps/admin/src/pages/wedding/guests-page.tsx, apps/admin/src/pages/wedding/guest-dialogs.tsx"
+  web: "apps/admin/src/pages/wedding/guests-page.tsx, apps/admin/src/pages/wedding/guest-dialogs.tsx, apps/admin/src/pages/wedding/import-dialog.tsx, apps/admin/src/components/export-dialog.tsx"
 tokens: [background, foreground, card, card-foreground, primary, primary-foreground, muted, muted-foreground, destructive, popover, popover-foreground, accent, accent-foreground, border, input, ring, radius]
 a11y: not verified
 updated: "2026-12-09"
@@ -70,6 +70,7 @@ updated: "2026-12-09"
 | Table | гости семьи | `apps/admin/src/components/ui/table.tsx` |
 | Dialog | формы и подтверждения | `apps/admin/src/components/dialogs.tsx` |
 | Select | семья при переносе | `apps/admin/src/components/ui/select.tsx` |
+| ImportDialog, ExportDialog | импорт и выгрузка | [[admin-guests-import]], [[admin-guests-export]] |
 
 ## Контент
 
