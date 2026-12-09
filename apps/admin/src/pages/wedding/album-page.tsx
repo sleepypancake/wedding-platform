@@ -61,7 +61,7 @@ function Album() {
 
   return (
     <section aria-labelledby="album-title" className="flex flex-col gap-4">
-      <Link to=".." relative="path" className="w-fit underline underline-offset-4">
+      <Link to={`/weddings/${weddingId}/gallery`} className="w-fit underline underline-offset-4">
         ← Все альбомы
       </Link>
       <QueryState query={albums}>

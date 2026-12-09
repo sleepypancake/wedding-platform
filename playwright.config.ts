@@ -1,6 +1,7 @@
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
+import { GALLERY_WEDDING } from './e2e/accounts';
 import { testDatabaseUrl } from './apps/api/test/db/test-database-url.js';
 import { TEST_INVITATION_TOKEN_KEY, TEST_MEDIA_URL_KEY } from './apps/api/test/test-key.js';
 
@@ -42,7 +43,7 @@ export default defineConfig({
     {
       command: `pnpm --filter @wedding/site-demo exec next start --port ${new URL(SITE_URL).port}`,
       url: SITE_URL,
-      env: { API_URL, __NEXT_PROCESSED_ENV: 'true' },
+      env: { API_URL, WEDDING_ID: GALLERY_WEDDING.id, __NEXT_PROCESSED_ENV: 'true' },
     },
   ],
 });

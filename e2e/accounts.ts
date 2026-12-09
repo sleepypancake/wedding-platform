@@ -9,3 +9,10 @@ export const PLANNER_EMAIL = 'e2e-planner@example.test';
 export const NEW_WEDDING = { name: 'E2E Анна и Пётр', slug: 'e2e-anna-petr' };
 // свадьба для сценария приглашений: создаётся заранее, адрес сайта и языки ей задаёт сам сценарий
 export const INVITE_WEDDING = { name: 'E2E приглашения', slug: 'e2e-invitations' };
+// свадьба для сценария галереи: идентификатор задан заранее, потому что демо-сайт получает его в настройке
+// WEDDING_ID при запуске (ADR-03), а аккаунты создаются позже, уже после запуска сайта
+export const GALLERY_WEDDING = {
+  id: '5a1e0000-0000-4000-8000-000000000001',
+  name: 'E2E галерея',
+  slug: 'e2e-gallery',
+};

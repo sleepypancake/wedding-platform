@@ -50,7 +50,7 @@ function Moderation() {
 
   return (
     <section aria-labelledby="queue-title" className="flex flex-col gap-4">
-      <Link to=".." relative="path" className="w-fit underline underline-offset-4">
+      <Link to={`/weddings/${weddingId}/gallery`} className="w-fit underline underline-offset-4">
         ← Все альбомы
       </Link>
       <h2 id="queue-title" className="text-lg font-medium">
