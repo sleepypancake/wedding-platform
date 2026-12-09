@@ -33,15 +33,16 @@ export class AccessService {
         id: true,
         name: true,
         slug: true,
+        status: true,
         members: { where: { userId: user.id }, select: { role: true } },
       },
       orderBy: [{ name: 'asc' }, { slug: 'asc' }],
     });
 
-    return weddings.flatMap(({ id, name, slug, members }) => {
+    return weddings.flatMap(({ id, name, slug, status, members }) => {
       const role = user.isPlatformAdmin ? 'PLATFORM_ADMIN' : members[0]?.role;
 
-      return role ? [{ id, name, slug, role, permissions: permissionsOf(role) }] : [];
+      return role ? [{ id, name, slug, status, role, permissions: permissionsOf(role) }] : [];
     });
   }
 }

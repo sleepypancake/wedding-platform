@@ -1,6 +1,6 @@
-import { createHash, randomBytes } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import { PrismaService } from '../../infrastructure/database/prisma.service.js';
+import { createToken, hashToken } from '../../shared/secret-token.js';
 import type { AuthUser } from './auth-user.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -9,16 +9,13 @@ export const SESSION_IDLE_MS = 7 * DAY_MS;
 export const SESSION_MAX_MS = 30 * DAY_MS;
 const RENEW_STEP_MS = DAY_MS;
 
-// в базе только хеш: утечка таблицы не даёт готовых cookie
-const hashToken = (token: string) => createHash('sha256').update(token).digest('hex');
-
 @Injectable()
 export class SessionService {
   constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
 
   // null — пароль успели сменить, пока он проверялся
   async create(userId: string, passwordHash: string): Promise<string | null> {
-    const token = randomBytes(32).toString('base64url');
+    const token = createToken();
     const now = new Date();
 
     await this.prisma.session.deleteMany({ where: { expiresAt: { lte: now } } });

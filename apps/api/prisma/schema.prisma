@@ -110,13 +110,26 @@ enum NotificationChannel {
 model User {
   id           String   @id @default(uuid()) @db.Uuid
   email        String   @unique
-  passwordHash String
+  // null — участника добавили, но пароль по ссылке он ещё не задал
+  passwordHash String?
   createdAt    DateTime @default(now()) @db.Timestamptz(3)
   updatedAt    DateTime @updatedAt @db.Timestamptz(3)
 
   platformRoles PlatformRole[]
   memberships   WeddingMember[]
   sessions      Session[]
+  accountLink   AccountLink?
+}
+
+// Одноразовая ссылка для задания пароля. userId уникален: новая отменяет прежнюю
+model AccountLink {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @unique @db.Uuid
+  tokenHash String   @unique
+  expiresAt DateTime @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 // Серверные сессии админки (httpOnly-cookie)
@@ -301,16 +314,18 @@ model Household {
 }
 
 model Guest {
-  id          String    @id @default(uuid()) @db.Uuid
-  weddingId   String    @db.Uuid
-  householdId String    @db.Uuid
-  firstName   String
-  lastName    String?
-  isChild     Boolean   @default(false)
-  birthDate   DateTime? @db.Date
-  notes       String?
-  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
-  updatedAt   DateTime  @updatedAt @db.Timestamptz(3)
+  id             String    @id @default(uuid()) @db.Uuid
+  weddingId      String    @db.Uuid
+  householdId    String    @db.Uuid
+  firstName      String
+  lastName       String?
+  isChild        Boolean   @default(false)
+  // только у гостя, который в семье один; следит API
+  plusOneAllowed Boolean   @default(false)
+  birthDate      DateTime? @db.Date
+  notes          String?
+  createdAt      DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @db.Timestamptz(3)
 
   wedding     Wedding             @relation(fields: [weddingId], references: [id], onDelete: Cascade)
   household   Household           @relation(fields: [householdId, weddingId], references: [id, weddingId], onDelete: Cascade)

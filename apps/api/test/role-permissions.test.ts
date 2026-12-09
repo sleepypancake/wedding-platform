@@ -7,7 +7,7 @@ import {
 import { describe, expect, it } from 'vitest';
 import { can, permissionsOf } from '../src/modules/access/role-permissions.js';
 
-// Таблица ADR-03: PLANNER, COUPLE, PLATFORM_ADMIN
+// Таблица ADR-03 прав и ADR-02 свадеб: PLANNER, COUPLE, PLATFORM_ADMIN
 const ADR_03: Record<Permission, [boolean, boolean, boolean]> = {
   'wedding.view': [true, true, true],
   'settings.edit': [true, true, true],
@@ -18,6 +18,8 @@ const ADR_03: Record<Permission, [boolean, boolean, boolean]> = {
   'gallery.manage': [true, true, true],
   'site.publish': [false, true, true],
   'members.manage': [false, true, true],
+  'members.invite': [false, false, true],
+  'wedding.manage': [false, false, true],
 };
 const COLUMNS: AccessRole[] = ['PLANNER', 'COUPLE', 'PLATFORM_ADMIN'];
 

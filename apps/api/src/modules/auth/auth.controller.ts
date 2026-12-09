@@ -12,6 +12,7 @@ import {
 } from '@nestjs/common';
 import {
   ApiForbiddenResponse,
+  ApiGoneResponse,
   ApiNoContentResponse,
   ApiOkResponse,
   ApiOperation,
@@ -19,16 +20,21 @@ import {
   ApiTooManyRequestsResponse,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { ThrottlerGuard } from '@nestjs/throttler';
+import { SkipThrottle, ThrottlerGuard } from '@nestjs/throttler';
 import {
+  acceptLinkRequestSchema,
+  acceptLinkResponseSchema,
   loginRequestSchema,
   meResponseSchema,
+  type AcceptLinkRequest,
+  type AcceptLinkResponse,
   type LoginRequest,
   type MeResponse,
 } from '@wedding/contracts';
 import type { AppConfig } from '../../shared/config.js';
 import { APP_CONFIG } from '../../shared/config.module.js';
 import { AccessService } from '../access/access.service.js';
+import { AccountLinkService } from './account-link.service.js';
 import type { AuthUser, HttpRequest } from './auth-user.js';
 import { AuthService, invalidCredentials } from './auth.service.js';
 import { CurrentUser } from './current-user.decorator.js';
@@ -48,6 +54,7 @@ export class AuthController {
     @Inject(AuthService) private readonly auth: AuthService,
     @Inject(SessionService) private readonly sessions: SessionService,
     @Inject(AccessService) private readonly access: AccessService,
+    @Inject(AccountLinkService) private readonly links: AccountLinkService,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
 
@@ -80,6 +87,24 @@ export class AuthController {
   }
 
   @Public()
+  @Post('accept-link')
+  @HttpCode(200)
+  @UseGuards(ThrottlerGuard)
+  // только лимит по IP: email в запросе нет, и общий пустой счётчик запирал бы всех
+  @SkipThrottle({ 'login-email': true })
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({ operationId: 'acceptLink', summary: 'Задать пароль по одноразовой ссылке' })
+  @ApiOkResponse({ description: 'Пароль задан', standardSchema: acceptLinkResponseSchema })
+  @ApiGoneResponse({ description: 'Ссылка недействительна или истекла' })
+  @ApiForbiddenResponse({ description: 'Запрос с чужого источника' })
+  @ApiTooManyRequestsResponse({ description: 'Слишком много попыток' })
+  async acceptLink(
+    @Body({ schema: acceptLinkRequestSchema }) body: AcceptLinkRequest,
+  ): Promise<AcceptLinkResponse> {
+    return { email: await this.links.accept(body) };
+  }
+
+  @Public()
   @Post('logout')
   @HttpCode(204)
   @ApiOperation({ operationId: 'logout', summary: 'Выход' })
@@ -107,6 +132,10 @@ export class AuthController {
   }
 
   private async describe(user: AuthUser): Promise<MeResponse> {
-    return { email: user.email, weddings: await this.access.listWeddings(user) };
+    return {
+      email: user.email,
+      isPlatformAdmin: user.isPlatformAdmin,
+      weddings: await this.access.listWeddings(user),
+    };
   }
 }

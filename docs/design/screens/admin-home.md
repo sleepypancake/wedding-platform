@@ -4,17 +4,18 @@ category: screen
 status: draft
 platforms: [web]
 code:
-  web: "apps/admin/src/pages/home-page.tsx, apps/admin/src/require-session.tsx"
-tokens: [background, foreground, card, card-foreground, muted, muted-foreground, destructive, border, ring, radius]
+  web: "apps/admin/src/pages/home-page.tsx, apps/admin/src/components/app-layout.tsx, apps/admin/src/require-session.tsx"
+tokens: [background, foreground, card, card-foreground, primary, primary-foreground, muted, muted-foreground, destructive, popover, popover-foreground, border, input, ring, radius]
 a11y: not verified
-updated: "2026-12-08"
+updated: "2026-12-09"
 ---
 
 # Главная админки
 
 ## Цель и работа пользователя
 
-- Увидеть, под какой записью выполнен вход и какие свадьбы доступны; выйти.
+- Увидеть, под какой записью выполнен вход и какие свадьбы доступны; открыть свадьбу; выйти.
+- Администратору платформы — завести новую свадьбу.
 
 ## Входы и выходы
 
@@ -22,10 +23,13 @@ updated: "2026-12-08"
 |---|---|---|
 | Вход | `/`; после [[admin-login\|входа]] | есть сессия |
 | Выход | `/login` | нажата «Выйти» или API ответил 401 |
+| Выход | [[admin-wedding\|свадьба]] | нажато название |
+| Диалог | «Новая свадьба» | только администратор платформы |
 
 ## Сетка и адаптивность
 
-- Одна колонка не шире `max-w-sm`; длинные email и названия переносятся.
+- Общий каркас после входа: шапка с email и «Выйти», колонка не шире `max-w-3xl`;
+  длинные email и названия переносятся.
 
 ## Состояния
 
@@ -33,7 +37,7 @@ updated: "2026-12-08"
 |---|---|---|
 | Loading | да | «Проверяем вход…» |
 | API недоступен при открытии | да | «API недоступен», кнопка «Повторить» |
-| Свадьбы есть | да | список: название и роль |
+| Свадьбы есть | да | список: название-ссылка, роль, пометка «В архиве» |
 | Empty | да | «Свадеб пока нет» |
 | Выход | да | кнопка «Выходим…» недоступна |
 | Ошибка выхода | да | «Не удалось выйти: API недоступен» |
@@ -47,12 +51,13 @@ updated: "2026-12-08"
 | Компонент | Роль на экране | Ссылка |
 |---|---|---|
 | Card | список свадеб и состояние API | `apps/admin/src/components/ui/card.tsx` |
-| Button | «Выйти», «Повторить», «Проверить снова» | `apps/admin/src/components/ui/button.tsx` |
+| Button | «Выйти», «Повторить», «Проверить снова», «Новая свадьба» | `apps/admin/src/components/ui/button.tsx` |
+| FormDialog | «Новая свадьба» | `apps/admin/src/components/dialogs.tsx` |
 | ApiStatus | состояние API | `apps/admin/src/api-status.tsx` |
 
 ## Контент
 
-- Заголовки «Wedding Platform», «Мои свадьбы»; название карточки «Состояние API».
+- Шапка «Wedding Platform», заголовок «Мои свадьбы», кнопка «Новая свадьба»; название карточки «Состояние API».
 - Роли: «Пара», «Организатор», «Администратор платформы».
 
 ## Платформенные отличия
@@ -64,7 +69,7 @@ updated: "2026-12-08"
 ## Доступность
 
 - Требования — [[design/platforms/web|профиль web]].
-- Заголовки: `h1` — название продукта, `h2` — «Мои свадьбы».
+- Заголовки: `h1` — «Мои свадьбы»; название продукта в шапке — ссылка.
 - «API недоступен» при открытии и ошибка выхода — `role="alert"`; «Проверяем вход…» и все тексты
   карточки API (в том числе «API недоступен») — `role="status"`.
 - «Выходим…» меняет только подпись кнопки и отдельно не объявляется.
@@ -82,4 +87,4 @@ updated: "2026-12-08"
 
 ## Связи
 
-- [[admin-login]], [[auth]], [[health]]
+- [[admin-login]], [[admin-wedding]], [[auth]], [[health]]

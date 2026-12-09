@@ -40,6 +40,18 @@ category: diagrams
 
 ![[wedding-access#Sequence-диаграмма]]
 
+### weddings
+
+![[weddings#Sequence-диаграмма]]
+
+### wedding-members
+
+![[wedding-members#Sequence-диаграмма]]
+
+### guests
+
+![[guests#Sequence-диаграмма]]
+
 ### health
 
 ![[health#Sequence-диаграмма]]

@@ -12,7 +12,7 @@ function emailTracker(request: Record<string, unknown>): string {
 
 // Счётчики в памяти процесса: при нескольких экземплярах API их нужно вынести
 export const loginThrottle: ThrottlerModuleOptions = {
-  errorMessage: 'Слишком много попыток входа, попробуйте позже',
+  errorMessage: 'Слишком много попыток, попробуйте позже',
   throttlers: [
     { name: 'login-ip', limit: LOGIN_ATTEMPTS_PER_IP, ttl: minutes(15) },
     {

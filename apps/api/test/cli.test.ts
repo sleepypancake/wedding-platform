@@ -44,7 +44,7 @@ describe('Команды учётных записей', () => {
     expect(couple.platformRoles).toEqual([]);
     expect(couple.memberships).toMatchObject([{ role: 'COUPLE', wedding: { slug } }]);
     expect(couple.passwordHash).toMatch(/^\$argon2id\$v=19\$m=19456,t=2,p=1\$/);
-    expect(await verifyPassword(couple.passwordHash, 'test-password-123')).toBe(true);
+    expect(await verifyPassword(couple.passwordHash!, 'test-password-123')).toBe(true);
   });
 
   it('email сохраняется в нижнем регистре, а повторный отклоняется до ввода пароля', async () => {
@@ -83,7 +83,7 @@ describe('Команды учётных записей', () => {
     await run(`user:password --email ${email('reset')}`, 'another-password-123');
 
     const updated = await findUser(email('reset'));
-    expect(await verifyPassword(updated.passwordHash, 'another-password-123')).toBe(true);
+    expect(await verifyPassword(updated.passwordHash!, 'another-password-123')).toBe(true);
     expect(await prisma.session.count({ where: { userId: reset.id } })).toBe(0);
     expect(await prisma.session.count({ where: { userId: other.id } })).toBe(1);
   });

@@ -29,9 +29,22 @@ export async function startTestApp(controllers: Type[] = []) {
 export function testData(prisma: () => PrismaService) {
   const userIds: string[] = [];
   const weddingIds: string[] = [];
+  const emails: string[] = [];
   let passwordHash: Promise<string> | undefined;
 
   return {
+    // email для учётной записи, которую заведёт само API: она тоже будет убрана
+    newEmail() {
+      const email = `test-${randomUUID()}@example.test`;
+      emails.push(email);
+      return email;
+    },
+
+    // свадьба, созданная через API
+    track(weddingId: string) {
+      weddingIds.push(weddingId);
+    },
+
     async createUser({ platformAdmin = false } = {}) {
       passwordHash ??= hashPassword(TEST_PASSWORD);
       const user = await prisma().user.create({
@@ -59,7 +72,9 @@ export function testData(prisma: () => PrismaService) {
 
     async cleanUp() {
       await prisma().wedding.deleteMany({ where: { id: { in: weddingIds } } });
-      await prisma().user.deleteMany({ where: { id: { in: userIds } } });
+      await prisma().user.deleteMany({
+        where: { OR: [{ id: { in: userIds } }, { email: { in: emails } }] },
+      });
     },
   };
 }
@@ -70,6 +85,25 @@ export function login(url: string, email: string, password = TEST_PASSWORD, head
     headers: { 'content-type': 'application/json', ...headers },
     body: JSON.stringify({ email, password }),
   });
+}
+
+// Запрос с cookie и телом в JSON; тело ответа разбирается, если оно есть
+export async function call<T = Record<string, unknown>>(
+  url: string,
+  path: string,
+  { method = 'GET', cookie, body }: { method?: string; cookie?: string; body?: unknown } = {},
+): Promise<{ status: number; body: T }> {
+  const response = await fetch(`${url}${path}`, {
+    method,
+    headers: {
+      ...(cookie ? { cookie } : {}),
+      ...(body === undefined ? {} : { 'content-type': 'application/json' }),
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const text = await response.text();
+
+  return { status: response.status, body: (text ? JSON.parse(text) : undefined) as T };
 }
 
 // значение для заголовка Cookie из ответа на вход
