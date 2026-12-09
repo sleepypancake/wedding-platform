@@ -372,6 +372,8 @@ model Invitation {
   // те же участники, но по составному ключу (id, householdId): нужен только базе
   membersOfHousehold InvitationMember[] @relation("MemberHousehold")
   rsvp               RSVP?
+  // фото, присланные гостем по этому приглашению (ADR-04 галереи)
+  photos             GalleryPhoto[]
 
   // одно неотозванное приглашение на семью — частичный индекс в SQL-миграции
   @@unique([id, weddingId])
@@ -494,8 +496,13 @@ model MediaAsset {
   id         String   @id @default(uuid()) @db.Uuid
   weddingId  String   @db.Uuid
   storageKey String
+  // тип загруженного файла (оригинала)
   mimeType   String
+  // сумма размеров всех файлов фото в хранилище: оригинал и два варианта (ADR-05)
   sizeBytes  BigInt
+  // размеры обычного варианта `display` после поворота по EXIF (ADR-02)
+  width      Int
+  height     Int
   createdAt  DateTime @default(now()) @db.Timestamptz(3)
 
   wedding Wedding        @relation(fields: [weddingId], references: [id], onDelete: Cascade)
@@ -523,25 +530,36 @@ model GalleryAlbum {
   galleryId    String            @db.Uuid
   name         String
   visibility   GalleryVisibility @default(PRIVATE)
+  // пароль возможен только у альбома PUBLIC: проверка в SQL-миграции (ADR-03)
   passwordHash String?
+  sortOrder    Int               @default(0)
   createdAt    DateTime          @default(now()) @db.Timestamptz(3)
 
   gallery Gallery        @relation(fields: [galleryId, weddingId], references: [id, weddingId], onDelete: Cascade)
   photos  GalleryPhoto[]
 
   @@unique([id, weddingId])
+  @@index([galleryId, sortOrder])
 }
 
 model GalleryPhoto {
-  id               String           @id @default(uuid()) @db.Uuid
-  weddingId        String           @db.Uuid
-  albumId          String           @db.Uuid
-  mediaAssetId     String           @db.Uuid
-  moderationStatus ModerationStatus @default(APPROVED)
-  uploadedAt       DateTime         @default(now()) @db.Timestamptz(3)
+  id                     String           @id @default(uuid()) @db.Uuid
+  weddingId              String           @db.Uuid
+  albumId                String           @db.Uuid
+  mediaAssetId           String           @db.Uuid
+  moderationStatus       ModerationStatus @default(APPROVED)
+  uploadedAt             DateTime         @default(now()) @db.Timestamptz(3)
+  // приглашение гостя, приславшего фото (ADR-04); null — загрузила пара или приглашение удалено
+  uploadedByInvitationId String?          @db.Uuid
 
   album      GalleryAlbum @relation(fields: [albumId, weddingId], references: [id, weddingId], onDelete: Cascade)
   mediaAsset MediaAsset   @relation(fields: [mediaAssetId, weddingId], references: [id, weddingId], onDelete: Cascade)
+  // в SQL-миграции ON DELETE SET NULL затрагивает только uploadedByInvitationId, не weddingId
+  uploadedBy Invitation?  @relation(fields: [uploadedByInvitationId, weddingId], references: [id, weddingId], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([albumId, moderationStatus, uploadedAt])
+  @@index([weddingId, moderationStatus])
+  @@index([uploadedByInvitationId])
 }
 
 model Notification {

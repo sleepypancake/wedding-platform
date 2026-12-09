@@ -382,6 +382,91 @@ describe('Ограничения базы данных', () => {
     });
   });
 
+  describe('галерея', () => {
+    async function createAlbum(weddingId: string, data: Record<string, unknown> = {}) {
+      const gallery = await prisma.gallery.create({ data: { weddingId, name: 'Test gallery' } });
+      return prisma.galleryAlbum.create({
+        data: { weddingId, galleryId: gallery.id, name: 'Test album', ...data },
+      });
+    }
+
+    async function createPhoto(
+      weddingId: string,
+      albumId: string,
+      data: Record<string, unknown> = {},
+    ) {
+      const asset = await prisma.mediaAsset.create({
+        data: {
+          weddingId,
+          storageKey: `weddings/${weddingId}/${randomUUID()}`,
+          mimeType: 'image/jpeg',
+          sizeBytes: 1,
+          width: 10,
+          height: 10,
+        },
+      });
+      return prisma.galleryPhoto.create({
+        data: { weddingId, albumId, mediaAssetId: asset.id, ...data },
+      });
+    }
+
+    it('пароль можно задать только открытому альбому', async () => {
+      const album = await createAlbum(ours.weddingId, {
+        visibility: 'PUBLIC',
+        passwordHash: 'test-hash',
+      });
+
+      expect(album.passwordHash).toBe('test-hash');
+      for (const visibility of ['PRIVATE', 'INVITATION_ONLY'] as const) {
+        await expect(
+          createAlbum(ours.weddingId, { visibility, passwordHash: 'test-hash' }),
+        ).rejects.toThrow();
+        await expect(
+          prisma.galleryAlbum.update({ where: { id: album.id }, data: { visibility } }),
+        ).rejects.toThrow();
+      }
+    });
+
+    it('фото привязывается к приглашению только своей свадьбы', async () => {
+      const album = await createAlbum(ours.weddingId);
+
+      const own = await createPhoto(ours.weddingId, album.id, {
+        uploadedByInvitationId: ours.invitation.id,
+      });
+      const foreign = createPhoto(ours.weddingId, album.id, {
+        uploadedByInvitationId: theirs.invitation.id,
+      });
+
+      expect(own.uploadedByInvitationId).toBe(ours.invitation.id);
+      await expect(foreign).rejects.toMatchObject(FOREIGN_KEY_VIOLATION);
+    });
+
+    it('при удалении приглашения фото остаётся, пустеет только ссылка на приглашение', async () => {
+      const album = await createAlbum(ours.weddingId);
+      const photo = await createPhoto(ours.weddingId, album.id, {
+        uploadedByInvitationId: ours.invitation.id,
+      });
+
+      await prisma.invitation.delete({ where: { id: ours.invitation.id } });
+
+      const after = await prisma.galleryPhoto.findUniqueOrThrow({ where: { id: photo.id } });
+      expect(after.uploadedByInvitationId).toBeNull();
+      expect(after.weddingId).toBe(ours.weddingId);
+    });
+
+    it('при удалении семьи фото гостей остаются без приглашения', async () => {
+      const album = await createAlbum(ours.weddingId);
+      const photo = await createPhoto(ours.weddingId, album.id, {
+        uploadedByInvitationId: ours.invitation.id,
+      });
+
+      await prisma.household.delete({ where: { id: ours.household.id } });
+
+      const after = await prisma.galleryPhoto.findUniqueOrThrow({ where: { id: photo.id } });
+      expect(after.uploadedByInvitationId).toBeNull();
+    });
+  });
+
   it('альбом галереи по умолчанию закрыт', async () => {
     const gallery = await prisma.gallery.create({
       data: { weddingId: ours.weddingId, name: 'Test gallery' },

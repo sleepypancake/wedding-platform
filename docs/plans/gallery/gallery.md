@@ -39,7 +39,7 @@ tags:
 
 - [x] Согласованы ADR-01…05 (статус `accepted`)
 - [x] Создана ветка `plan/gallery`, план закоммичен в ней
-- [ ] Запущен Postgres.app
+- [x] Запущен Postgres.app
 
 Уже готово: таблицы `MediaAsset`, `Gallery`, `GalleryAlbum`, `GalleryPhoto`,
 модули `GALLERY` и `GUEST_UPLOADS` в `WeddingModule`, право `gallery.manage`
@@ -55,19 +55,19 @@ tags:
 
 ## Этап 1. Контракты, миграция, настройки
 
-- [ ] `packages/contracts`: схемы альбома, фото, загрузки, пределов (ADR-02, ADR-05)
-- [ ] Миграция: `GalleryAlbum.sortOrder`; `MediaAsset.width`, `height`;
+- [x] `packages/contracts`: схемы альбома, фото, загрузки, пределов (ADR-02, ADR-05)
+- [x] Миграция: `GalleryAlbum.sortOrder`; `MediaAsset.width`, `height`;
       `GalleryPhoto.uploadedByInvitationId` с составным ключом на приглашение
       и `ON DELETE SET NULL (uploadedByInvitationId)` (ADR-04); пароль может быть
       только у альбома `PUBLIC` (проверка в базе, ADR-03)
-- [ ] `apps/api/src/shared/config.ts`: `STORAGE_DRIVER` (`local` по умолчанию, `s3`),
+- [x] `apps/api/src/shared/config.ts`: `STORAGE_DRIVER` (`local` по умолчанию, `s3`),
       `STORAGE_DIR`, `S3_*`, `MEDIA_URL_KEY` (ADR-01, ADR-03); с `s3` нужны все `S3_*`,
       ошибка конфигурации называет только имена переменных
-- [ ] Скрипт `dev` подставляет ключ для разработки (как для `INVITATION_TOKEN_KEY`);
+- [x] Скрипт `dev` подставляет ключ для разработки (как для `INVITATION_TOKEN_KEY`);
       `.gitignore` получает папку локального хранилища
-- [ ] Зависимости (`sharp`, клиент S3) добавлены с фиксированными версиями;
+- [x] Зависимости (`sharp`, клиент S3) добавлены с фиксированными версиями;
       проверено, что `sharp` встаёт на macOS без ручных шагов
-- [ ] Тесты конфигурации: нет переменных, `s3` без части переменных
+- [x] Тесты конфигурации: нет переменных, `s3` без части переменных
 
 **Готово:** миграция применяется, `pnpm test` зелёный.
 

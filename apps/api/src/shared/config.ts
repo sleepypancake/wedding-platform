@@ -5,12 +5,55 @@ import { localDatabaseUrl } from './database-url.js';
 // Значение продублировано в package.json (проверяется тестом).
 export const DEV_INVITATION_TOKEN_KEY = 'ZGV2LWtleS1vbmx5LWRvLW5vdC11c2UtaW4tcHJvZCE=';
 
+// Ключ подписи ссылок на файлы и отметок доступа к альбомам (ADR-01, ADR-03): тоже для разработки
+export const DEV_MEDIA_URL_KEY = 'ZGV2LW1lZGlhLWtleS1vbmx5LWRvLW5vdC11c2UtMSE=';
+
 // 32 байта в base64: `openssl rand -base64 32`
-const INVITATION_KEY_FORMAT = /^[A-Za-z0-9+/_-]{43}=?$/;
+const KEY_FORMAT = /^[A-Za-z0-9+/_-]{43}=?$/;
+const KEY_PROBLEM = 'Нужны 32 байта в base64 (openssl rand -base64 32)';
 
 const databaseUrl = z
   .url({ protocol: /^postgres(ql)?$/ })
   .default(() => localDatabaseUrl('wedding_dev'));
+
+// Переменные, без которых драйвер s3 не работает (ADR-01)
+const S3_REQUIRED = [
+  'S3_ENDPOINT',
+  'S3_BUCKET',
+  'S3_ACCESS_KEY_ID',
+  'S3_SECRET_ACCESS_KEY',
+] as const;
+
+// Хранилище файлов (ADR-01): по умолчанию папка на диске, чтобы разработка и тесты
+// ничего не настраивали. Относительный STORAGE_DIR считается от каталога запуска.
+const storageFields = {
+  STORAGE_DRIVER: z.enum(['local', 's3']).default('local'),
+  STORAGE_DIR: z.string().min(1).default('.local-storage'),
+  S3_ENDPOINT: z.url().optional(),
+  S3_BUCKET: z.string().min(1).optional(),
+  S3_ACCESS_KEY_ID: z.string().min(1).optional(),
+  S3_SECRET_ACCESS_KEY: z.string().min(1).optional(),
+  // R2 и подобные принимают «auto»
+  S3_REGION: z.string().min(1).default('auto'),
+};
+
+// Ошибка называет только имена: значения могут быть секретами
+function requireS3Variables(
+  config: Partial<Record<(typeof S3_REQUIRED)[number], unknown>> & { STORAGE_DRIVER: string },
+  context: z.RefinementCtx,
+): void {
+  if (config.STORAGE_DRIVER !== 's3') return;
+
+  for (const name of S3_REQUIRED) {
+    if (config[name] === undefined) {
+      context.addIssue({
+        code: 'custom',
+        path: [name],
+        message: 'Обязательна при STORAGE_DRIVER=s3',
+      });
+    }
+  }
+}
 
 const configSchema = z
   .object({
@@ -22,17 +65,23 @@ const configSchema = z
       .default('true')
       .transform((value) => value === 'true'),
     // ключ шифрования токенов приглашений (ADR-02); без него API не запускается
-    INVITATION_TOKEN_KEY: z
-      .string()
-      .regex(INVITATION_KEY_FORMAT, 'Нужны 32 байта в base64 (openssl rand -base64 32)'),
+    INVITATION_TOKEN_KEY: z.string().regex(KEY_FORMAT, KEY_PROBLEM),
+    // ключ подписи ссылок на файлы и отметок доступа к альбомам (ADR-01, ADR-03)
+    MEDIA_URL_KEY: z.string().regex(KEY_FORMAT, KEY_PROBLEM),
+    ...storageFields,
   })
+  .superRefine(requireS3Variables)
   .refine(
     (config) => !config.COOKIE_SECURE || config.INVITATION_TOKEN_KEY !== DEV_INVITATION_TOKEN_KEY,
     {
       path: ['INVITATION_TOKEN_KEY'],
       message: 'Ключ для разработки нельзя использовать при COOKIE_SECURE=true',
     },
-  );
+  )
+  .refine((config) => !config.COOKIE_SECURE || config.MEDIA_URL_KEY !== DEV_MEDIA_URL_KEY, {
+    path: ['MEDIA_URL_KEY'],
+    message: 'Ключ для разработки нельзя использовать при COOKIE_SECURE=true',
+  });
 
 export type AppConfig = z.infer<typeof configSchema>;
 
@@ -40,6 +89,13 @@ export type AppConfig = z.infer<typeof configSchema>;
 const databaseConfigSchema = z.object({ DATABASE_URL: databaseUrl });
 
 export type DatabaseConfig = z.infer<typeof databaseConfigSchema>;
+
+// Команде очистки файлов нужны база и хранилище, остальные ключи — нет
+const storageConfigSchema = z
+  .object({ DATABASE_URL: databaseUrl, ...storageFields })
+  .superRefine(requireS3Variables);
+
+export type StorageConfig = z.infer<typeof storageConfigSchema>;
 
 // пустая строка равносильна отсутствию переменной
 const withoutEmpty = (env: NodeJS.ProcessEnv) =>
@@ -63,3 +119,6 @@ export const loadConfig = (env: NodeJS.ProcessEnv): AppConfig => parseOrThrow(co
 
 export const loadDatabaseConfig = (env: NodeJS.ProcessEnv): DatabaseConfig =>
   parseOrThrow(databaseConfigSchema, env);
+
+export const loadStorageConfig = (env: NodeJS.ProcessEnv): StorageConfig =>
+  parseOrThrow(storageConfigSchema, env);
