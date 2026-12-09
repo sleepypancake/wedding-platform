@@ -193,6 +193,12 @@ html {
   font-size: var(--fs-12);
 }
 
+/* зона нажатия не меньше 44 × 44 px */
+.langs a {
+  min-width: 2.75rem;
+  justify-content: center;
+}
+
 .langs a,
 .nav a {
   display: inline-flex;
