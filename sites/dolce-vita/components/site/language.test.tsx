@@ -19,7 +19,12 @@ describe('LanguageSwitcher', () => {
     const nav = screen.getByRole('navigation', { name: 'Language' });
     expect(nav).toBeInTheDocument();
     const links = screen.getAllByRole('link');
-    expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
+    expect(
+      links.map((link) => [
+        link.querySelector('.lang-full')?.textContent,
+        link.getAttribute('href'),
+      ]),
+    ).toEqual([
       ['Русский', '/ru'],
       ['English', '/en'],
       ['Հայերեն', '/hy'],
@@ -27,6 +32,14 @@ describe('LanguageSwitcher', () => {
     expect(links.map((link) => link.getAttribute('lang'))).toEqual(['ru', 'en', 'hy']);
     expect(screen.getByRole('link', { name: 'English' })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('link', { name: 'Русский' })).not.toHaveAttribute('aria-current');
+  });
+
+  it('на телефоне видна короткая запись RU / EN / HY, а название языка остаётся в имени ссылки', () => {
+    render(<LanguageSwitcher current="ru" label="Язык" />);
+    const short = Array.from(document.querySelectorAll('.lang-short'));
+    expect(short.map((node) => node.textContent)).toEqual(['RU', 'EN', 'HY']);
+    for (const node of short) expect(node).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByRole('link', { name: 'Հայերեն' })).toBeInTheDocument();
   });
 
   it('по нажатию запоминает выбор на устройстве', () => {
