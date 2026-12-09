@@ -443,27 +443,73 @@ html {
   overflow: visible;
 }
 
-.draw path {
+.draw svg:not(.boat-layer) path {
   fill: none;
-  stroke: var(--c-italic);
+  stroke: var(--c-boat);
+  stroke-opacity: 0.75;
   stroke-width: 1;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 0;
 }
 
 .draw-wide {
   display: none;
 }
 
+/* слой лодки лежит поверх линии в тех же границах; в нём единицы — пиксели */
+.draw .boat-layer {
+  overflow: visible;
+}
+
+.boat {
+  visibility: hidden;
+}
+
+.boat-hull {
+  fill: var(--c-boat);
+}
+
+.boat-mast {
+  stroke: var(--c-boat);
+  stroke-width: 1.2;
+}
+
+.boat-sail {
+  fill: var(--c-page);
+  stroke: var(--c-boat);
+  stroke-width: 1;
+}
+
+.boat-flag {
+  fill: var(--c-gold);
+}
+
+.boat-bubble {
+  fill: none;
+  stroke: var(--c-boat);
+  stroke-width: 0.7;
+}
+
+.boat-bubble-fill {
+  fill: var(--c-boat);
+}
+
+/* до запуска скрипта след линии не нарисован: его по мере движения лодки открывает boat-path.tsx;
+   без скрипта и при «уменьшить движение» остаётся целая линия, лодки нет */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  .draw path {
-    stroke-dashoffset: calc(1 - var(--draw, 0));
+  .draw .boat-trail {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
   }
 }
 
 @media print {
-  .draw path {
-    stroke-dashoffset: 0;
+  .draw .boat-trail {
+    stroke-dasharray: none !important;
+    stroke-dashoffset: 0 !important;
+    stroke-opacity: 1 !important;
+  }
+
+  .draw .boat-layer {
+    display: none;
   }
 }
 
