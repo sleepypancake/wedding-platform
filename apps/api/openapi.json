@@ -427,6 +427,20 @@
                     },
                     "timezone": {
                       "type": "string"
+                    },
+                    "rsvpDeadline": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "siteUrl": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "languages": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
                     }
                   },
                   "required": [
@@ -435,7 +449,10 @@
                     "slug",
                     "status",
                     "eventDate",
-                    "timezone"
+                    "timezone",
+                    "rsvpDeadline",
+                    "siteUrl",
+                    "languages"
                   ],
                   "additionalProperties": false
                 }
@@ -504,6 +521,20 @@
                     },
                     "timezone": {
                       "type": "string"
+                    },
+                    "rsvpDeadline": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "siteUrl": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "languages": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
                     }
                   },
                   "required": [
@@ -512,7 +543,10 @@
                     "slug",
                     "status",
                     "eventDate",
-                    "timezone"
+                    "timezone",
+                    "rsvpDeadline",
+                    "siteUrl",
+                    "languages"
                   ],
                   "additionalProperties": false
                 }
@@ -568,6 +602,12 @@
                     "type": "string",
                     "maxLength": 64,
                     "pattern": "^(UTC|[A-Z][A-Za-z_]+(\\/[A-Za-z0-9_+-]+)+)$"
+                  },
+                  "rsvpDeadline": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
                   }
                 }
               }
@@ -607,6 +647,20 @@
                     },
                     "timezone": {
                       "type": "string"
+                    },
+                    "rsvpDeadline": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "siteUrl": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "languages": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
                     }
                   },
                   "required": [
@@ -615,7 +669,10 @@
                     "slug",
                     "status",
                     "eventDate",
-                    "timezone"
+                    "timezone",
+                    "rsvpDeadline",
+                    "siteUrl",
+                    "languages"
                   ],
                   "additionalProperties": false
                 }
@@ -632,7 +689,7 @@
             "description": "Свадьбы нет или она чужая"
           }
         },
-        "summary": "Название, дата и часовой пояс",
+        "summary": "Название, дата, часовой пояс и срок ответа гостей",
         "tags": [
           "weddings"
         ]
@@ -670,6 +727,22 @@
                       "ACTIVE",
                       "ARCHIVED"
                     ]
+                  },
+                  "siteUrl": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 200,
+                    "pattern": "^https?:\\/\\/[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)*(:\\d{1,5})?\\/?$"
+                  },
+                  "languages": {
+                    "minItems": 1,
+                    "maxItems": 10,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 20,
+                      "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+                    }
                   }
                 }
               }
@@ -709,6 +782,20 @@
                     },
                     "timezone": {
                       "type": "string"
+                    },
+                    "rsvpDeadline": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "siteUrl": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "languages": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
                     }
                   },
                   "required": [
@@ -717,7 +804,10 @@
                     "slug",
                     "status",
                     "eventDate",
-                    "timezone"
+                    "timezone",
+                    "rsvpDeadline",
+                    "siteUrl",
+                    "languages"
                   ],
                   "additionalProperties": false
                 }
@@ -737,7 +827,7 @@
             "description": "Адрес (slug) занят"
           }
         },
-        "summary": "Адрес (slug) и статус",
+        "summary": "Адрес (slug), статус, адрес сайта и языки",
         "tags": [
           "weddings"
         ]
@@ -1180,6 +1270,10 @@
                         "nullable": true,
                         "type": "string"
                       },
+                      "locale": {
+                        "nullable": true,
+                        "type": "string"
+                      },
                       "guests": {
                         "type": "array",
                         "items": {
@@ -1232,6 +1326,7 @@
                       "contactEmail",
                       "contactPhone",
                       "notes",
+                      "locale",
                       "guests"
                     ],
                     "additionalProperties": false
@@ -1303,6 +1398,22 @@
                     "type": "string",
                     "maxLength": 1000
                   },
+                  "locale": {
+                    "nullable": true,
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          ""
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "maxLength": 20,
+                        "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+                      }
+                    ]
+                  },
                   "guests": {
                     "maxItems": 20,
                     "type": "array",
@@ -1372,6 +1483,10 @@
                       "nullable": true,
                       "type": "string"
                     },
+                    "locale": {
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "guests": {
                       "type": "array",
                       "items": {
@@ -1424,6 +1539,7 @@
                     "contactEmail",
                     "contactPhone",
                     "notes",
+                    "locale",
                     "guests"
                   ],
                   "additionalProperties": false
@@ -1506,6 +1622,22 @@
                     "nullable": true,
                     "type": "string",
                     "maxLength": 1000
+                  },
+                  "locale": {
+                    "nullable": true,
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          ""
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "maxLength": 20,
+                        "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+                      }
+                    ]
                   }
                 }
               }
@@ -1537,6 +1669,10 @@
                       "type": "string"
                     },
                     "notes": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "locale": {
                       "nullable": true,
                       "type": "string"
                     },
@@ -1592,6 +1728,7 @@
                     "contactEmail",
                     "contactPhone",
                     "notes",
+                    "locale",
                     "guests"
                   ],
                   "additionalProperties": false
@@ -1941,6 +2078,975 @@
         "summary": "Удалить гостя",
         "tags": [
           "guests"
+        ]
+      }
+    },
+    "/weddings/{weddingId}/invitations": {
+      "get": {
+        "operationId": "listInvitations",
+        "parameters": [
+          {
+            "name": "weddingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Приглашения",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "householdId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "DRAFT",
+                          "SENT",
+                          "OPENED",
+                          "RESPONDED",
+                          "REVOKED"
+                        ]
+                      },
+                      "sentAt": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "openedAt": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "respondedAt": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "expiresAt": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "createdAt": {
+                        "type": "string"
+                      },
+                      "guestIds": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "membersChanged": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "householdId",
+                      "status",
+                      "sentAt",
+                      "openedAt",
+                      "respondedAt",
+                      "expiresAt",
+                      "createdAt",
+                      "guestIds",
+                      "membersChanged"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нет действующей сессии"
+          },
+          "403": {
+            "description": "Нет права или запрос с чужого источника"
+          },
+          "404": {
+            "description": "Свадьбы, семьи или приглашения нет"
+          }
+        },
+        "summary": "Приглашения свадьбы",
+        "tags": [
+          "invitations"
+        ]
+      },
+      "post": {
+        "operationId": "createInvitations",
+        "parameters": [
+          {
+            "name": "weddingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "householdId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Созданные приглашения",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "householdId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "DRAFT",
+                          "SENT",
+                          "OPENED",
+                          "RESPONDED",
+                          "REVOKED"
+                        ]
+                      },
+                      "sentAt": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "openedAt": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "respondedAt": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "expiresAt": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "createdAt": {
+                        "type": "string"
+                      },
+                      "guestIds": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "membersChanged": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "householdId",
+                      "status",
+                      "sentAt",
+                      "openedAt",
+                      "respondedAt",
+                      "expiresAt",
+                      "createdAt",
+                      "guestIds",
+                      "membersChanged"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нет действующей сессии"
+          },
+          "403": {
+            "description": "Нет права или запрос с чужого источника"
+          },
+          "404": {
+            "description": "Свадьбы, семьи или приглашения нет"
+          },
+          "409": {
+            "description": "У семьи уже есть приглашение или в ней нет гостей"
+          }
+        },
+        "summary": "Создать приглашение семье или сразу всем семьям без приглашения",
+        "tags": [
+          "invitations"
+        ]
+      }
+    },
+    "/weddings/{weddingId}/invitations/links": {
+      "get": {
+        "operationId": "listInvitationLinks",
+        "parameters": [
+          {
+            "name": "weddingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ссылки",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "invitationId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "householdId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "url": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "invitationId",
+                      "householdId",
+                      "url"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нет действующей сессии"
+          },
+          "403": {
+            "description": "Нет права или запрос с чужого источника"
+          },
+          "404": {
+            "description": "Свадьбы, семьи или приглашения нет"
+          },
+          "409": {
+            "description": "Не задан адрес сайта или ссылку показать нельзя"
+          }
+        },
+        "summary": "Ссылки всех действующих приглашений",
+        "tags": [
+          "invitations"
+        ]
+      }
+    },
+    "/weddings/{weddingId}/invitations/{invitationId}/link": {
+      "get": {
+        "operationId": "getInvitationLink",
+        "parameters": [
+          {
+            "name": "weddingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "invitationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ссылка",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "url"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нет действующей сессии"
+          },
+          "403": {
+            "description": "Нет права или запрос с чужого источника"
+          },
+          "404": {
+            "description": "Свадьбы, семьи или приглашения нет"
+          },
+          "409": {
+            "description": "Приглашение отозвано, не задан адрес сайта или ссылку показать нельзя"
+          }
+        },
+        "summary": "Ссылка приглашения",
+        "tags": [
+          "invitations"
+        ]
+      }
+    },
+    "/weddings/{weddingId}/invitations/{invitationId}/rotate": {
+      "post": {
+        "operationId": "rotateInvitation",
+        "parameters": [
+          {
+            "name": "weddingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "invitationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Приглашение",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "householdId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "DRAFT",
+                        "SENT",
+                        "OPENED",
+                        "RESPONDED",
+                        "REVOKED"
+                      ]
+                    },
+                    "sentAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "openedAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "respondedAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "expiresAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "guestIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      }
+                    },
+                    "membersChanged": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "householdId",
+                    "status",
+                    "sentAt",
+                    "openedAt",
+                    "respondedAt",
+                    "expiresAt",
+                    "createdAt",
+                    "guestIds",
+                    "membersChanged"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нет действующей сессии"
+          },
+          "403": {
+            "description": "Нет права или запрос с чужого источника"
+          },
+          "404": {
+            "description": "Свадьбы, семьи или приглашения нет"
+          },
+          "409": {
+            "description": "Приглашение отозвано"
+          }
+        },
+        "summary": "Новая ссылка: старая перестаёт работать, ответ остаётся",
+        "tags": [
+          "invitations"
+        ]
+      }
+    },
+    "/weddings/{weddingId}/invitations/{invitationId}/revoke": {
+      "post": {
+        "operationId": "revokeInvitation",
+        "parameters": [
+          {
+            "name": "weddingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "invitationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Приглашение",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "householdId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "DRAFT",
+                        "SENT",
+                        "OPENED",
+                        "RESPONDED",
+                        "REVOKED"
+                      ]
+                    },
+                    "sentAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "openedAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "respondedAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "expiresAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "guestIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      }
+                    },
+                    "membersChanged": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "householdId",
+                    "status",
+                    "sentAt",
+                    "openedAt",
+                    "respondedAt",
+                    "expiresAt",
+                    "createdAt",
+                    "guestIds",
+                    "membersChanged"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нет действующей сессии"
+          },
+          "403": {
+            "description": "Нет права или запрос с чужого источника"
+          },
+          "404": {
+            "description": "Свадьбы, семьи или приглашения нет"
+          }
+        },
+        "summary": "Отозвать приглашение",
+        "tags": [
+          "invitations"
+        ]
+      }
+    },
+    "/weddings/{weddingId}/invitations/{invitationId}/restore": {
+      "post": {
+        "operationId": "restoreInvitation",
+        "parameters": [
+          {
+            "name": "weddingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "invitationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Приглашение",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "householdId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "DRAFT",
+                        "SENT",
+                        "OPENED",
+                        "RESPONDED",
+                        "REVOKED"
+                      ]
+                    },
+                    "sentAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "openedAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "respondedAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "expiresAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "guestIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      }
+                    },
+                    "membersChanged": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "householdId",
+                    "status",
+                    "sentAt",
+                    "openedAt",
+                    "respondedAt",
+                    "expiresAt",
+                    "createdAt",
+                    "guestIds",
+                    "membersChanged"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нет действующей сессии"
+          },
+          "403": {
+            "description": "Нет права или запрос с чужого источника"
+          },
+          "404": {
+            "description": "Свадьбы, семьи или приглашения нет"
+          },
+          "409": {
+            "description": "У семьи уже есть действующее приглашение"
+          }
+        },
+        "summary": "Восстановить отозванное",
+        "tags": [
+          "invitations"
+        ]
+      }
+    },
+    "/weddings/{weddingId}/invitations/{invitationId}/mark-sent": {
+      "post": {
+        "operationId": "markInvitationSent",
+        "parameters": [
+          {
+            "name": "weddingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "invitationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Приглашение",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "householdId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "DRAFT",
+                        "SENT",
+                        "OPENED",
+                        "RESPONDED",
+                        "REVOKED"
+                      ]
+                    },
+                    "sentAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "openedAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "respondedAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "expiresAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "guestIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      }
+                    },
+                    "membersChanged": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "householdId",
+                    "status",
+                    "sentAt",
+                    "openedAt",
+                    "respondedAt",
+                    "expiresAt",
+                    "createdAt",
+                    "guestIds",
+                    "membersChanged"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нет действующей сессии"
+          },
+          "403": {
+            "description": "Нет права или запрос с чужого источника"
+          },
+          "404": {
+            "description": "Свадьбы, семьи или приглашения нет"
+          },
+          "409": {
+            "description": "Приглашение отозвано"
+          }
+        },
+        "summary": "Отметить «отправлено»",
+        "tags": [
+          "invitations"
+        ]
+      }
+    },
+    "/weddings/{weddingId}/invitations/{invitationId}": {
+      "patch": {
+        "operationId": "updateInvitation",
+        "parameters": [
+          {
+            "name": "weddingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "invitationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "guestIds": {
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+                    }
+                  },
+                  "expiresAt": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Приглашение",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "householdId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "DRAFT",
+                        "SENT",
+                        "OPENED",
+                        "RESPONDED",
+                        "REVOKED"
+                      ]
+                    },
+                    "sentAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "openedAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "respondedAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "expiresAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "guestIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      }
+                    },
+                    "membersChanged": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "householdId",
+                    "status",
+                    "sentAt",
+                    "openedAt",
+                    "respondedAt",
+                    "expiresAt",
+                    "createdAt",
+                    "guestIds",
+                    "membersChanged"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Гость не из этой семьи"
+          },
+          "401": {
+            "description": "Нет действующей сессии"
+          },
+          "403": {
+            "description": "Нет права или запрос с чужого источника"
+          },
+          "404": {
+            "description": "Свадьбы, семьи или приглашения нет"
+          },
+          "409": {
+            "description": "Приглашение отозвано"
+          }
+        },
+        "summary": "Состав приглашения и срок ссылки",
+        "tags": [
+          "invitations"
         ]
       }
     }

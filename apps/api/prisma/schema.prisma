@@ -195,11 +195,18 @@ model WeddingMember {
 }
 
 model WeddingSettings {
-  weddingId String    @id @db.Uuid
-  eventDate DateTime? @db.Timestamptz(3)
-  timezone  String    @default("Asia/Yerevan")
-  settings  Json      @default("{}")
-  updatedAt DateTime  @updatedAt @db.Timestamptz(3)
+  weddingId    String    @id @db.Uuid
+  eventDate    DateTime? @db.Timestamptz(3)
+  timezone     String    @default("Asia/Yerevan")
+  // после этого момента гости не меняют ответ (ADR-03 приглашений)
+  rsvpDeadline DateTime? @db.Timestamptz(3)
+  // адрес сайта свадьбы для ссылок-приглашений; меняет администратор платформы.
+  // siteUrl и languages — временно здесь: план сайта перенесёт их в Domain и WebsiteLocale
+  siteUrl      String?
+  // языки сайта, первый — основной (ADR-05 приглашений)
+  languages    String[]  @default(["ru"])
+  settings     Json      @default("{}")
+  updatedAt    DateTime  @updatedAt @db.Timestamptz(3)
 
   wedding Wedding @relation(fields: [weddingId], references: [id], onDelete: Cascade)
 }
@@ -302,6 +309,8 @@ model Household {
   contactEmail String?
   contactPhone String?
   notes        String?
+  // язык приглашения семьи; не из списка языков свадьбы — считается невыбранным (ADR-05)
+  locale       String?
   createdAt    DateTime @default(now()) @db.Timestamptz(3)
   updatedAt    DateTime @updatedAt @db.Timestamptz(3)
 
@@ -327,46 +336,66 @@ model Guest {
   createdAt      DateTime  @default(now()) @db.Timestamptz(3)
   updatedAt      DateTime  @updatedAt @db.Timestamptz(3)
 
-  wedding     Wedding             @relation(fields: [weddingId], references: [id], onDelete: Cascade)
-  household   Household           @relation(fields: [householdId, weddingId], references: [id, weddingId], onDelete: Cascade)
-  invitations InvitationMember[]
-  responses   RSVPGuestResponse[]
-  answers     RSVPAnswer[]
+  wedding                Wedding             @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+  household              Household           @relation(fields: [householdId, weddingId], references: [id, weddingId], onDelete: Cascade)
+  invitations            InvitationMember[]  @relation("MemberGuest")
+  // те же записи по составному ключу (id, householdId): нужен только базе
+  invitationsOfHousehold InvitationMember[]  @relation("MemberHousehold")
+  responses              RSVPGuestResponse[]
+  answers                RSVPAnswer[]
 
   @@unique([id, weddingId])
+  // для составного ключа InvitationMember: гость входит только в приглашение своей семьи
+  @@unique([id, householdId])
   @@index([weddingId, householdId])
 }
 
 model Invitation {
-  id             String           @id @default(uuid()) @db.Uuid
-  weddingId      String           @db.Uuid
-  householdId    String           @db.Uuid
-  tokenHash      String           @unique
-  // шифрование — в плане приглашений (ADR-02)
-  tokenEncrypted String
-  status         InvitationStatus @default(DRAFT)
-  sentAt         DateTime?        @db.Timestamptz(3)
-  expiresAt      DateTime?        @db.Timestamptz(3)
-  createdAt      DateTime         @default(now()) @db.Timestamptz(3)
+  id               String           @id @default(uuid()) @db.Uuid
+  weddingId        String           @db.Uuid
+  householdId      String           @db.Uuid
+  tokenHash        String           @unique
+  // AES-256-GCM, формат — apps/api/src/modules/invitations/token-cipher.ts (ADR-02)
+  tokenEncrypted   String
+  status           InvitationStatus @default(DRAFT)
+  sentAt           DateTime?        @db.Timestamptz(3)
+  // первое открытие ссылки гостем
+  openedAt         DateTime?        @db.Timestamptz(3)
+  expiresAt        DateTime?        @db.Timestamptz(3)
+  // состав меняли после выдачи приглашения и пара его не подтвердила
+  membersChangedAt DateTime?        @db.Timestamptz(3)
+  createdAt        DateTime         @default(now()) @db.Timestamptz(3)
 
-  wedding   Wedding            @relation(fields: [weddingId], references: [id], onDelete: Cascade)
-  household Household          @relation(fields: [householdId, weddingId], references: [id, weddingId], onDelete: Cascade)
-  members   InvitationMember[]
-  rsvp      RSVP?
+  wedding            Wedding            @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+  household          Household          @relation(fields: [householdId, weddingId], references: [id, weddingId], onDelete: Cascade)
+  members            InvitationMember[] @relation("MemberInvitation")
+  // те же участники, но по составному ключу (id, householdId): нужен только базе
+  membersOfHousehold InvitationMember[] @relation("MemberHousehold")
+  rsvp               RSVP?
 
+  // одно неотозванное приглашение на семью — частичный индекс в SQL-миграции
   @@unique([id, weddingId])
+  @@unique([id, householdId])
   @@index([weddingId, householdId])
 }
 
+// Состав приглашения. Составные ключи не пускают сюда гостя чужой семьи и чужой свадьбы.
 model InvitationMember {
   id           String  @id @default(uuid()) @db.Uuid
   weddingId    String  @db.Uuid
   invitationId String  @db.Uuid
+  householdId  String  @db.Uuid
   guestId      String  @db.Uuid
   isEligible   Boolean @default(true)
 
-  invitation Invitation @relation(fields: [invitationId, weddingId], references: [id, weddingId], onDelete: Cascade)
-  guest      Guest      @relation(fields: [guestId, weddingId], references: [id, weddingId], onDelete: Cascade)
+  invitation          Invitation @relation("MemberInvitation", fields: [invitationId, weddingId], references: [id, weddingId], onDelete: Cascade)
+  invitationHousehold Invitation @relation("MemberHousehold", fields: [invitationId, householdId], references: [id, householdId], onDelete: Cascade)
+  guest               Guest      @relation("MemberGuest", fields: [guestId, weddingId], references: [id, weddingId], onDelete: Cascade)
+  // NoAction: гость удаляется каскадом через guest, а переносится в другую семью только после удаления отсюда
+  guestHousehold      Guest      @relation("MemberHousehold", fields: [guestId, householdId], references: [id, householdId], onDelete: NoAction, onUpdate: NoAction)
+
+  responses RSVPGuestResponse[]
+  answers   RSVPAnswer[]
 
   @@unique([invitationId, guestId])
 }
@@ -387,17 +416,25 @@ model RSVP {
 
   @@unique([id, weddingId])
   @@unique([invitationId, weddingId])
+  // ответы ссылаются на RSVP вместе с приглашением и свадьбой
+  @@unique([id, invitationId, weddingId])
 }
 
 model RSVPGuestResponse {
   id               String           @id @default(uuid()) @db.Uuid
   weddingId        String           @db.Uuid
   rsvpId           String           @db.Uuid
+  invitationId     String           @db.Uuid
   guestId          String           @db.Uuid
   attendanceStatus AttendanceStatus @default(UNDECIDED)
+  // «+1» у гостя с plusOneAllowed (ADR-03)
+  plusOne          Boolean          @default(false)
+  plusOneName      String?
 
-  rsvp  RSVP  @relation(fields: [rsvpId, weddingId], references: [id, weddingId], onDelete: Cascade)
-  guest Guest @relation(fields: [guestId, weddingId], references: [id, weddingId], onDelete: Cascade)
+  rsvp   RSVP             @relation(fields: [rsvpId, invitationId, weddingId], references: [id, invitationId, weddingId], onDelete: Cascade)
+  // ответ возможен только за гостя из состава этого приглашения
+  member InvitationMember @relation(fields: [invitationId, guestId], references: [invitationId, guestId], onDelete: Cascade)
+  guest  Guest            @relation(fields: [guestId, weddingId], references: [id, weddingId], onDelete: Cascade)
 
   @@unique([rsvpId, guestId])
 }
@@ -422,19 +459,22 @@ model RSVPQuestion {
 }
 
 model RSVPAnswer {
-  id         String   @id @default(uuid()) @db.Uuid
-  weddingId  String   @db.Uuid
-  rsvpId     String   @db.Uuid
-  questionId String   @db.Uuid
+  id           String   @id @default(uuid()) @db.Uuid
+  weddingId    String   @db.Uuid
+  rsvpId       String   @db.Uuid
+  invitationId String   @db.Uuid
+  questionId   String   @db.Uuid
   // null — ответ на семью целиком
-  guestId    String?  @db.Uuid
-  value      Json
-  createdAt  DateTime @default(now()) @db.Timestamptz(3)
-  updatedAt  DateTime @updatedAt @db.Timestamptz(3)
+  guestId      String?  @db.Uuid
+  value        Json
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @db.Timestamptz(3)
 
-  rsvp     RSVP         @relation(fields: [rsvpId, weddingId], references: [id, weddingId], onDelete: Cascade)
-  question RSVPQuestion @relation(fields: [questionId, weddingId], references: [id, weddingId], onDelete: Cascade)
-  guest    Guest?       @relation(fields: [guestId, weddingId], references: [id, weddingId], onDelete: Cascade)
+  rsvp     RSVP              @relation(fields: [rsvpId, invitationId, weddingId], references: [id, invitationId, weddingId], onDelete: Cascade)
+  question RSVPQuestion      @relation(fields: [questionId, weddingId], references: [id, weddingId], onDelete: Cascade)
+  // ответ за гостя возможен только за гостя из состава приглашения (при guestId = null ключ не проверяется)
+  member   InvitationMember? @relation(fields: [invitationId, guestId], references: [invitationId, guestId], onDelete: Cascade)
+  guest    Guest?            @relation(fields: [guestId, weddingId], references: [id, weddingId], onDelete: Cascade)
 
   @@index([rsvpId, questionId])
 }

@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "nest start --watch",
+    "dev": "INVITATION_TOKEN_KEY=${INVITATION_TOKEN_KEY:-ZGV2LWtleS1vbmx5LWRvLW5vdC11c2UtaW4tcHJvZCE=} COOKIE_SECURE=${COOKIE_SECURE:-false} nest start --watch",
     "build": "nest build",
     "start": "node dist/main.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",

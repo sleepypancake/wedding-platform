@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { emailSchema } from './auth.js';
+import { localeSchema } from './locale.js';
 import { textSchema } from './text.js';
 
 export const HOUSEHOLD_NAME_MAX_LENGTH = 200;
@@ -42,6 +43,12 @@ const householdFields = {
   contactEmail: optionalEmail,
   contactPhone: optionalText(PHONE_MAX_LENGTH),
   notes: optionalText(NOTES_MAX_LENGTH),
+  // язык приглашения семьи; null и пустая строка стирают выбор (ADR-05)
+  locale: z
+    .union([z.literal(''), localeSchema])
+    .transform((value) => value || null)
+    .nullable()
+    .optional(),
 };
 
 export const createGuestRequestSchema = z.object(guestFields);
@@ -81,6 +88,7 @@ export const householdSchema = z.object({
   contactEmail: z.string().nullable(),
   contactPhone: z.string().nullable(),
   notes: z.string().nullable(),
+  locale: z.string().nullable(),
   guests: z.array(guestSchema),
 });
 

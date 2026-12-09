@@ -6,11 +6,7 @@ import { testDatabaseUrl } from './test-database-url.js';
 const FOREIGN_KEY_VIOLATION = { code: 'P2003' };
 const UNIQUE_VIOLATION = { code: 'P2002' };
 
-const prisma = new PrismaService({
-  PORT: 3000,
-  DATABASE_URL: testDatabaseUrl(),
-  COOKIE_SECURE: true,
-});
+const prisma = new PrismaService({ DATABASE_URL: testDatabaseUrl() });
 const createdWeddingIds: string[] = [];
 
 async function createWedding() {
@@ -58,6 +54,7 @@ describe('Ограничения базы данных', () => {
         data: {
           weddingId: ours.weddingId,
           invitationId: ours.invitation.id,
+          householdId: ours.household.id,
           guestId: ours.guest.id,
         },
       });
@@ -72,6 +69,7 @@ describe('Ограничения базы данных', () => {
           data: {
             weddingId: owner === 'своей' ? ours.weddingId : theirs.weddingId,
             invitationId: ours.invitation.id,
+            householdId: ours.household.id,
             guestId: theirs.guest.id,
           },
         });
@@ -93,9 +91,149 @@ describe('Ограничения базы данных', () => {
     });
   });
 
+  describe('состав приглашения', () => {
+    const join = (
+      invitation: TestWedding['invitation'],
+      guest: { id: string; householdId: string },
+    ) =>
+      prisma.invitationMember.create({
+        data: {
+          weddingId: invitation.weddingId,
+          invitationId: invitation.id,
+          householdId: guest.householdId,
+          guestId: guest.id,
+        },
+      });
+
+    async function otherFamily() {
+      const household = await prisma.household.create({
+        data: { weddingId: ours.weddingId, name: 'Other family' },
+      });
+      const guest = await prisma.guest.create({
+        data: { weddingId: ours.weddingId, householdId: household.id, firstName: 'test-other' },
+      });
+
+      return { household, guest };
+    }
+
+    it('гость чужой семьи той же свадьбы не входит в приглашение', async () => {
+      const { household, guest } = await otherFamily();
+
+      // семья указана как семья приглашения: не совпадает с семьёй гостя
+      await expect(
+        prisma.invitationMember.create({
+          data: {
+            weddingId: ours.weddingId,
+            invitationId: ours.invitation.id,
+            householdId: ours.household.id,
+            guestId: guest.id,
+          },
+        }),
+      ).rejects.toMatchObject(FOREIGN_KEY_VIOLATION);
+      // семья указана как семья гостя: не совпадает с семьёй приглашения
+      await expect(
+        prisma.invitationMember.create({
+          data: {
+            weddingId: ours.weddingId,
+            invitationId: ours.invitation.id,
+            householdId: household.id,
+            guestId: guest.id,
+          },
+        }),
+      ).rejects.toMatchObject(FOREIGN_KEY_VIOLATION);
+      expect(await prisma.invitationMember.count({ where: { guestId: guest.id } })).toBe(0);
+    });
+
+    it('гостя нельзя перенести в другую семью, пока он в составе приглашения', async () => {
+      const { household } = await otherFamily();
+      await join(ours.invitation, ours.guest);
+
+      await expect(
+        prisma.guest.update({ where: { id: ours.guest.id }, data: { householdId: household.id } }),
+      ).rejects.toMatchObject(FOREIGN_KEY_VIOLATION);
+
+      await prisma.invitationMember.deleteMany({ where: { guestId: ours.guest.id } });
+      const moved = await prisma.guest.update({
+        where: { id: ours.guest.id },
+        data: { householdId: household.id },
+      });
+      expect(moved.householdId).toBe(household.id);
+    });
+
+    it('гость удаляется вместе со своим местом в составе приглашения', async () => {
+      await join(ours.invitation, ours.guest);
+
+      await prisma.guest.delete({ where: { id: ours.guest.id } });
+
+      expect(
+        await prisma.invitationMember.count({ where: { invitationId: ours.invitation.id } }),
+      ).toBe(0);
+    });
+
+    it('семья удаляется вместе с приглашениями и составом', async () => {
+      await join(ours.invitation, ours.guest);
+
+      await prisma.household.delete({ where: { id: ours.household.id } });
+
+      expect(await prisma.invitation.count({ where: { id: ours.invitation.id } })).toBe(0);
+      expect(await prisma.invitationMember.count({ where: { guestId: ours.guest.id } })).toBe(0);
+    });
+  });
+
+  describe('приглашения семьи', () => {
+    const another = (status?: 'REVOKED') =>
+      prisma.invitation.create({
+        data: {
+          weddingId: ours.weddingId,
+          householdId: ours.household.id,
+          tokenHash: randomUUID(),
+          tokenEncrypted: 'test-token',
+          status,
+        },
+      });
+
+    it('второе неотозванное приглашение семьи отклоняется', async () => {
+      await expect(another()).rejects.toMatchObject(UNIQUE_VIOLATION);
+    });
+
+    it('отозванных приглашений у семьи может быть несколько', async () => {
+      await prisma.invitation.update({
+        where: { id: ours.invitation.id },
+        data: { status: 'REVOKED' },
+      });
+      await another('REVOKED');
+      await another();
+
+      expect(await prisma.invitation.count({ where: { householdId: ours.household.id } })).toBe(3);
+    });
+
+    it('отозванное приглашение нельзя восстановить, пока есть действующее', async () => {
+      await prisma.invitation.update({
+        where: { id: ours.invitation.id },
+        data: { status: 'REVOKED' },
+      });
+      await another();
+
+      const restore = prisma.invitation.update({
+        where: { id: ours.invitation.id },
+        data: { status: 'DRAFT' },
+      });
+
+      await expect(restore).rejects.toMatchObject(UNIQUE_VIOLATION);
+    });
+  });
+
   describe('ответы RSVP', () => {
-    async function createRsvpAndQuestion() {
-      const { weddingId, invitation } = ours;
+    async function createRsvpAndQuestion(wedding: TestWedding = ours) {
+      const { weddingId, invitation, household, guest } = wedding;
+      await prisma.invitationMember.create({
+        data: {
+          weddingId,
+          invitationId: invitation.id,
+          householdId: household.id,
+          guestId: guest.id,
+        },
+      });
       const rsvp = await prisma.rSVP.create({
         data: { weddingId, invitationId: invitation.id },
       });
@@ -103,7 +241,12 @@ describe('Ограничения базы данных', () => {
         data: { weddingId, key: 'menu', type: 'TEXT', scope: 'GUEST', label: { en: 'Menu' } },
       });
 
-      return { weddingId, rsvpId: rsvp.id, questionId: question.id };
+      return {
+        weddingId,
+        invitationId: invitation.id,
+        rsvpId: rsvp.id,
+        questionId: question.id,
+      };
     }
 
     it('второй ответ гостя на тот же вопрос отклоняется', async () => {
@@ -132,6 +275,70 @@ describe('Ограничения базы данных', () => {
       const data = { ...(await createRsvpAndQuestion()), guestId: theirs.guest.id, value: 'fish' };
 
       await expect(prisma.rSVPAnswer.create({ data })).rejects.toMatchObject(FOREIGN_KEY_VIOLATION);
+    });
+
+    it('нельзя ответить за гостя, которого нет в составе приглашения', async () => {
+      const own = await createRsvpAndQuestion();
+      const household = await prisma.household.create({
+        data: { weddingId: ours.weddingId, name: 'Other family' },
+      });
+      const outsider = await prisma.guest.create({
+        data: { weddingId: ours.weddingId, householdId: household.id, firstName: 'test-other' },
+      });
+
+      await expect(
+        prisma.rSVPAnswer.create({ data: { ...own, guestId: outsider.id, value: 'fish' } }),
+      ).rejects.toMatchObject(FOREIGN_KEY_VIOLATION);
+      await expect(
+        prisma.rSVPGuestResponse.create({
+          data: {
+            weddingId: own.weddingId,
+            rsvpId: own.rsvpId,
+            invitationId: own.invitationId,
+            guestId: outsider.id,
+            attendanceStatus: 'ACCEPTED',
+          },
+        }),
+      ).rejects.toMatchObject(FOREIGN_KEY_VIOLATION);
+    });
+
+    it('ответ за гостя состава принимается и хранит «+1»', async () => {
+      const own = await createRsvpAndQuestion();
+
+      const response = await prisma.rSVPGuestResponse.create({
+        data: {
+          weddingId: own.weddingId,
+          rsvpId: own.rsvpId,
+          invitationId: own.invitationId,
+          guestId: ours.guest.id,
+          attendanceStatus: 'ACCEPTED',
+          plusOne: true,
+          plusOneName: 'test-plus-one',
+        },
+      });
+
+      expect(response).toMatchObject({ plusOne: true, plusOneName: 'test-plus-one' });
+    });
+
+    it('ответ нельзя привязать к RSVP другого приглашения или свадьбы', async () => {
+      const own = await createRsvpAndQuestion();
+      const foreign = await createRsvpAndQuestion(theirs);
+
+      await expect(
+        prisma.rSVPAnswer.create({ data: { ...own, rsvpId: foreign.rsvpId, value: 'fish' } }),
+      ).rejects.toMatchObject(FOREIGN_KEY_VIOLATION);
+      await expect(
+        prisma.rSVPAnswer.create({ data: { ...own, weddingId: theirs.weddingId, value: 'fish' } }),
+      ).rejects.toMatchObject(FOREIGN_KEY_VIOLATION);
+    });
+
+    it('ответы удаляются вместе с гостем из состава приглашения', async () => {
+      const own = await createRsvpAndQuestion();
+      await prisma.rSVPAnswer.create({ data: { ...own, guestId: ours.guest.id, value: 'fish' } });
+
+      await prisma.invitationMember.deleteMany({ where: { guestId: ours.guest.id } });
+
+      expect(await prisma.rSVPAnswer.count({ where: { rsvpId: own.rsvpId } })).toBe(0);
     });
   });
 

@@ -62,6 +62,9 @@ describe('POST /weddings', () => {
       status: 'DRAFT',
       eventDate: null,
       timezone: 'Asia/Yerevan',
+      rsvpDeadline: null,
+      siteUrl: null,
+      languages: ['ru'],
     });
   });
 

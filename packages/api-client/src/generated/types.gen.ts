@@ -198,6 +198,9 @@ export type CreateWeddingResponses = {
         status: 'DRAFT' | 'ACTIVE' | 'ARCHIVED';
         eventDate: string | null;
         timezone: string;
+        rsvpDeadline: string | null;
+        siteUrl: string | null;
+        languages: Array<string>;
     };
 };
 
@@ -238,6 +241,9 @@ export type GetWeddingResponses = {
         status: 'DRAFT' | 'ACTIVE' | 'ARCHIVED';
         eventDate: string | null;
         timezone: string;
+        rsvpDeadline: string | null;
+        siteUrl: string | null;
+        languages: Array<string>;
     };
 };
 
@@ -248,6 +254,7 @@ export type UpdateWeddingData = {
         name?: string;
         eventDate?: string | null;
         timezone?: string;
+        rsvpDeadline?: string | null;
     };
     path: {
         weddingId: string;
@@ -282,6 +289,9 @@ export type UpdateWeddingResponses = {
         status: 'DRAFT' | 'ACTIVE' | 'ARCHIVED';
         eventDate: string | null;
         timezone: string;
+        rsvpDeadline: string | null;
+        siteUrl: string | null;
+        languages: Array<string>;
     };
 };
 
@@ -291,6 +301,8 @@ export type UpdateWeddingManagementData = {
     body: {
         slug?: string;
         status?: 'DRAFT' | 'ACTIVE' | 'ARCHIVED';
+        siteUrl?: string | null;
+        languages?: Array<string>;
     };
     path: {
         weddingId: string;
@@ -329,6 +341,9 @@ export type UpdateWeddingManagementResponses = {
         status: 'DRAFT' | 'ACTIVE' | 'ARCHIVED';
         eventDate: string | null;
         timezone: string;
+        rsvpDeadline: string | null;
+        siteUrl: string | null;
+        languages: Array<string>;
     };
 };
 
@@ -577,6 +592,7 @@ export type ListHouseholdsResponses = {
         contactEmail: string | null;
         contactPhone: string | null;
         notes: string | null;
+        locale: string | null;
         guests: Array<{
             id: string;
             householdId: string;
@@ -597,6 +613,7 @@ export type CreateHouseholdData = {
         contactEmail?: '' | string | null;
         contactPhone?: string | null;
         notes?: string | null;
+        locale?: '' | string | null;
         guests?: Array<{
             firstName: string;
             lastName?: string | null;
@@ -641,6 +658,7 @@ export type CreateHouseholdResponses = {
         contactEmail: string | null;
         contactPhone: string | null;
         notes: string | null;
+        locale: string | null;
         guests: Array<{
             id: string;
             householdId: string;
@@ -695,6 +713,7 @@ export type UpdateHouseholdData = {
         contactEmail?: '' | string | null;
         contactPhone?: string | null;
         notes?: string | null;
+        locale?: '' | string | null;
     };
     path: {
         weddingId: string;
@@ -729,6 +748,7 @@ export type UpdateHouseholdResponses = {
         contactEmail: string | null;
         contactPhone: string | null;
         notes: string | null;
+        locale: string | null;
         guests: Array<{
             id: string;
             householdId: string;
@@ -877,3 +897,426 @@ export type UpdateGuestResponses = {
 };
 
 export type UpdateGuestResponse = UpdateGuestResponses[keyof UpdateGuestResponses];
+
+export type ListInvitationsData = {
+    body?: never;
+    path: {
+        weddingId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/invitations';
+};
+
+export type ListInvitationsErrors = {
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы, семьи или приглашения нет
+     */
+    404: unknown;
+};
+
+export type ListInvitationsResponses = {
+    /**
+     * Приглашения
+     */
+    200: Array<{
+        id: string;
+        householdId: string;
+        status: 'DRAFT' | 'SENT' | 'OPENED' | 'RESPONDED' | 'REVOKED';
+        sentAt: string | null;
+        openedAt: string | null;
+        respondedAt: string | null;
+        expiresAt: string | null;
+        createdAt: string;
+        guestIds: Array<string>;
+        membersChanged: boolean;
+    }>;
+};
+
+export type ListInvitationsResponse = ListInvitationsResponses[keyof ListInvitationsResponses];
+
+export type CreateInvitationsData = {
+    body: {
+        householdId?: string;
+    };
+    path: {
+        weddingId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/invitations';
+};
+
+export type CreateInvitationsErrors = {
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы, семьи или приглашения нет
+     */
+    404: unknown;
+    /**
+     * У семьи уже есть приглашение или в ней нет гостей
+     */
+    409: unknown;
+};
+
+export type CreateInvitationsResponses = {
+    /**
+     * Созданные приглашения
+     */
+    201: Array<{
+        id: string;
+        householdId: string;
+        status: 'DRAFT' | 'SENT' | 'OPENED' | 'RESPONDED' | 'REVOKED';
+        sentAt: string | null;
+        openedAt: string | null;
+        respondedAt: string | null;
+        expiresAt: string | null;
+        createdAt: string;
+        guestIds: Array<string>;
+        membersChanged: boolean;
+    }>;
+};
+
+export type CreateInvitationsResponse = CreateInvitationsResponses[keyof CreateInvitationsResponses];
+
+export type ListInvitationLinksData = {
+    body?: never;
+    path: {
+        weddingId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/invitations/links';
+};
+
+export type ListInvitationLinksErrors = {
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы, семьи или приглашения нет
+     */
+    404: unknown;
+    /**
+     * Не задан адрес сайта или ссылку показать нельзя
+     */
+    409: unknown;
+};
+
+export type ListInvitationLinksResponses = {
+    /**
+     * Ссылки
+     */
+    200: Array<{
+        invitationId: string;
+        householdId: string;
+        url: string;
+    }>;
+};
+
+export type ListInvitationLinksResponse = ListInvitationLinksResponses[keyof ListInvitationLinksResponses];
+
+export type GetInvitationLinkData = {
+    body?: never;
+    path: {
+        weddingId: string;
+        invitationId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/invitations/{invitationId}/link';
+};
+
+export type GetInvitationLinkErrors = {
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы, семьи или приглашения нет
+     */
+    404: unknown;
+    /**
+     * Приглашение отозвано, не задан адрес сайта или ссылку показать нельзя
+     */
+    409: unknown;
+};
+
+export type GetInvitationLinkResponses = {
+    /**
+     * Ссылка
+     */
+    200: {
+        url: string;
+    };
+};
+
+export type GetInvitationLinkResponse = GetInvitationLinkResponses[keyof GetInvitationLinkResponses];
+
+export type RotateInvitationData = {
+    body?: never;
+    path: {
+        weddingId: string;
+        invitationId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/invitations/{invitationId}/rotate';
+};
+
+export type RotateInvitationErrors = {
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы, семьи или приглашения нет
+     */
+    404: unknown;
+    /**
+     * Приглашение отозвано
+     */
+    409: unknown;
+};
+
+export type RotateInvitationResponses = {
+    /**
+     * Приглашение
+     */
+    200: {
+        id: string;
+        householdId: string;
+        status: 'DRAFT' | 'SENT' | 'OPENED' | 'RESPONDED' | 'REVOKED';
+        sentAt: string | null;
+        openedAt: string | null;
+        respondedAt: string | null;
+        expiresAt: string | null;
+        createdAt: string;
+        guestIds: Array<string>;
+        membersChanged: boolean;
+    };
+};
+
+export type RotateInvitationResponse = RotateInvitationResponses[keyof RotateInvitationResponses];
+
+export type RevokeInvitationData = {
+    body?: never;
+    path: {
+        weddingId: string;
+        invitationId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/invitations/{invitationId}/revoke';
+};
+
+export type RevokeInvitationErrors = {
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы, семьи или приглашения нет
+     */
+    404: unknown;
+};
+
+export type RevokeInvitationResponses = {
+    /**
+     * Приглашение
+     */
+    200: {
+        id: string;
+        householdId: string;
+        status: 'DRAFT' | 'SENT' | 'OPENED' | 'RESPONDED' | 'REVOKED';
+        sentAt: string | null;
+        openedAt: string | null;
+        respondedAt: string | null;
+        expiresAt: string | null;
+        createdAt: string;
+        guestIds: Array<string>;
+        membersChanged: boolean;
+    };
+};
+
+export type RevokeInvitationResponse = RevokeInvitationResponses[keyof RevokeInvitationResponses];
+
+export type RestoreInvitationData = {
+    body?: never;
+    path: {
+        weddingId: string;
+        invitationId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/invitations/{invitationId}/restore';
+};
+
+export type RestoreInvitationErrors = {
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы, семьи или приглашения нет
+     */
+    404: unknown;
+    /**
+     * У семьи уже есть действующее приглашение
+     */
+    409: unknown;
+};
+
+export type RestoreInvitationResponses = {
+    /**
+     * Приглашение
+     */
+    200: {
+        id: string;
+        householdId: string;
+        status: 'DRAFT' | 'SENT' | 'OPENED' | 'RESPONDED' | 'REVOKED';
+        sentAt: string | null;
+        openedAt: string | null;
+        respondedAt: string | null;
+        expiresAt: string | null;
+        createdAt: string;
+        guestIds: Array<string>;
+        membersChanged: boolean;
+    };
+};
+
+export type RestoreInvitationResponse = RestoreInvitationResponses[keyof RestoreInvitationResponses];
+
+export type MarkInvitationSentData = {
+    body?: never;
+    path: {
+        weddingId: string;
+        invitationId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/invitations/{invitationId}/mark-sent';
+};
+
+export type MarkInvitationSentErrors = {
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы, семьи или приглашения нет
+     */
+    404: unknown;
+    /**
+     * Приглашение отозвано
+     */
+    409: unknown;
+};
+
+export type MarkInvitationSentResponses = {
+    /**
+     * Приглашение
+     */
+    200: {
+        id: string;
+        householdId: string;
+        status: 'DRAFT' | 'SENT' | 'OPENED' | 'RESPONDED' | 'REVOKED';
+        sentAt: string | null;
+        openedAt: string | null;
+        respondedAt: string | null;
+        expiresAt: string | null;
+        createdAt: string;
+        guestIds: Array<string>;
+        membersChanged: boolean;
+    };
+};
+
+export type MarkInvitationSentResponse = MarkInvitationSentResponses[keyof MarkInvitationSentResponses];
+
+export type UpdateInvitationData = {
+    body: {
+        guestIds?: Array<string>;
+        expiresAt?: string | null;
+    };
+    path: {
+        weddingId: string;
+        invitationId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/invitations/{invitationId}';
+};
+
+export type UpdateInvitationErrors = {
+    /**
+     * Гость не из этой семьи
+     */
+    400: unknown;
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы, семьи или приглашения нет
+     */
+    404: unknown;
+    /**
+     * Приглашение отозвано
+     */
+    409: unknown;
+};
+
+export type UpdateInvitationResponses = {
+    /**
+     * Приглашение
+     */
+    200: {
+        id: string;
+        householdId: string;
+        status: 'DRAFT' | 'SENT' | 'OPENED' | 'RESPONDED' | 'REVOKED';
+        sentAt: string | null;
+        openedAt: string | null;
+        respondedAt: string | null;
+        expiresAt: string | null;
+        createdAt: string;
+        guestIds: Array<string>;
+        membersChanged: boolean;
+    };
+};
+
+export type UpdateInvitationResponse = UpdateInvitationResponses[keyof UpdateInvitationResponses];

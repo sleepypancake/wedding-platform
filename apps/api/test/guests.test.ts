@@ -100,6 +100,7 @@ describe('Семьи и гости', () => {
       contactEmail: 'family@example.test',
       contactPhone: null,
       notes: null,
+      locale: null,
       guests: [
         {
           id: expect.any(String),

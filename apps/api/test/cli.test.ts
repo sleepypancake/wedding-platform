@@ -7,11 +7,7 @@ import { PrismaService } from '../src/infrastructure/database/prisma.service.js'
 import { verifyPassword } from '../src/modules/auth/password.js';
 import { testDatabaseUrl } from './db/test-database-url.js';
 
-const prisma = new PrismaService({
-  PORT: 3000,
-  DATABASE_URL: testDatabaseUrl(),
-  COOKIE_SECURE: true,
-});
+const prisma = new PrismaService({ DATABASE_URL: testDatabaseUrl() });
 const run = (command: string, password = 'test-password-123') =>
   runCommand(command.split(' '), { prisma, readPassword: () => Promise.resolve(password) });
 

@@ -8,6 +8,7 @@ import { SameOriginGuard } from './modules/auth/same-origin.guard.js';
 import { SessionGuard } from './modules/auth/session.guard.js';
 import { GuestsModule } from './modules/guests/guests.module.js';
 import { HealthModule } from './modules/health/health.module.js';
+import { InvitationsModule } from './modules/invitations/invitations.module.js';
 import { MembersModule } from './modules/members/members.module.js';
 import { WeddingsModule } from './modules/weddings/weddings.module.js';
 import { ConfigModule } from './shared/config.module.js';
@@ -23,6 +24,7 @@ import { InvalidJsonFilter } from './shared/invalid-json.filter.js';
     WeddingsModule,
     MembersModule,
     GuestsModule,
+    InvitationsModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: InvalidJsonFilter },
