@@ -6,6 +6,8 @@ import { LoginPage } from '@/pages/login-page';
 import { GuestsPage } from '@/pages/wedding/guests-page';
 import { InvitationsPage } from '@/pages/wedding/invitations-page';
 import { MembersPage } from '@/pages/wedding/members-page';
+import { QuestionsPage } from '@/pages/wedding/questions-page';
+import { ResponsesPage } from '@/pages/wedding/responses-page';
 import { SettingsPage } from '@/pages/wedding/settings-page';
 import { WeddingLayout } from '@/pages/wedding/wedding-layout';
 import { RequireSession } from '@/require-session';
@@ -22,6 +24,8 @@ export function AppRoutes() {
             <Route index element={<SettingsPage />} />
             <Route path="guests" element={<GuestsPage />} />
             <Route path="invitations" element={<InvitationsPage />} />
+            <Route path="responses" element={<ResponsesPage />} />
+            <Route path="questions" element={<QuestionsPage />} />
             <Route path="members" element={<MembersPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
