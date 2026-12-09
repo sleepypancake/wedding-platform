@@ -1,7 +1,7 @@
 /* eslint-disable react-refresh/only-export-components -- помощники тестов */
 import { QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
-import type { MeResponse, MeWedding, Permission } from '@wedding/contracts';
+import type { MeResponse, MeWedding, Permission, Wedding } from '@wedding/contracts';
 import type { ReactNode } from 'react';
 import { MemoryRouter, useLocation } from 'react-router';
 import { vi } from 'vitest';
@@ -10,7 +10,13 @@ import { AppRoutes } from '@/routes';
 
 export const WEDDING_ID = '00000000-0000-4000-8000-000000000001';
 
-const PLANNER: Permission[] = ['wedding.view', 'settings.edit', 'guests.view', 'guests.edit'];
+const PLANNER: Permission[] = [
+  'wedding.view',
+  'settings.edit',
+  'guests.view',
+  'guests.edit',
+  'invitations.manage',
+];
 const COUPLE: Permission[] = [...PLANNER, 'members.manage'];
 const ADMIN: Permission[] = [...COUPLE, 'members.invite', 'wedding.manage'];
 
@@ -29,6 +35,18 @@ export const meAs = (role: MeWedding['role']): MeResponse => ({
   weddings: [weddingAs(role)],
 });
 
+export const defaultWedding: Wedding = {
+  id: WEDDING_ID,
+  name: 'Тестовая свадьба',
+  slug: 'test-wedding',
+  status: 'DRAFT',
+  eventDate: null,
+  timezone: 'Europe/Moscow',
+  rsvpDeadline: null,
+  siteUrl: 'https://wedding.example.test',
+  languages: ['ru'],
+};
+
 export type Reply = () => Response | Promise<Response>;
 
 export const json =
@@ -45,6 +63,8 @@ export function stubApi(replies: Record<string, Reply>) {
   const requests: Request[] = [];
   const handlers: Record<string, Reply> = {
     'GET /api/health': json({ status: 'ok' }),
+    // языки свадьбы нужны окнам семьи; одного языка достаточно, чтобы выбора не было
+    [`GET /api/weddings/${WEDDING_ID}`]: json(defaultWedding),
     ...replies,
   };
 

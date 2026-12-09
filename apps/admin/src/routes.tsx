@@ -4,6 +4,7 @@ import { AcceptLinkPage } from '@/pages/accept-link-page';
 import { HomePage } from '@/pages/home-page';
 import { LoginPage } from '@/pages/login-page';
 import { GuestsPage } from '@/pages/wedding/guests-page';
+import { InvitationsPage } from '@/pages/wedding/invitations-page';
 import { MembersPage } from '@/pages/wedding/members-page';
 import { SettingsPage } from '@/pages/wedding/settings-page';
 import { WeddingLayout } from '@/pages/wedding/wedding-layout';
@@ -20,6 +21,7 @@ export function AppRoutes() {
           <Route path="weddings/:weddingId" element={<WeddingLayout />}>
             <Route index element={<SettingsPage />} />
             <Route path="guests" element={<GuestsPage />} />
+            <Route path="invitations" element={<InvitationsPage />} />
             <Route path="members" element={<MembersPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />

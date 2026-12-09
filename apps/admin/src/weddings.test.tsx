@@ -16,6 +16,9 @@ const wedding: Wedding = {
   status: 'DRAFT',
   eventDate: '2027-06-12T12:00:00.000Z',
   timezone: 'Asia/Vladivostok',
+  rsvpDeadline: null,
+  siteUrl: null,
+  languages: ['ru'],
 };
 
 const button = (name: string) => screen.findByRole('button', { name });
@@ -153,6 +156,125 @@ describe('Настройки свадьбы', () => {
     renderAt('/weddings/unknown');
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Свадьба не найдена');
+  });
+});
+
+describe('Настройки: срок ответа, адрес и языки сайта', () => {
+  const site: Wedding = {
+    ...wedding,
+    rsvpDeadline: '2027-05-01T09:00:00.000Z',
+    siteUrl: 'https://wedding.example.test',
+    languages: ['ru', 'en'],
+  };
+
+  const open = (role: 'COUPLE' | 'PLANNER' | 'PLATFORM_ADMIN' = 'COUPLE', data: Wedding = site) => {
+    const api = stubApi({
+      [ME]: json(meAs(role)),
+      [GET]: json(data),
+      [`PATCH ${API}`]: json(data),
+      [`PATCH ${API}/management`]: json(data),
+    });
+    renderAt(PAGE);
+    return api;
+  };
+
+  it('адрес, языки и срок ответа видны всем участникам', async () => {
+    open('PLANNER');
+
+    expect(
+      await screen.findByText(/Адрес сайта: https:\/\/wedding\.example\.test/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Языки сайта: Русский \(ru\) — основной, Английский \(en\)/),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Срок ответа гостей: 1 мая 2027 г\. в 19:00/)).toBeInTheDocument();
+  });
+
+  it('без адреса и срока пишет об этом словами', async () => {
+    open('COUPLE', { ...wedding, rsvpDeadline: null, siteUrl: null, languages: ['ru'] });
+
+    expect(await screen.findByText('Адрес сайта: не задан')).toBeInTheDocument();
+    expect(screen.getByText(/Срок ответа гостей: не ограничен/)).toBeInTheDocument();
+  });
+
+  it('срок ответа показывается в поясе свадьбы и сохраняется только после правки', async () => {
+    const api = open();
+    expect(await screen.findByLabelText('Срок ответа гостей')).toHaveValue('2027-05-01T19:00');
+
+    type('Название', 'Другое название');
+    fireEvent.click(await button('Сохранить'));
+    await screen.findByText('Сохранено');
+    expect(await api.sent(`PATCH ${API}`)).toEqual({ name: 'Другое название' });
+
+    type('Срок ответа гостей', '2027-05-10T20:00');
+    fireEvent.click(await button('Сохранить'));
+    await waitFor(async () =>
+      expect(await api.sent(`PATCH ${API}`)).toEqual({ rsvpDeadline: '2027-05-10T10:00:00.000Z' }),
+    );
+  });
+
+  it('пустой срок ответа стирается', async () => {
+    const api = open();
+    await screen.findByLabelText('Срок ответа гостей');
+
+    type('Срок ответа гостей', '');
+    fireEvent.click(await button('Сохранить'));
+
+    await screen.findByText('Сохранено');
+    expect(await api.sent(`PATCH ${API}`)).toEqual({ rsvpDeadline: null });
+  });
+
+  it('адрес и языки сайта меняет только администратор платформы', async () => {
+    open('COUPLE');
+    await screen.findByLabelText('Название');
+
+    expect(screen.queryByLabelText('Адрес сайта')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Языки сайта')).not.toBeInTheDocument();
+  });
+
+  it('администратор сохраняет адрес и языки сайта', async () => {
+    const api = open('PLATFORM_ADMIN');
+    await screen.findByLabelText('Адрес сайта');
+
+    type('Адрес сайта', 'https://Wedding.Example.test/');
+    type('Языки сайта', 'EN, ru');
+    fireEvent.click(await button('Сохранить адрес и языки сайта'));
+
+    await waitFor(async () =>
+      expect(await api.sent(`PATCH ${API}/management`)).toEqual({
+        siteUrl: 'https://wedding.example.test',
+        languages: ['en', 'ru'],
+      }),
+    );
+  });
+
+  it('пустой адрес сайта стирается', async () => {
+    const api = open('PLATFORM_ADMIN');
+    await screen.findByLabelText('Адрес сайта');
+
+    type('Адрес сайта', '');
+    fireEvent.click(await button('Сохранить адрес и языки сайта'));
+
+    await waitFor(async () =>
+      expect(await api.sent(`PATCH ${API}/management`)).toMatchObject({ siteUrl: null }),
+    );
+  });
+
+  it.each([
+    ['Адрес сайта', 'https://example.test/путь', 'Нужен адрес вида https://example.test без пути'],
+    ['Адрес сайта', 'example.test', 'Нужен адрес вида https://example.test без пути'],
+    ['Языки сайта', 'ru, ru', 'Коды языков через запятую'],
+    ['Языки сайта', '', 'Коды языков через запятую'],
+    ['Языки сайта', 'русский', 'Коды языков через запятую'],
+  ])('%s «%s» не отправляется', async (label, value, message) => {
+    const api = open('PLATFORM_ADMIN');
+    await screen.findByLabelText('Адрес сайта');
+
+    type(label, value);
+    fireEvent.click(await button('Сохранить адрес и языки сайта'));
+
+    expect(await screen.findByText(new RegExp(message))).toBeInTheDocument();
+    expect(api.requests.some(({ url }) => url.endsWith('/management'))).toBe(false);
   });
 });
 

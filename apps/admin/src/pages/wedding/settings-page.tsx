@@ -7,6 +7,7 @@ import {
 import {
   updateWeddingManagementRequestSchema,
   updateWeddingRequestSchema,
+  type UpdateWeddingManagementRequest,
   type Wedding,
   type WeddingStatus,
 } from '@wedding/contracts';
@@ -18,7 +19,8 @@ import { QueryState } from '@/components/query-state';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { errorMessage } from '@/lib/error-message';
-import { formatDateTime, instantToWallTime } from '@/lib/event-date';
+import { formatDateTime, instantToWallTime, wallTimeToInstant } from '@/lib/event-date';
+import { formatLanguages, parseLanguages } from '@/lib/languages';
 import { STATUS_NAMES } from '@/lib/labels';
 import { formValues, useValidation } from '@/lib/use-validation';
 import { EventDateFields, readEventDate } from '@/pages/event-date-fields';
@@ -40,6 +42,18 @@ export function SettingsPage() {
                 {data.eventDate
                   ? `${formatDateTime(data.eventDate, data.timezone)} (${data.timezone})`
                   : 'Дата не назначена'}
+              </p>
+              <p className="text-muted-foreground">
+                Срок ответа гостей:{' '}
+                {data.rsvpDeadline
+                  ? formatDateTime(data.rsvpDeadline, data.timezone)
+                  : 'не ограничен'}
+              </p>
+              <p className="text-muted-foreground break-words">
+                Адрес сайта: {data.siteUrl ?? 'не задан'}
+              </p>
+              <p className="text-muted-foreground">
+                Языки сайта: {formatLanguages(data.languages)}
               </p>
             </CardHeader>
             {can('settings.edit') && (
@@ -70,6 +84,7 @@ const MESSAGES = {
   name: 'Введите название, не длиннее 200 символов',
   eventDate: 'Проверьте дату',
   timezone: 'Выберите часовой пояс',
+  rsvpDeadline: 'Проверьте срок ответа',
 };
 
 function SettingsForm({ wedding }: { wedding: Wedding }) {
@@ -86,6 +101,9 @@ function SettingsForm({ wedding }: { wedding: Wedding }) {
     name: wedding.name,
     eventDate: wedding.eventDate ? instantToWallTime(wedding.eventDate, wedding.timezone) : '',
     timezone: wedding.timezone,
+    rsvpDeadline: wedding.rsvpDeadline
+      ? instantToWallTime(wedding.rsvpDeadline, wedding.timezone)
+      : '',
   }));
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
@@ -95,10 +113,19 @@ function SettingsForm({ wedding }: { wedding: Wedding }) {
     if (date.eventDate === undefined) return validation.fail(form, ['eventDate']);
 
     const input = form.elements.namedItem('eventDate') as HTMLInputElement;
+    const deadlineInput = form.elements.namedItem('rsvpDeadline') as HTMLInputElement;
+    const deadline = deadlineInput.value
+      ? wallTimeToInstant(deadlineInput.value, date.timezone)
+      : null;
+    // недописанная или несуществующая дата — ошибка, а не «срока нет»
+    if (deadlineInput.validity.badInput || (deadlineInput.value && deadline === null)) {
+      return validation.fail(form, ['rsvpDeadline']);
+    }
     const typed = {
       name: formValues(form).name ?? '',
       eventDate: input.value,
       timezone: date.timezone,
+      rsvpDeadline: deadlineInput.value,
     };
     // не тронутая дата не пересылается и потому, что перевод туда и обратно мог бы её сдвинуть
     const dateChanged =
@@ -106,6 +133,7 @@ function SettingsForm({ wedding }: { wedding: Wedding }) {
     const body = validation.validate(form, updateWeddingRequestSchema, {
       ...(typed.name !== baseline.name ? { name: typed.name } : {}),
       ...(dateChanged ? date : {}),
+      ...(typed.rsvpDeadline !== baseline.rsvpDeadline ? { rsvpDeadline: deadline } : {}),
     });
     if (!body) return;
     update.mutate(
@@ -127,6 +155,16 @@ function SettingsForm({ wedding }: { wedding: Wedding }) {
         eventDate={loaded.eventDate}
         timezone={loaded.timezone}
         error={validation.error('eventDate')}
+      />
+      <TextField
+        type="datetime-local"
+        name="rsvpDeadline"
+        label="Срок ответа гостей"
+        defaultValue={
+          loaded.rsvpDeadline ? instantToWallTime(loaded.rsvpDeadline, loaded.timezone) : ''
+        }
+        hint="По местному времени свадьбы. После этого момента гости не смогут менять ответ. Если не заполнить, срока нет"
+        error={validation.error('rsvpDeadline')}
       />
       {update.isError && (
         <p role="alert" className="text-destructive">
@@ -158,6 +196,8 @@ function Management({ wedding }: { wedding: Wedding }) {
   const saved = useSaved(wedding.id);
   const validation = useValidation({
     slug: 'Латинские буквы в нижнем регистре, цифры и дефисы, до 63 символов',
+    siteUrl: 'Нужен адрес вида https://example.test без пути',
+    languages: 'Коды языков через запятую, например ru, en: до 10 без повторов',
   });
   const [archiving, setArchiving] = useState(false);
   const update = useMutation({
@@ -168,13 +208,23 @@ function Management({ wedding }: { wedding: Wedding }) {
     },
   });
   const error = update.isError ? errorMessage(update.error, { 409: 'Такой адрес уже занят' }) : '';
-  const change = (body: { slug?: string; status?: WeddingStatus }) =>
+  const change = (body: UpdateWeddingManagementRequest) =>
     update.mutate({ path: { weddingId: wedding.id }, body });
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const body = validation.validate(event.currentTarget, updateWeddingManagementRequestSchema, {
       slug: formValues(event.currentTarget).slug,
+    });
+    if (body) change(body);
+  };
+
+  const submitSite = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const values = formValues(event.currentTarget);
+    const body = validation.validate(event.currentTarget, updateWeddingManagementRequestSchema, {
+      siteUrl: values.siteUrl?.trim() || null,
+      languages: parseLanguages(values.languages ?? ''),
     });
     if (body) change(body);
   };
@@ -204,6 +254,37 @@ function Management({ wedding }: { wedding: Wedding }) {
             disabled={update.isPending}
           >
             Изменить адрес
+          </Button>
+        </form>
+        <form noValidate onSubmit={submitSite} className="flex flex-col gap-2">
+          <TextField
+            key={`site-${wedding.siteUrl}`}
+            name="siteUrl"
+            label="Адрес сайта"
+            type="url"
+            autoCapitalize="none"
+            spellCheck={false}
+            defaultValue={wedding.siteUrl ?? ''}
+            hint="Без пути, например https://example.test. В ссылки приглашений попадает именно он"
+            error={validation.error('siteUrl')}
+          />
+          <TextField
+            key={`languages-${wedding.languages.join(',')}`}
+            name="languages"
+            label="Языки сайта"
+            autoCapitalize="none"
+            spellCheck={false}
+            defaultValue={wedding.languages.join(', ')}
+            hint="Коды через запятую, первый — основной: ru, en. Список должен совпадать с тем, что умеет сайт"
+            error={validation.error('languages')}
+          />
+          <Button
+            type="submit"
+            variant="outline"
+            className="self-start"
+            disabled={update.isPending}
+          >
+            Сохранить адрес и языки сайта
           </Button>
         </form>
         <div className="flex flex-col gap-2">
