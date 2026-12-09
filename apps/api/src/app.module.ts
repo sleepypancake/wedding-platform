@@ -1,11 +1,16 @@
 import { Module, StandardSchemaValidationPipe } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD, APP_PIPE } from '@nestjs/core';
 import { DatabaseModule } from './infrastructure/database/database.module.js';
+import { ImagesModule } from './infrastructure/images/images.module.js';
+import { StorageModule } from './infrastructure/storage/storage.module.js';
 import { AccessModule } from './modules/access/access.module.js';
 import { WeddingAccessGuard } from './modules/access/wedding-access.guard.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { SameOriginGuard } from './modules/auth/same-origin.guard.js';
 import { SessionGuard } from './modules/auth/session.guard.js';
+import { GalleryModule } from './modules/gallery/gallery.module.js';
+import { GalleryPublicModule } from './modules/gallery-public/gallery-public.module.js';
+import { GuestUploadsModule } from './modules/guest-uploads/guest-uploads.module.js';
 import { GuestsModule } from './modules/guests/guests.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { InvitationsModule } from './modules/invitations/invitations.module.js';
@@ -21,12 +26,17 @@ import { InvalidJsonFilter } from './shared/invalid-json.filter.js';
   imports: [
     ConfigModule,
     DatabaseModule,
+    StorageModule,
+    ImagesModule,
     AccessModule,
     AuthModule,
     HealthModule,
     WeddingsModule,
     MembersModule,
     GuestsModule,
+    GalleryModule,
+    GalleryPublicModule,
+    GuestUploadsModule,
     InvitationsModule,
     RsvpModule,
     QuestionsModule,

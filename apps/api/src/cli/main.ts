@@ -1,6 +1,7 @@
 import 'reflect-metadata';
 import { PrismaService } from '../infrastructure/database/prisma.service.js';
-import { loadDatabaseConfig } from '../shared/config.js';
+import { createStorage } from '../infrastructure/storage/storage.module.js';
+import { loadDatabaseConfig, loadStorageConfig } from '../shared/config.js';
 import { CliError } from './cli-error.js';
 import { readPassword } from './read-password.js';
 import { runCommand } from './run-command.js';
@@ -12,6 +13,7 @@ try {
     await runCommand(process.argv.slice(2), {
       prisma,
       readPassword: () => readPassword(process.stdin, process.stderr),
+      storage: () => createStorage(loadStorageConfig(process.env), process.env.MEDIA_URL_KEY),
     }),
   );
 } catch (error) {

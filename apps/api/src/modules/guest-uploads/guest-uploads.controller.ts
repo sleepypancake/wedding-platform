@@ -1,0 +1,110 @@
+import {
+  Controller,
+  Delete,
+  Get,
+  Header,
+  Headers,
+  HttpCode,
+  Inject,
+  NotFoundException,
+  Param,
+  Post,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
+import {
+  ApiBody,
+  ApiConflictResponse,
+  ApiConsumes,
+  ApiCreatedResponse,
+  ApiHeader,
+  ApiNoContentResponse,
+  ApiNotFoundResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiPayloadTooLargeResponse,
+  ApiTags,
+  ApiTooManyRequestsResponse,
+  ApiUnprocessableEntityResponse,
+} from '@nestjs/swagger';
+import { ThrottlerGuard } from '@nestjs/throttler';
+import {
+  guestUploadSchema,
+  guestUploadsSchema,
+  UPLOAD_CONTENT_TYPES,
+  UPLOAD_MAX_BYTES,
+  type GuestUpload,
+  type GuestUploads,
+} from '@wedding/contracts';
+import type { IncomingMessage } from 'node:http';
+import { IdPipe } from '../../shared/id.pipe.js';
+import { readBody } from '../../shared/read-body.js';
+import { Public } from '../auth/public.decorator.js';
+import { bearerToken } from '../rsvp/guest-token.js';
+import { GuestUploadsService } from './guest-uploads.service.js';
+
+const tokenHeader = ApiHeader({
+  name: 'Authorization',
+  description: 'Bearer <токен приглашения>: токен берётся из ссылки гостя',
+  required: true,
+});
+
+// Фото от гостей (ADR-04). Маршруты открыты, доступ — по токену приглашения; их вызывает сервер
+// сайта свадьбы, а не браузер гостя.
+@ApiTags('guest')
+@Public()
+@UseGuards(ThrottlerGuard)
+@tokenHeader
+@ApiNotFoundResponse({ description: 'Ссылка недействительна или фото чужое' })
+@ApiTooManyRequestsResponse({ description: 'Слишком много запросов' })
+@Controller('guest/uploads')
+export class GuestUploadsController {
+  constructor(@Inject(GuestUploadsService) private readonly uploads: GuestUploadsService) {}
+
+  @Get()
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({ operationId: 'listGuestUploads', summary: 'Свои фото гостя и их статус' })
+  @ApiOkResponse({ description: 'Фото и оставшийся предел', standardSchema: guestUploadsSchema })
+  list(@Headers('authorization') authorization?: string): Promise<GuestUploads> {
+    return this.uploads.list(this.token(authorization));
+  }
+
+  @Post()
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({
+    operationId: 'uploadGuestPhoto',
+    summary: 'Загрузить фото на проверку: тело запроса — сам файл, один файл на запрос',
+  })
+  @ApiConsumes(...UPLOAD_CONTENT_TYPES)
+  @ApiBody({ schema: { type: 'string', format: 'binary' } })
+  @ApiCreatedResponse({ description: 'Фото ждёт проверки', standardSchema: guestUploadSchema })
+  @ApiConflictResponse({ description: 'Загрузка выключена или достигнут предел' })
+  @ApiPayloadTooLargeResponse({ description: `Файл больше ${UPLOAD_MAX_BYTES / 1024 ** 2} МиБ` })
+  @ApiUnprocessableEntityResponse({ description: 'Не JPEG, PNG или WebP, либо слишком большое' })
+  async upload(
+    @Req() request: IncomingMessage,
+    @Headers('authorization') authorization?: string,
+  ): Promise<GuestUpload> {
+    const token = this.token(authorization);
+    const context = await this.uploads.prepare(token);
+
+    return this.uploads.upload(token, context, await readBody(request, UPLOAD_MAX_BYTES));
+  }
+
+  @Delete(':photoId')
+  @HttpCode(204)
+  @ApiOperation({ operationId: 'deleteGuestUpload', summary: 'Удалить своё фото' })
+  @ApiNoContentResponse({ description: 'Удалено' })
+  remove(
+    @Param('photoId', IdPipe) photoId: string,
+    @Headers('authorization') authorization?: string,
+  ): Promise<void> {
+    return this.uploads.remove(this.token(authorization), photoId);
+  }
+
+  private token(authorization: string | undefined): string {
+    const token = bearerToken(authorization);
+    if (!token) throw new NotFoundException();
+    return token;
+  }
+}

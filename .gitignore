@@ -83,6 +83,9 @@ chatgpt_export_*.html
 *.template-proposed
 .template-cache/
 
+# Локальное хранилище фото в разработке (STORAGE_DRIVER=local, ADR-01 галереи)
+.local-storage/
+
 # Сгенерированный Prisma Client (pnpm build / pnpm deps:build)
 apps/api/src/generated/
 

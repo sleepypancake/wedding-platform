@@ -27,8 +27,9 @@ Wedding Platform — сайты-приглашения на свадьбу: об
 и админка (React + Vite), у каждой свадьбы — свой фронтенд на Next.js.
 Есть вход в админку ([[auth]]), права на свадьбу ([[wedding-access]]), свадьбы
 ([[weddings]]), участники ([[wedding-members]]), гости ([[guests]]), приглашения
-([[invitations]]), ответы гостей ([[rsvp]]), анкета ([[rsvp-questions]]) и [[health]].
-Сайта (страниц, контента) и галереи в API пока нет.
+([[invitations]]), ответы гостей ([[rsvp]]), анкета ([[rsvp-questions]]), галерея
+([[gallery]]), фото от гостей ([[gallery-guest-uploads]]) и [[health]].
+Сайта (страниц, контента) в API пока нет.
 
 ---
 
@@ -94,6 +95,15 @@ pnpm test:e2e
 `http://localhost:3001` и языки, затем на вкладке «Приглашения» создаётся и
 копируется ссылка, её открывают в браузере — шаги в `README.md` → «Приглашения и
 ключ шифрования ссылок», поведение — [[invitations]], [[rsvp]].
+
+Фото в разработке: `MEDIA_URL_KEY` `pnpm dev` подставляет сам (как ключ приглашений),
+файлы лежат в локальной папке `.local-storage/` от каталога запуска API
+(`apps/api/.local-storage/`, вне git); в тестах API она временная, e2e использует
+`wedding-e2e-storage` в общесистемном tmp. Настоящий `MEDIA_URL_KEY` агент не создаёт и
+не пишет в файлы. Тестовый ключ — `apps/api/test/test-key.ts`. Файлы без записи и записи
+без файла находит `pnpm --filter @wedding/api media:cleanup` (отчёт, удаление — только
+с `--apply`). Демо-сайт читает `WEDDING_ID` при запуске; шаги — `README.md` → «Фото и
+галерея», поведение — [[gallery]], [[gallery-guest-uploads]].
 
 Учётные записи и свадьбы заводятся командами `@wedding/api`: `user:create`,
 `user:password`, `wedding:create`, `member:add`; порядок и первый вход —

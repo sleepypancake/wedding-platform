@@ -1,11 +1,17 @@
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
+import { GALLERY_WEDDING } from './e2e/accounts';
 import { testDatabaseUrl } from './apps/api/test/db/test-database-url.js';
-import { TEST_INVITATION_TOKEN_KEY } from './apps/api/test/test-key.js';
+import { TEST_INVITATION_TOKEN_KEY, TEST_MEDIA_URL_KEY } from './apps/api/test/test-key.js';
 
 // Свои порты, чтобы прогон не пересекался с запущенным `pnpm dev`.
 export const API_URL = 'http://localhost:3100';
 export const ADMIN_URL = 'http://localhost:5174';
 export const SITE_URL = 'http://localhost:3101';
+
+// Файлы фото в e2e лежат во временной папке; global-setup очищает её перед прогоном
+export const E2E_STORAGE_DIR = join(tmpdir(), 'wedding-e2e-storage');
 
 // Проверяется результат `pnpm build`; запуск целиком — `pnpm test:e2e`.
 export default defineConfig({
@@ -24,6 +30,9 @@ export default defineConfig({
         DATABASE_URL: testDatabaseUrl(),
         // общеизвестный тестовый ключ: нужен только для wedding_test
         INVITATION_TOKEN_KEY: TEST_INVITATION_TOKEN_KEY,
+        MEDIA_URL_KEY: TEST_MEDIA_URL_KEY,
+        STORAGE_DRIVER: 'local',
+        STORAGE_DIR: E2E_STORAGE_DIR,
       },
     },
     {
@@ -34,7 +43,7 @@ export default defineConfig({
     {
       command: `pnpm --filter @wedding/site-demo exec next start --port ${new URL(SITE_URL).port}`,
       url: SITE_URL,
-      env: { API_URL, __NEXT_PROCESSED_ENV: 'true' },
+      env: { API_URL, WEDDING_ID: GALLERY_WEDDING.id, __NEXT_PROCESSED_ENV: 'true' },
     },
   ],
 });

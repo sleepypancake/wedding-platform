@@ -898,6 +898,900 @@ export type UpdateGuestResponses = {
 
 export type UpdateGuestResponse = UpdateGuestResponses[keyof UpdateGuestResponses];
 
+export type ListAlbumsData = {
+    body?: never;
+    path: {
+        weddingId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/albums';
+};
+
+export type ListAlbumsErrors = {
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы, альбома или фото нет
+     */
+    404: unknown;
+};
+
+export type ListAlbumsResponses = {
+    /**
+     * Альбомы
+     */
+    200: Array<{
+        id: string;
+        name: string;
+        visibility: 'PUBLIC' | 'PRIVATE' | 'INVITATION_ONLY';
+        hasPassword: boolean;
+        sortOrder: number;
+        photoCount: number;
+        pendingCount: number;
+        createdAt: string;
+    }>;
+};
+
+export type ListAlbumsResponse = ListAlbumsResponses[keyof ListAlbumsResponses];
+
+export type CreateAlbumData = {
+    body: {
+        name: string;
+        visibility?: 'PUBLIC' | 'PRIVATE' | 'INVITATION_ONLY';
+        password?: string | null;
+    };
+    path: {
+        weddingId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/albums';
+};
+
+export type CreateAlbumErrors = {
+    /**
+     * Пароль задан не открытому альбому
+     */
+    400: unknown;
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы, альбома или фото нет
+     */
+    404: unknown;
+    /**
+     * Достигнут предел числа альбомов
+     */
+    409: unknown;
+};
+
+export type CreateAlbumResponses = {
+    /**
+     * Альбом создан
+     */
+    201: {
+        id: string;
+        name: string;
+        visibility: 'PUBLIC' | 'PRIVATE' | 'INVITATION_ONLY';
+        hasPassword: boolean;
+        sortOrder: number;
+        photoCount: number;
+        pendingCount: number;
+        createdAt: string;
+    };
+};
+
+export type CreateAlbumResponse = CreateAlbumResponses[keyof CreateAlbumResponses];
+
+export type ReorderAlbumsData = {
+    body: {
+        albumIds: Array<string>;
+    };
+    path: {
+        weddingId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/albums/reorder';
+};
+
+export type ReorderAlbumsErrors = {
+    /**
+     * Нужен полный список альбомов этой свадьбы
+     */
+    400: unknown;
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы, альбома или фото нет
+     */
+    404: unknown;
+};
+
+export type ReorderAlbumsResponses = {
+    /**
+     * Альбомы в новом порядке
+     */
+    200: Array<{
+        id: string;
+        name: string;
+        visibility: 'PUBLIC' | 'PRIVATE' | 'INVITATION_ONLY';
+        hasPassword: boolean;
+        sortOrder: number;
+        photoCount: number;
+        pendingCount: number;
+        createdAt: string;
+    }>;
+};
+
+export type ReorderAlbumsResponse = ReorderAlbumsResponses[keyof ReorderAlbumsResponses];
+
+export type DeleteAlbumData = {
+    body?: never;
+    path: {
+        weddingId: string;
+        albumId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/albums/{albumId}';
+};
+
+export type DeleteAlbumErrors = {
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы, альбома или фото нет
+     */
+    404: unknown;
+};
+
+export type DeleteAlbumResponses = {
+    /**
+     * Удалено
+     */
+    204: void;
+};
+
+export type DeleteAlbumResponse = DeleteAlbumResponses[keyof DeleteAlbumResponses];
+
+export type UpdateAlbumData = {
+    body: {
+        name?: string;
+        visibility?: 'PUBLIC' | 'PRIVATE' | 'INVITATION_ONLY';
+        password?: string | null;
+    };
+    path: {
+        weddingId: string;
+        albumId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/albums/{albumId}';
+};
+
+export type UpdateAlbumErrors = {
+    /**
+     * Пароль задан не открытому альбому
+     */
+    400: unknown;
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы, альбома или фото нет
+     */
+    404: unknown;
+};
+
+export type UpdateAlbumResponses = {
+    /**
+     * Изменено
+     */
+    200: {
+        id: string;
+        name: string;
+        visibility: 'PUBLIC' | 'PRIVATE' | 'INVITATION_ONLY';
+        hasPassword: boolean;
+        sortOrder: number;
+        photoCount: number;
+        pendingCount: number;
+        createdAt: string;
+    };
+};
+
+export type UpdateAlbumResponse = UpdateAlbumResponses[keyof UpdateAlbumResponses];
+
+export type ListAlbumPhotosData = {
+    body?: never;
+    path: {
+        weddingId: string;
+        albumId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/albums/{albumId}/photos';
+};
+
+export type ListAlbumPhotosErrors = {
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы, альбома или фото нет
+     */
+    404: unknown;
+};
+
+export type ListAlbumPhotosResponses = {
+    /**
+     * Фото
+     */
+    200: Array<{
+        id: string;
+        albumId: string;
+        status: 'PENDING' | 'APPROVED' | 'REJECTED';
+        uploadedAt: string;
+        width: number;
+        height: number;
+        mimeType: string;
+        sizeBytes: number;
+        thumbUrl: string;
+        displayUrl: string;
+        uploadedBy: {
+            invitationId: string;
+            householdName: string;
+        } | null;
+    }>;
+};
+
+export type ListAlbumPhotosResponse = ListAlbumPhotosResponses[keyof ListAlbumPhotosResponses];
+
+export type UploadPhotoData = {
+    body: Blob | File;
+    path: {
+        weddingId: string;
+        albumId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/albums/{albumId}/photos';
+};
+
+export type UploadPhotoErrors = {
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы, альбома или фото нет
+     */
+    404: unknown;
+    /**
+     * Галерея выключена или достигнут предел свадьбы
+     */
+    409: unknown;
+    /**
+     * Файл больше 20 МиБ
+     */
+    413: unknown;
+    /**
+     * Не JPEG, PNG или WebP, либо слишком большое
+     */
+    422: unknown;
+};
+
+export type UploadPhotoResponses = {
+    /**
+     * Фото загружено
+     */
+    201: {
+        id: string;
+        albumId: string;
+        status: 'PENDING' | 'APPROVED' | 'REJECTED';
+        uploadedAt: string;
+        width: number;
+        height: number;
+        mimeType: string;
+        sizeBytes: number;
+        thumbUrl: string;
+        displayUrl: string;
+        uploadedBy: {
+            invitationId: string;
+            householdName: string;
+        } | null;
+    };
+};
+
+export type UploadPhotoResponse = UploadPhotoResponses[keyof UploadPhotoResponses];
+
+export type ListPhotosData = {
+    body?: never;
+    path: {
+        weddingId: string;
+    };
+    query?: {
+        status?: 'PENDING' | 'APPROVED' | 'REJECTED';
+    };
+    url: '/weddings/{weddingId}/photos';
+};
+
+export type ListPhotosErrors = {
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы, альбома или фото нет
+     */
+    404: unknown;
+};
+
+export type ListPhotosResponses = {
+    /**
+     * Фото
+     */
+    200: Array<{
+        id: string;
+        albumId: string;
+        status: 'PENDING' | 'APPROVED' | 'REJECTED';
+        uploadedAt: string;
+        width: number;
+        height: number;
+        mimeType: string;
+        sizeBytes: number;
+        thumbUrl: string;
+        displayUrl: string;
+        uploadedBy: {
+            invitationId: string;
+            householdName: string;
+        } | null;
+    }>;
+};
+
+export type ListPhotosResponse = ListPhotosResponses[keyof ListPhotosResponses];
+
+export type DeletePhotoData = {
+    body?: never;
+    path: {
+        weddingId: string;
+        photoId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/photos/{photoId}';
+};
+
+export type DeletePhotoErrors = {
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы, альбома или фото нет
+     */
+    404: unknown;
+};
+
+export type DeletePhotoResponses = {
+    /**
+     * Удалено
+     */
+    204: void;
+};
+
+export type DeletePhotoResponse = DeletePhotoResponses[keyof DeletePhotoResponses];
+
+export type UpdatePhotoData = {
+    body: {
+        status?: 'PENDING' | 'APPROVED' | 'REJECTED';
+        albumId?: string;
+    };
+    path: {
+        weddingId: string;
+        photoId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/photos/{photoId}';
+};
+
+export type UpdatePhotoErrors = {
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы, альбома или фото нет
+     */
+    404: unknown;
+};
+
+export type UpdatePhotoResponses = {
+    /**
+     * Изменено
+     */
+    200: {
+        id: string;
+        albumId: string;
+        status: 'PENDING' | 'APPROVED' | 'REJECTED';
+        uploadedAt: string;
+        width: number;
+        height: number;
+        mimeType: string;
+        sizeBytes: number;
+        thumbUrl: string;
+        displayUrl: string;
+        uploadedBy: {
+            invitationId: string;
+            householdName: string;
+        } | null;
+    };
+};
+
+export type UpdatePhotoResponse = UpdatePhotoResponses[keyof UpdatePhotoResponses];
+
+export type DownloadPhotoOriginalData = {
+    body?: never;
+    path: {
+        weddingId: string;
+        photoId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/photos/{photoId}/original';
+};
+
+export type DownloadPhotoOriginalErrors = {
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы, альбома или фото нет
+     */
+    404: unknown;
+};
+
+export type DownloadPhotoOriginalResponses = {
+    /**
+     * Файл как был загружен
+     */
+    200: unknown;
+};
+
+export type GetWeddingModuleData = {
+    body?: never;
+    path: {
+        weddingId: string;
+        moduleKey: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/modules/{moduleKey}';
+};
+
+export type GetWeddingModuleErrors = {
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы, альбома или фото нет
+     */
+    404: unknown;
+};
+
+export type GetWeddingModuleResponses = {
+    /**
+     * Модуль
+     */
+    200: {
+        moduleKey: 'GALLERY' | 'GUEST_UPLOADS';
+        enabled: boolean;
+        config: {
+            albumId?: string | null;
+        };
+    };
+};
+
+export type GetWeddingModuleResponse = GetWeddingModuleResponses[keyof GetWeddingModuleResponses];
+
+export type UpdateWeddingModuleData = {
+    body: {
+        enabled?: boolean;
+        config?: {
+            albumId?: string | null;
+        };
+    };
+    path: {
+        weddingId: string;
+        moduleKey: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/modules/{moduleKey}';
+};
+
+export type UpdateWeddingModuleErrors = {
+    /**
+     * Альбома нет в этой свадьбе или у модуля нет настроек
+     */
+    400: unknown;
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы, альбома или фото нет
+     */
+    404: unknown;
+};
+
+export type UpdateWeddingModuleResponses = {
+    /**
+     * Модуль
+     */
+    200: {
+        moduleKey: 'GALLERY' | 'GUEST_UPLOADS';
+        enabled: boolean;
+        config: {
+            albumId?: string | null;
+        };
+    };
+};
+
+export type UpdateWeddingModuleResponse = UpdateWeddingModuleResponses[keyof UpdateWeddingModuleResponses];
+
+export type GetPublicGalleryData = {
+    body?: never;
+    path: {
+        siteWeddingId: string;
+    };
+    query?: never;
+    url: '/public/weddings/{siteWeddingId}/gallery';
+};
+
+export type GetPublicGalleryErrors = {
+    /**
+     * Нет, закрыт или неверный пароль: ответ всегда одинаковый
+     */
+    404: unknown;
+    /**
+     * Слишком много запросов
+     */
+    429: unknown;
+};
+
+export type GetPublicGalleryResponses = {
+    /**
+     * Альбомы
+     */
+    200: {
+        albums: Array<{
+            id: string;
+            name: string;
+            visibility: 'PUBLIC' | 'INVITATION_ONLY';
+            locked: boolean;
+            photoCount: number;
+        }>;
+    };
+};
+
+export type GetPublicGalleryResponse = GetPublicGalleryResponses[keyof GetPublicGalleryResponses];
+
+export type UnlockAlbumData = {
+    body: {
+        password: string;
+    };
+    path: {
+        albumId: string;
+    };
+    query?: never;
+    url: '/public/albums/{albumId}/unlock';
+};
+
+export type UnlockAlbumErrors = {
+    /**
+     * Нет, закрыт или неверный пароль: ответ всегда одинаковый
+     */
+    404: unknown;
+    /**
+     * Слишком много запросов
+     */
+    429: unknown;
+};
+
+export type UnlockAlbumResponses = {
+    /**
+     * Отметка доступа
+     */
+    200: {
+        access: string;
+        expiresAt: string;
+    };
+};
+
+export type UnlockAlbumResponse = UnlockAlbumResponses[keyof UnlockAlbumResponses];
+
+export type GetGuestGalleryData = {
+    body?: never;
+    headers: {
+        /**
+         * Bearer <токен приглашения>
+         */
+        Authorization: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/guest/gallery';
+};
+
+export type GetGuestGalleryErrors = {
+    /**
+     * Нет, закрыт или неверный пароль: ответ всегда одинаковый
+     */
+    404: unknown;
+    /**
+     * Слишком много запросов
+     */
+    429: unknown;
+};
+
+export type GetGuestGalleryResponses = {
+    /**
+     * Альбомы
+     */
+    200: {
+        albums: Array<{
+            id: string;
+            name: string;
+            visibility: 'PUBLIC' | 'INVITATION_ONLY';
+            locked: boolean;
+            photoCount: number;
+        }>;
+    };
+};
+
+export type GetGuestGalleryResponse = GetGuestGalleryResponses[keyof GetGuestGalleryResponses];
+
+export type GetAlbumPhotosData = {
+    body?: never;
+    headers?: {
+        /**
+         * Bearer <токен приглашения>: нужен для альбомов «только по приглашению»
+         */
+        Authorization?: string;
+        /**
+         * Отметка доступа к альбому с паролем, полученная из unlock
+         */
+        'x-album-access'?: string;
+    };
+    path: {
+        albumId: string;
+    };
+    query?: never;
+    url: '/gallery/albums/{albumId}/photos';
+};
+
+export type GetAlbumPhotosErrors = {
+    /**
+     * Нет, закрыт или неверный пароль: ответ всегда одинаковый
+     */
+    404: unknown;
+    /**
+     * Слишком много запросов
+     */
+    429: unknown;
+};
+
+export type GetAlbumPhotosResponses = {
+    /**
+     * Альбом и фото
+     */
+    200: {
+        album: {
+            id: string;
+            name: string;
+            visibility: 'PUBLIC' | 'INVITATION_ONLY';
+            locked: boolean;
+            photoCount: number;
+        };
+        photos: Array<{
+            id: string;
+            width: number;
+            height: number;
+            thumbUrl: string;
+            displayUrl: string;
+        }>;
+        linksExpireAt: string;
+    };
+};
+
+export type GetAlbumPhotosResponse = GetAlbumPhotosResponses[keyof GetAlbumPhotosResponses];
+
+export type ListGuestUploadsData = {
+    body?: never;
+    headers: {
+        /**
+         * Bearer <токен приглашения>: токен берётся из ссылки гостя
+         */
+        authorization: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/guest/uploads';
+};
+
+export type ListGuestUploadsErrors = {
+    /**
+     * Ссылка недействительна или фото чужое
+     */
+    404: unknown;
+    /**
+     * Слишком много запросов
+     */
+    429: unknown;
+};
+
+export type ListGuestUploadsResponses = {
+    /**
+     * Фото и оставшийся предел
+     */
+    200: {
+        enabled: boolean;
+        remaining: number;
+        items: Array<{
+            id: string;
+            status: 'PENDING' | 'APPROVED' | 'REJECTED';
+            uploadedAt: string;
+            width: number;
+            height: number;
+            thumbUrl: string;
+        }>;
+    };
+};
+
+export type ListGuestUploadsResponse = ListGuestUploadsResponses[keyof ListGuestUploadsResponses];
+
+export type UploadGuestPhotoData = {
+    body: Blob | File;
+    headers: {
+        /**
+         * Bearer <токен приглашения>: токен берётся из ссылки гостя
+         */
+        authorization: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/guest/uploads';
+};
+
+export type UploadGuestPhotoErrors = {
+    /**
+     * Ссылка недействительна или фото чужое
+     */
+    404: unknown;
+    /**
+     * Загрузка выключена или достигнут предел
+     */
+    409: unknown;
+    /**
+     * Файл больше 20 МиБ
+     */
+    413: unknown;
+    /**
+     * Не JPEG, PNG или WebP, либо слишком большое
+     */
+    422: unknown;
+    /**
+     * Слишком много запросов
+     */
+    429: unknown;
+};
+
+export type UploadGuestPhotoResponses = {
+    /**
+     * Фото ждёт проверки
+     */
+    201: {
+        id: string;
+        status: 'PENDING' | 'APPROVED' | 'REJECTED';
+        uploadedAt: string;
+        width: number;
+        height: number;
+        thumbUrl: string;
+    };
+};
+
+export type UploadGuestPhotoResponse = UploadGuestPhotoResponses[keyof UploadGuestPhotoResponses];
+
+export type DeleteGuestUploadData = {
+    body?: never;
+    headers: {
+        /**
+         * Bearer <токен приглашения>: токен берётся из ссылки гостя
+         */
+        authorization: string;
+    };
+    path: {
+        photoId: string;
+    };
+    query?: never;
+    url: '/guest/uploads/{photoId}';
+};
+
+export type DeleteGuestUploadErrors = {
+    /**
+     * Ссылка недействительна или фото чужое
+     */
+    404: unknown;
+    /**
+     * Слишком много запросов
+     */
+    429: unknown;
+};
+
+export type DeleteGuestUploadResponses = {
+    /**
+     * Удалено
+     */
+    204: void;
+};
+
+export type DeleteGuestUploadResponse = DeleteGuestUploadResponses[keyof DeleteGuestUploadResponses];
+
 export type ListInvitationsData = {
     body?: never;
     path: {

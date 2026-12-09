@@ -1,4 +1,5 @@
 export * from './auth.js';
+export * from './gallery.js';
 export * from './guests.js';
 export * from './health.js';
 export * from './invitations.js';

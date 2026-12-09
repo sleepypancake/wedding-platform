@@ -4,11 +4,11 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
 // Админка ходит в API по /api того же origin: без CORS и без адреса API в бандле.
+// Файлы галереи (/media) открываются по подписанным ссылкам API, поэтому идут туда же.
+const target = process.env.API_URL || 'http://localhost:3000';
 const proxy = {
-  '/api': {
-    target: process.env.API_URL || 'http://localhost:3000',
-    rewrite: (path: string) => path.replace(/^\/api/, ''),
-  },
+  '/api': { target, rewrite: (path: string) => path.replace(/^\/api/, '') },
+  '/media': { target },
 };
 
 export default defineConfig({

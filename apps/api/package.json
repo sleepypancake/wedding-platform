@@ -1,10 +1,10 @@
 {
   "name": "@wedding/api",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "INVITATION_TOKEN_KEY=${INVITATION_TOKEN_KEY:-ZGV2LWtleS1vbmx5LWRvLW5vdC11c2UtaW4tcHJvZCE=} COOKIE_SECURE=${COOKIE_SECURE:-false} nest start --watch",
+    "dev": "INVITATION_TOKEN_KEY=${INVITATION_TOKEN_KEY:-ZGV2LWtleS1vbmx5LWRvLW5vdC11c2UtaW4tcHJvZCE=} MEDIA_URL_KEY=${MEDIA_URL_KEY:-ZGV2LW1lZGlhLWtleS1vbmx5LWRvLW5vdC11c2UtMSE=} COOKIE_SECURE=${COOKIE_SECURE:-false} nest start --watch",
     "build": "nest build",
     "start": "node dist/main.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
@@ -16,9 +16,12 @@
     "user:password": "nest build && node dist/cli/main.js user:password",
     "wedding:create": "nest build && node dist/cli/main.js wedding:create",
     "member:add": "nest build && node dist/cli/main.js member:add",
+    "media:cleanup": "nest build && node dist/cli/main.js media:cleanup",
     "openapi:generate": "nest build && node dist/openapi.js"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "3.1187.0",
+    "@aws-sdk/s3-request-presigner": "3.1187.0",
     "@nestjs/common": "12.6.3",
     "@nestjs/core": "12.6.3",
     "@nestjs/platform-express": "12.6.3",
@@ -31,6 +34,7 @@
     "pg": "8.23.1",
     "reflect-metadata": "0.2.2",
     "rxjs": "7.8.2",
+    "sharp": "0.35.6",
     "zod": "4.6.7"
   },
   "devDependencies": {

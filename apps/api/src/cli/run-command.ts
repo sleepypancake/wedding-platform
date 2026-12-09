@@ -10,12 +10,16 @@ import {
 } from '@wedding/contracts';
 import type { z } from 'zod';
 import { Prisma, type PrismaClient } from '../generated/prisma/client.js';
+import type { FileStorage } from '../infrastructure/storage/file-storage.js';
+import { cleanupMedia, formatCleanupReport } from '../modules/gallery/media-cleanup.js';
 import { hashPassword } from '../modules/auth/password.js';
 import { CliError } from './cli-error.js';
 
 interface Dependencies {
   prisma: PrismaClient;
   readPassword: () => Promise<string>;
+  // хранилище открывается только командам, которым оно нужно: настройки S3 остальным ни к чему
+  storage?: () => FileStorage;
 }
 
 // Команды учётных записей — ADR-04
@@ -23,7 +27,8 @@ const USAGE = `Команды:
   user:create --email <email> [--platform-admin]
   user:password --email <email>
   wedding:create --name <название> --slug <slug>
-  member:add --email <email> --wedding <slug> --role COUPLE|PLANNER`;
+  member:add --email <email> --wedding <slug> --role COUPLE|PLANNER
+  media:cleanup [--apply]`;
 
 const text = { type: 'string' } as const;
 const flag = { type: 'boolean' } as const;
@@ -142,6 +147,23 @@ const commands: Record<string, Command> = {
     );
 
     return `${email} добавлен в свадьбу ${slug} с ролью ${role}`;
+  },
+
+  // Файлы фото без записи и записи без файлов (ADR-05 галереи); по умолчанию только отчёт
+  async 'media:cleanup'(args, { prisma, storage }) {
+    const options = parseOptions(args, { apply: flag });
+    if (!storage) throw new CliError('Хранилище недоступно в этом запуске');
+    const apply = options.apply === true;
+    let files: FileStorage;
+    try {
+      files = storage();
+    } catch (error) {
+      // сообщение конфигурации называет только имена переменных
+      throw new CliError((error as Error).message);
+    }
+    const report = await cleanupMedia({ prisma, storage: files, apply });
+
+    return formatCleanupReport(report, apply);
   },
 };
 

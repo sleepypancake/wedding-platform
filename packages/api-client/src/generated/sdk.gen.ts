@@ -2,7 +2,7 @@
 
 import { client } from './client.gen.js';
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client/index.js';
-import type { AcceptLinkData, AcceptLinkErrors, AcceptLinkResponses, AddMemberData, AddMemberErrors, AddMemberResponses, CreateGuestData, CreateGuestErrors, CreateGuestResponses, CreateHouseholdData, CreateHouseholdErrors, CreateHouseholdResponses, CreateInvitationsData, CreateInvitationsErrors, CreateInvitationsResponses, CreateMemberLinkData, CreateMemberLinkErrors, CreateMemberLinkResponses, CreateQuestionData, CreateQuestionErrors, CreateQuestionResponses, CreateWeddingData, CreateWeddingErrors, CreateWeddingResponses, DeleteGuestData, DeleteGuestErrors, DeleteGuestResponses, DeleteHouseholdData, DeleteHouseholdErrors, DeleteHouseholdResponses, DeleteQuestionData, DeleteQuestionErrors, DeleteQuestionResponses, GetGuestInvitationData, GetGuestInvitationErrors, GetGuestInvitationResponses, GetHealthData, GetHealthResponses, GetInvitationLinkData, GetInvitationLinkErrors, GetInvitationLinkResponses, GetMeData, GetMeErrors, GetMeResponses, GetResponsesData, GetResponsesErrors, GetResponsesResponses, GetWeddingData, GetWeddingErrors, GetWeddingResponses, ListHouseholdsData, ListHouseholdsErrors, ListHouseholdsResponses, ListInvitationLinksData, ListInvitationLinksErrors, ListInvitationLinksResponses, ListInvitationsData, ListInvitationsErrors, ListInvitationsResponses, ListMembersData, ListMembersErrors, ListMembersResponses, ListQuestionsData, ListQuestionsErrors, ListQuestionsResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, MarkInvitationSentData, MarkInvitationSentErrors, MarkInvitationSentResponses, RemoveMemberData, RemoveMemberErrors, RemoveMemberResponses, ReorderQuestionsData, ReorderQuestionsErrors, ReorderQuestionsResponses, RestoreInvitationData, RestoreInvitationErrors, RestoreInvitationResponses, RevokeInvitationData, RevokeInvitationErrors, RevokeInvitationResponses, RotateInvitationData, RotateInvitationErrors, RotateInvitationResponses, SubmitGuestRsvpData, SubmitGuestRsvpErrors, SubmitGuestRsvpResponses, UpdateGuestData, UpdateGuestErrors, UpdateGuestResponses, UpdateHouseholdData, UpdateHouseholdErrors, UpdateHouseholdResponses, UpdateInvitationData, UpdateInvitationErrors, UpdateInvitationResponses, UpdateMemberData, UpdateMemberErrors, UpdateMemberResponses, UpdateQuestionData, UpdateQuestionErrors, UpdateQuestionResponses, UpdateWeddingData, UpdateWeddingErrors, UpdateWeddingManagementData, UpdateWeddingManagementErrors, UpdateWeddingManagementResponses, UpdateWeddingResponses } from './types.gen.js';
+import type { AcceptLinkData, AcceptLinkErrors, AcceptLinkResponses, AddMemberData, AddMemberErrors, AddMemberResponses, CreateAlbumData, CreateAlbumErrors, CreateAlbumResponses, CreateGuestData, CreateGuestErrors, CreateGuestResponses, CreateHouseholdData, CreateHouseholdErrors, CreateHouseholdResponses, CreateInvitationsData, CreateInvitationsErrors, CreateInvitationsResponses, CreateMemberLinkData, CreateMemberLinkErrors, CreateMemberLinkResponses, CreateQuestionData, CreateQuestionErrors, CreateQuestionResponses, CreateWeddingData, CreateWeddingErrors, CreateWeddingResponses, DeleteAlbumData, DeleteAlbumErrors, DeleteAlbumResponses, DeleteGuestData, DeleteGuestErrors, DeleteGuestResponses, DeleteGuestUploadData, DeleteGuestUploadErrors, DeleteGuestUploadResponses, DeleteHouseholdData, DeleteHouseholdErrors, DeleteHouseholdResponses, DeletePhotoData, DeletePhotoErrors, DeletePhotoResponses, DeleteQuestionData, DeleteQuestionErrors, DeleteQuestionResponses, DownloadPhotoOriginalData, DownloadPhotoOriginalErrors, DownloadPhotoOriginalResponses, GetAlbumPhotosData, GetAlbumPhotosErrors, GetAlbumPhotosResponses, GetGuestGalleryData, GetGuestGalleryErrors, GetGuestGalleryResponses, GetGuestInvitationData, GetGuestInvitationErrors, GetGuestInvitationResponses, GetHealthData, GetHealthResponses, GetInvitationLinkData, GetInvitationLinkErrors, GetInvitationLinkResponses, GetMeData, GetMeErrors, GetMeResponses, GetPublicGalleryData, GetPublicGalleryErrors, GetPublicGalleryResponses, GetResponsesData, GetResponsesErrors, GetResponsesResponses, GetWeddingData, GetWeddingErrors, GetWeddingModuleData, GetWeddingModuleErrors, GetWeddingModuleResponses, GetWeddingResponses, ListAlbumPhotosData, ListAlbumPhotosErrors, ListAlbumPhotosResponses, ListAlbumsData, ListAlbumsErrors, ListAlbumsResponses, ListGuestUploadsData, ListGuestUploadsErrors, ListGuestUploadsResponses, ListHouseholdsData, ListHouseholdsErrors, ListHouseholdsResponses, ListInvitationLinksData, ListInvitationLinksErrors, ListInvitationLinksResponses, ListInvitationsData, ListInvitationsErrors, ListInvitationsResponses, ListMembersData, ListMembersErrors, ListMembersResponses, ListPhotosData, ListPhotosErrors, ListPhotosResponses, ListQuestionsData, ListQuestionsErrors, ListQuestionsResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, MarkInvitationSentData, MarkInvitationSentErrors, MarkInvitationSentResponses, RemoveMemberData, RemoveMemberErrors, RemoveMemberResponses, ReorderAlbumsData, ReorderAlbumsErrors, ReorderAlbumsResponses, ReorderQuestionsData, ReorderQuestionsErrors, ReorderQuestionsResponses, RestoreInvitationData, RestoreInvitationErrors, RestoreInvitationResponses, RevokeInvitationData, RevokeInvitationErrors, RevokeInvitationResponses, RotateInvitationData, RotateInvitationErrors, RotateInvitationResponses, SubmitGuestRsvpData, SubmitGuestRsvpErrors, SubmitGuestRsvpResponses, UnlockAlbumData, UnlockAlbumErrors, UnlockAlbumResponses, UpdateAlbumData, UpdateAlbumErrors, UpdateAlbumResponses, UpdateGuestData, UpdateGuestErrors, UpdateGuestResponses, UpdateHouseholdData, UpdateHouseholdErrors, UpdateHouseholdResponses, UpdateInvitationData, UpdateInvitationErrors, UpdateInvitationResponses, UpdateMemberData, UpdateMemberErrors, UpdateMemberResponses, UpdatePhotoData, UpdatePhotoErrors, UpdatePhotoResponses, UpdateQuestionData, UpdateQuestionErrors, UpdateQuestionResponses, UpdateWeddingData, UpdateWeddingErrors, UpdateWeddingManagementData, UpdateWeddingManagementErrors, UpdateWeddingManagementResponses, UpdateWeddingModuleData, UpdateWeddingModuleErrors, UpdateWeddingModuleResponses, UpdateWeddingResponses, UploadGuestPhotoData, UploadGuestPhotoErrors, UploadGuestPhotoResponses, UploadPhotoData, UploadPhotoErrors, UploadPhotoResponses } from './types.gen.js';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -199,6 +199,164 @@ export const updateGuest = <ThrowOnError extends boolean = false>(options: Optio
         ...options.headers
     }
 });
+
+/**
+ * Альбомы по порядку
+ */
+export const listAlbums = <ThrowOnError extends boolean = false>(options: Options<ListAlbumsData, ThrowOnError>): RequestResult<ListAlbumsResponses, ListAlbumsErrors, ThrowOnError> => (options.client ?? client).get<ListAlbumsResponses, ListAlbumsErrors, ThrowOnError>({ url: '/weddings/{weddingId}/albums', ...options });
+
+/**
+ * Создать альбом
+ */
+export const createAlbum = <ThrowOnError extends boolean = false>(options: Options<CreateAlbumData, ThrowOnError>): RequestResult<CreateAlbumResponses, CreateAlbumErrors, ThrowOnError> => (options.client ?? client).post<CreateAlbumResponses, CreateAlbumErrors, ThrowOnError>({
+    url: '/weddings/{weddingId}/albums',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Задать порядок альбомов
+ */
+export const reorderAlbums = <ThrowOnError extends boolean = false>(options: Options<ReorderAlbumsData, ThrowOnError>): RequestResult<ReorderAlbumsResponses, ReorderAlbumsErrors, ThrowOnError> => (options.client ?? client).post<ReorderAlbumsResponses, ReorderAlbumsErrors, ThrowOnError>({
+    url: '/weddings/{weddingId}/albums/reorder',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Удалить альбом вместе с фото
+ */
+export const deleteAlbum = <ThrowOnError extends boolean = false>(options: Options<DeleteAlbumData, ThrowOnError>): RequestResult<DeleteAlbumResponses, DeleteAlbumErrors, ThrowOnError> => (options.client ?? client).delete<DeleteAlbumResponses, DeleteAlbumErrors, ThrowOnError>({ url: '/weddings/{weddingId}/albums/{albumId}', ...options });
+
+/**
+ * Название, видимость и пароль альбома
+ */
+export const updateAlbum = <ThrowOnError extends boolean = false>(options: Options<UpdateAlbumData, ThrowOnError>): RequestResult<UpdateAlbumResponses, UpdateAlbumErrors, ThrowOnError> => (options.client ?? client).patch<UpdateAlbumResponses, UpdateAlbumErrors, ThrowOnError>({
+    url: '/weddings/{weddingId}/albums/{albumId}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Фото альбома, все статусы
+ */
+export const listAlbumPhotos = <ThrowOnError extends boolean = false>(options: Options<ListAlbumPhotosData, ThrowOnError>): RequestResult<ListAlbumPhotosResponses, ListAlbumPhotosErrors, ThrowOnError> => (options.client ?? client).get<ListAlbumPhotosResponses, ListAlbumPhotosErrors, ThrowOnError>({ url: '/weddings/{weddingId}/albums/{albumId}/photos', ...options });
+
+/**
+ * Загрузить фото: тело запроса — сам файл, один файл на запрос
+ */
+export const uploadPhoto = <ThrowOnError extends boolean = false>(options: Options<UploadPhotoData, ThrowOnError>): RequestResult<UploadPhotoResponses, UploadPhotoErrors, ThrowOnError> => (options.client ?? client).post<UploadPhotoResponses, UploadPhotoErrors, ThrowOnError>({
+    bodySerializer: null,
+    url: '/weddings/{weddingId}/albums/{albumId}/photos',
+    ...options,
+    headers: {
+        'Content-Type': 'image/jpeg',
+        ...options.headers
+    }
+});
+
+/**
+ * Фото всех альбомов; с status=PENDING — очередь проверки
+ */
+export const listPhotos = <ThrowOnError extends boolean = false>(options: Options<ListPhotosData, ThrowOnError>): RequestResult<ListPhotosResponses, ListPhotosErrors, ThrowOnError> => (options.client ?? client).get<ListPhotosResponses, ListPhotosErrors, ThrowOnError>({ url: '/weddings/{weddingId}/photos', ...options });
+
+/**
+ * Удалить фото
+ */
+export const deletePhoto = <ThrowOnError extends boolean = false>(options: Options<DeletePhotoData, ThrowOnError>): RequestResult<DeletePhotoResponses, DeletePhotoErrors, ThrowOnError> => (options.client ?? client).delete<DeletePhotoResponses, DeletePhotoErrors, ThrowOnError>({ url: '/weddings/{weddingId}/photos/{photoId}', ...options });
+
+/**
+ * Одобрить, отклонить или перенести фото в другой альбом
+ */
+export const updatePhoto = <ThrowOnError extends boolean = false>(options: Options<UpdatePhotoData, ThrowOnError>): RequestResult<UpdatePhotoResponses, UpdatePhotoErrors, ThrowOnError> => (options.client ?? client).patch<UpdatePhotoResponses, UpdatePhotoErrors, ThrowOnError>({
+    url: '/weddings/{weddingId}/photos/{photoId}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Скачать оригинал фото
+ */
+export const downloadPhotoOriginal = <ThrowOnError extends boolean = false>(options: Options<DownloadPhotoOriginalData, ThrowOnError>): RequestResult<DownloadPhotoOriginalResponses, DownloadPhotoOriginalErrors, ThrowOnError> => (options.client ?? client).get<DownloadPhotoOriginalResponses, DownloadPhotoOriginalErrors, ThrowOnError>({ url: '/weddings/{weddingId}/photos/{photoId}/original', ...options });
+
+/**
+ * Модуль галереи или фото от гостей
+ */
+export const getWeddingModule = <ThrowOnError extends boolean = false>(options: Options<GetWeddingModuleData, ThrowOnError>): RequestResult<GetWeddingModuleResponses, GetWeddingModuleErrors, ThrowOnError> => (options.client ?? client).get<GetWeddingModuleResponses, GetWeddingModuleErrors, ThrowOnError>({ url: '/weddings/{weddingId}/modules/{moduleKey}', ...options });
+
+/**
+ * Включить модуль (администратор платформы) или выбрать альбом для фото гостей
+ */
+export const updateWeddingModule = <ThrowOnError extends boolean = false>(options: Options<UpdateWeddingModuleData, ThrowOnError>): RequestResult<UpdateWeddingModuleResponses, UpdateWeddingModuleErrors, ThrowOnError> => (options.client ?? client).put<UpdateWeddingModuleResponses, UpdateWeddingModuleErrors, ThrowOnError>({
+    url: '/weddings/{weddingId}/modules/{moduleKey}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Открытые альбомы свадьбы (для сайта)
+ */
+export const getPublicGallery = <ThrowOnError extends boolean = false>(options: Options<GetPublicGalleryData, ThrowOnError>): RequestResult<GetPublicGalleryResponses, GetPublicGalleryErrors, ThrowOnError> => (options.client ?? client).get<GetPublicGalleryResponses, GetPublicGalleryErrors, ThrowOnError>({ url: '/public/weddings/{siteWeddingId}/gallery', ...options });
+
+/**
+ * Пароль альбома: правильный даёт отметку доступа на 12 часов
+ */
+export const unlockAlbum = <ThrowOnError extends boolean = false>(options: Options<UnlockAlbumData, ThrowOnError>): RequestResult<UnlockAlbumResponses, UnlockAlbumErrors, ThrowOnError> => (options.client ?? client).post<UnlockAlbumResponses, UnlockAlbumErrors, ThrowOnError>({
+    url: '/public/albums/{albumId}/unlock',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Альбомы для гостя с приглашением: открытые и «только по приглашению»
+ */
+export const getGuestGallery = <ThrowOnError extends boolean = false>(options: Options<GetGuestGalleryData, ThrowOnError>): RequestResult<GetGuestGalleryResponses, GetGuestGalleryErrors, ThrowOnError> => (options.client ?? client).get<GetGuestGalleryResponses, GetGuestGalleryErrors, ThrowOnError>({ url: '/guest/gallery', ...options });
+
+/**
+ * Одобренные фото альбома с подписанными ссылками, если альбом гостю доступен
+ */
+export const getAlbumPhotos = <ThrowOnError extends boolean = false>(options: Options<GetAlbumPhotosData, ThrowOnError>): RequestResult<GetAlbumPhotosResponses, GetAlbumPhotosErrors, ThrowOnError> => (options.client ?? client).get<GetAlbumPhotosResponses, GetAlbumPhotosErrors, ThrowOnError>({ url: '/gallery/albums/{albumId}/photos', ...options });
+
+/**
+ * Свои фото гостя и их статус
+ */
+export const listGuestUploads = <ThrowOnError extends boolean = false>(options: Options<ListGuestUploadsData, ThrowOnError>): RequestResult<ListGuestUploadsResponses, ListGuestUploadsErrors, ThrowOnError> => (options.client ?? client).get<ListGuestUploadsResponses, ListGuestUploadsErrors, ThrowOnError>({ url: '/guest/uploads', ...options });
+
+/**
+ * Загрузить фото на проверку: тело запроса — сам файл, один файл на запрос
+ */
+export const uploadGuestPhoto = <ThrowOnError extends boolean = false>(options: Options<UploadGuestPhotoData, ThrowOnError>): RequestResult<UploadGuestPhotoResponses, UploadGuestPhotoErrors, ThrowOnError> => (options.client ?? client).post<UploadGuestPhotoResponses, UploadGuestPhotoErrors, ThrowOnError>({
+    bodySerializer: null,
+    url: '/guest/uploads',
+    ...options,
+    headers: {
+        'Content-Type': 'image/jpeg',
+        ...options.headers
+    }
+});
+
+/**
+ * Удалить своё фото
+ */
+export const deleteGuestUpload = <ThrowOnError extends boolean = false>(options: Options<DeleteGuestUploadData, ThrowOnError>): RequestResult<DeleteGuestUploadResponses, DeleteGuestUploadErrors, ThrowOnError> => (options.client ?? client).delete<DeleteGuestUploadResponses, DeleteGuestUploadErrors, ThrowOnError>({ url: '/guest/uploads/{photoId}', ...options });
 
 /**
  * Приглашения свадьбы

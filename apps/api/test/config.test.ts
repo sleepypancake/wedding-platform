@@ -1,9 +1,22 @@
 import { readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
-import { DEV_INVITATION_TOKEN_KEY, loadConfig, loadDatabaseConfig } from '../src/shared/config.js';
-import { TEST_INVITATION_TOKEN_KEY } from './test-key.js';
+import {
+  DEV_INVITATION_TOKEN_KEY,
+  DEV_MEDIA_URL_KEY,
+  loadConfig,
+  loadDatabaseConfig,
+  loadStorageConfig,
+} from '../src/shared/config.js';
+import { TEST_INVITATION_TOKEN_KEY, TEST_MEDIA_URL_KEY } from './test-key.js';
 
-const KEY = { INVITATION_TOKEN_KEY: TEST_INVITATION_TOKEN_KEY };
+const KEY = { INVITATION_TOKEN_KEY: TEST_INVITATION_TOKEN_KEY, MEDIA_URL_KEY: TEST_MEDIA_URL_KEY };
+const S3 = {
+  STORAGE_DRIVER: 's3',
+  S3_ENDPOINT: 'https://s3.example.test',
+  S3_BUCKET: 'test-bucket',
+  S3_ACCESS_KEY_ID: 'test-api-key',
+  S3_SECRET_ACCESS_KEY: 'test-secret-value',
+};
 
 describe('loadConfig', () => {
   it('без необязательных переменных берёт значения по умолчанию', () => {
@@ -26,6 +39,10 @@ describe('loadConfig', () => {
       DATABASE_URL: env.DATABASE_URL,
       COOKIE_SECURE: true,
       INVITATION_TOKEN_KEY: TEST_INVITATION_TOKEN_KEY,
+      MEDIA_URL_KEY: TEST_MEDIA_URL_KEY,
+      STORAGE_DRIVER: 'local',
+      STORAGE_DIR: '.local-storage',
+      S3_REGION: 'auto',
     });
   });
 
@@ -45,8 +62,8 @@ describe('loadConfig', () => {
 
 describe('INVITATION_TOKEN_KEY', () => {
   it('без ключа API не запускается', () => {
-    expect(() => loadConfig({})).toThrow(/INVITATION_TOKEN_KEY/);
-    expect(() => loadConfig({ INVITATION_TOKEN_KEY: '' })).toThrow(/INVITATION_TOKEN_KEY/);
+    expect(() => loadConfig({ MEDIA_URL_KEY: TEST_MEDIA_URL_KEY })).toThrow(/INVITATION_TOKEN_KEY/);
+    expect(() => loadConfig({ ...KEY, INVITATION_TOKEN_KEY: '' })).toThrow(/INVITATION_TOKEN_KEY/);
   });
 
   it.each([
@@ -54,14 +71,14 @@ describe('INVITATION_TOKEN_KEY', () => {
     ['не base64', `${'!'.repeat(43)}=`],
     ['слишком длинный', `${TEST_INVITATION_TOKEN_KEY}AAAA`],
   ])('ключ «%s» отклоняется, а его значение не раскрывается', (_case, key) => {
-    const load = () => loadConfig({ INVITATION_TOKEN_KEY: key });
+    const load = () => loadConfig({ ...KEY, INVITATION_TOKEN_KEY: key });
 
     expect(load).toThrow(/INVITATION_TOKEN_KEY/);
     expect(load).not.toThrow(key);
   });
 
   it('ключ для разработки при COOKIE_SECURE=true не принимается', () => {
-    const env = { INVITATION_TOKEN_KEY: DEV_INVITATION_TOKEN_KEY };
+    const env = { ...KEY, INVITATION_TOKEN_KEY: DEV_INVITATION_TOKEN_KEY };
 
     expect(() => loadConfig(env)).toThrow(/INVITATION_TOKEN_KEY.*COOKIE_SECURE/);
     expect(() => loadConfig({ ...env, COOKIE_SECURE: 'true' })).toThrow(/COOKIE_SECURE=true/);
@@ -69,6 +86,7 @@ describe('INVITATION_TOKEN_KEY', () => {
 
   it('ключ для разработки принимается при COOKIE_SECURE=false', () => {
     const config = loadConfig({
+      ...KEY,
       INVITATION_TOKEN_KEY: DEV_INVITATION_TOKEN_KEY,
       COOKIE_SECURE: 'false',
     });
@@ -85,6 +103,80 @@ describe('INVITATION_TOKEN_KEY', () => {
       `INVITATION_TOKEN_KEY=\${INVITATION_TOKEN_KEY:-${DEV_INVITATION_TOKEN_KEY}}`,
     );
     expect(scripts.dev).toContain('COOKIE_SECURE=${COOKIE_SECURE:-false}');
+  });
+});
+
+describe('MEDIA_URL_KEY', () => {
+  it('без ключа API не запускается', () => {
+    expect(() => loadConfig({ INVITATION_TOKEN_KEY: TEST_INVITATION_TOKEN_KEY })).toThrow(
+      /MEDIA_URL_KEY/,
+    );
+    expect(() => loadConfig({ ...KEY, MEDIA_URL_KEY: '' })).toThrow(/MEDIA_URL_KEY/);
+  });
+
+  it('некорректный ключ отклоняется, а его значение не раскрывается', () => {
+    const load = () => loadConfig({ ...KEY, MEDIA_URL_KEY: 'c2hvcnQ=' });
+
+    expect(load).toThrow(/MEDIA_URL_KEY/);
+    expect(load).not.toThrow('c2hvcnQ=');
+  });
+
+  it('ключ для разработки при COOKIE_SECURE=true не принимается', () => {
+    const env = { ...KEY, MEDIA_URL_KEY: DEV_MEDIA_URL_KEY };
+
+    expect(() => loadConfig(env)).toThrow(/MEDIA_URL_KEY.*COOKIE_SECURE=true/);
+    expect(loadConfig({ ...env, COOKIE_SECURE: 'false' }).MEDIA_URL_KEY).toBe(DEV_MEDIA_URL_KEY);
+  });
+
+  it('скрипт dev подставляет тот же ключ для разработки', async () => {
+    const { scripts } = JSON.parse(
+      await readFile(new URL('../package.json', import.meta.url), 'utf8'),
+    ) as { scripts: Record<string, string> };
+
+    expect(scripts.dev).toContain(`MEDIA_URL_KEY=\${MEDIA_URL_KEY:-${DEV_MEDIA_URL_KEY}}`);
+  });
+});
+
+describe('хранилище файлов', () => {
+  it('по умолчанию — папка на диске, настройки S3 не нужны', () => {
+    const config = loadConfig(KEY);
+
+    expect(config.STORAGE_DRIVER).toBe('local');
+    expect(config.STORAGE_DIR).toBe('.local-storage');
+    expect(config.S3_BUCKET).toBeUndefined();
+  });
+
+  it('драйвер s3 принимает полный набор переменных', () => {
+    const config = loadConfig({ ...KEY, ...S3 });
+
+    expect(config.STORAGE_DRIVER).toBe('s3');
+    expect(config.S3_BUCKET).toBe('test-bucket');
+  });
+
+  it.each(['S3_ENDPOINT', 'S3_BUCKET', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY'])(
+    's3 без %s не стартует, ошибка называет только имя',
+    (name) => {
+      const load = () => loadConfig({ ...KEY, ...S3, [name]: undefined });
+
+      expect(load).toThrow(new RegExp(name));
+      expect(load).not.toThrow(/test-secret-value|test-api-key/);
+    },
+  );
+
+  it('s3 без переменных называет сразу все недостающие', () => {
+    expect(() => loadConfig({ ...KEY, STORAGE_DRIVER: 's3' })).toThrow(
+      /S3_ENDPOINT.*S3_BUCKET.*S3_ACCESS_KEY_ID.*S3_SECRET_ACCESS_KEY/,
+    );
+  });
+
+  it('неизвестный драйвер отклоняется', () => {
+    expect(() => loadConfig({ ...KEY, STORAGE_DRIVER: 'gcs' })).toThrow(/STORAGE_DRIVER/);
+  });
+
+  it('команде очистки нужны база и хранилище, ключи не нужны', () => {
+    expect(loadStorageConfig({}).STORAGE_DRIVER).toBe('local');
+    expect(() => loadStorageConfig({ STORAGE_DRIVER: 's3' })).toThrow(/S3_BUCKET/);
+    expect(loadStorageConfig(S3).S3_ENDPOINT).toBe('https://s3.example.test');
   });
 });
 

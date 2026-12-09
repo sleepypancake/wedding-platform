@@ -56,6 +56,10 @@ category: diagrams
 
 ![[rsvp#Sequence-диаграмма]]
 
+### gallery-guest-uploads
+
+![[gallery-guest-uploads#Sequence-диаграмма]]
+
 ### health
 
 ![[health#Sequence-диаграмма]]
