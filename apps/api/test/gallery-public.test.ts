@@ -513,6 +513,23 @@ describe('альбом с паролем', () => {
     expect(blocked.status).toBe(429);
     expect(other.status).toBe(200);
   });
+
+  it('лимит попыток не обходится написанием идентификатора заглавными буквами', async () => {
+    const target = await makeAlbum(ours, cookie, {
+      name: 'Регистр',
+      visibility: 'PUBLIC',
+      password: PASSWORD,
+    });
+    for (let attempt = 0; attempt < UNLOCK_ATTEMPTS_PER_ALBUM_AND_IP; attempt += 1) {
+      await unlock(
+        attempt % 2 === 0 ? target.id : target.id.toUpperCase(),
+        `wrong-${attempt}-pass`,
+      );
+    }
+
+    expect((await unlock(target.id.toUpperCase(), PASSWORD)).status).toBe(429);
+    expect((await unlock(target.id, PASSWORD)).status).toBe(429);
+  });
 });
 
 describe('AlbumAccess: срок отметки', () => {

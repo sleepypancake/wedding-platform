@@ -21,7 +21,8 @@ const tokenTracker = (request: Request) => {
 
 const unlockTracker = (request: Request) => {
   const albumId = (request.params as { albumId?: string } | undefined)?.albumId ?? '';
-  return `${albumId}:${String(request.ip ?? '')}`;
+  // Postgres не различает регистр в uuid: без приведения один альбом считался бы под разными ключами
+  return `${albumId.toLowerCase()}:${String(request.ip ?? '')}`;
 };
 
 // Счётчики в памяти процесса: при нескольких экземплярах API их нужно вынести.

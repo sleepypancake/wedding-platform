@@ -217,6 +217,13 @@ describe('POST /guest/uploads', () => {
     expect(await ctx.prisma.galleryPhoto.count({ where: { weddingId: ours } })).toBe(0);
   });
 
+  it('тело с типом JSON не повисает: 415 и без записей', async () => {
+    const { status } = await post(tokenA, Buffer.from('{"a":1}'), 'application/json');
+
+    expect(status).toBe(415);
+    expect(await ctx.prisma.galleryPhoto.count({ where: { weddingId: ours } })).toBe(0);
+  });
+
   it('предел фото на приглашение; другое приглашение не затронуто', async () => {
     const asset = () => randomUUID();
     const ids = Array.from({ length: GUEST_PHOTOS_PER_INVITATION_LIMIT }, asset);

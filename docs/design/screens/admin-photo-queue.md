@@ -79,4 +79,4 @@ updated: "2026-12-09"
 
 ## Связи
 
-- [[admin-gallery]], [[admin-album]], [[gallery-guest-uploads]]
+- [[admin-gallery]], [[admin-album]], [[gallery]], [[gallery-guest-uploads]]

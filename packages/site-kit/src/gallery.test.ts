@@ -136,8 +136,8 @@ describe('клиент галереи: загрузка фото', () => {
     expect(onProgress).toHaveBeenCalledWith(0.5);
   });
 
-  it('сбой сети и ошибку сервера повторяет и в итоге доходит', async () => {
-    const transport = upload(new Error('network'), 502, 201);
+  it('сбой сети повторяет и в итоге доходит', async () => {
+    const transport = upload(new Error('network'), new Error('network'), 201);
 
     const result = await client(transport).uploadPhoto(TOKEN, file);
 
@@ -145,14 +145,17 @@ describe('клиент галереи: загрузка фото', () => {
     expect(transport).toHaveBeenCalledTimes(3);
   });
 
-  it('повторы кончаются: последний сбой возвращается', async () => {
-    const transport = upload(502, 502, 502, 502);
+  it('ошибку сервера не повторяет: фото могло сохраниться, повтор дал бы дубль', async () => {
+    const transport = upload(502, 201);
 
-    expect(await client(transport, 2).uploadPhoto(TOKEN, file)).toEqual({ kind: 'server-error' });
-    expect(transport).toHaveBeenCalledTimes(3);
-    expect(
-      await client(upload(new Error('x'), new Error('x')), 1).uploadPhoto(TOKEN, file),
-    ).toEqual({ kind: 'network-error' });
+    expect(await client(transport).uploadPhoto(TOKEN, file)).toEqual({ kind: 'server-error' });
+    expect(transport).toHaveBeenCalledTimes(1);
+  });
+
+  it('повторы кончаются: последний сбой сети возвращается', async () => {
+    const failing = () => upload(new Error('x'), new Error('x'), new Error('x'), new Error('x'));
+
+    expect(await client(failing(), 2).uploadPhoto(TOKEN, file)).toEqual({ kind: 'network-error' });
   });
 
   it.each([

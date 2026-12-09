@@ -50,6 +50,8 @@ export async function ensureGallery(
     .id;
 }
 
+const FILE_REMOVAL_BATCH = 20;
+
 @Injectable()
 export class AlbumsService {
   constructor(
@@ -172,7 +174,14 @@ export class AlbumsService {
       return ids;
     });
 
-    await Promise.all(assetIds.map((assetId) => this.ingest.removeFiles(weddingId, assetId)));
+    // пачками: в альбоме могут быть сотни фото, по три файла на каждое
+    for (let from = 0; from < assetIds.length; from += FILE_REMOVAL_BATCH) {
+      await Promise.all(
+        assetIds
+          .slice(from, from + FILE_REMOVAL_BATCH)
+          .map((assetId) => this.ingest.removeFiles(weddingId, assetId)),
+      );
+    }
   }
 
   private async passwordHashFor(

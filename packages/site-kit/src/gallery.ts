@@ -144,7 +144,8 @@ export function createGalleryClient({
         204,
       ),
 
-    // Один файл на запрос. Сбой сети и ошибку сервера повторяем, остальное — окончательный ответ.
+    // Один файл на запрос. Повторяем только сбой сети, до ответа сервера. Ошибку сервера не повторяем:
+    // фото могло уже сохраниться, и повтор дал бы дубль; гость повторит вручную.
     async uploadPhoto(
       token: string,
       file: Blob,
@@ -172,7 +173,7 @@ export function createGalleryClient({
             return { kind: 'ok', data: (await response.json()) as GuestUpload };
           }
           last = classifyGalleryStatus(response.status);
-          if (last !== 'server-error') return { kind: last };
+          return { kind: last };
         } catch {
           last = 'network-error';
         }
