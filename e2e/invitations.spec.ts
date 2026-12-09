@@ -203,7 +203,10 @@ test('пара создаёт приглашение → гость отвеча
 
   await button(admin, 'Восстановить: Ивановы').click();
   await expect(button(admin, 'Скопировать ссылку: Ивановы')).toBeVisible();
+  // страница забыла мёртвый токен, гость открывает ссылку из сообщения заново
   await guest.page.reload();
+  await expect(guest.page.getByRole('heading', { name: 'Ссылка не работает' })).toBeVisible();
+  await guest.page.goto(ivanovLink);
   await expect(guest.page.getByText('Здравствуйте, Ивановы!')).toBeVisible();
   await expect(saved).toBeVisible();
   await guest.context.close();
