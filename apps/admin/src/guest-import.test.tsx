@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { GuestImportReport } from '@wedding/contracts';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   failure,
   json,
@@ -61,6 +61,17 @@ async function toCheck(file = csv()) {
   await within(dialog).findByText('Проверьте, что добавится');
   return dialog;
 }
+
+// Первый тест файла иначе платит за первую подгрузку (преобразование) страницы, окна и
+// библиотеки таблиц и местами не укладывается в 5 секунд; прогреваем это до тестов
+beforeAll(async () => {
+  await Promise.all([
+    import('papaparse'),
+    import('read-excel-file/universal-single-thread'),
+    import('@/pages/wedding/guests-page'),
+    import('@/pages/wedding/import-dialog'),
+  ]);
+}, 60_000);
 
 beforeEach(() => {
   vi.stubGlobal(

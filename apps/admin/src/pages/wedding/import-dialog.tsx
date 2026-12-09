@@ -285,7 +285,12 @@ function ColumnsStep({
       setProblem('В выбранных колонках нет данных');
       return;
     }
-    preview.mutate(rows, { onSuccess: (report) => onChecked(rows, report) });
+    // mutateAsync, а не колбэк в mutate: колбэк пропадает, если окно перерисовалось до ответа;
+    // ошибка показывается через preview.error
+    preview.mutateAsync(rows).then(
+      (checked) => onChecked(rows, checked),
+      () => undefined,
+    );
   }
 
   return (
@@ -449,9 +454,10 @@ function CheckStep({
           type="button"
           disabled={blocked || apply.isPending}
           onClick={() =>
-            apply.mutate(undefined, {
-              onSuccess: ({ applied, report: next }) => onResult(applied, next),
-            })
+            void apply.mutateAsync().then(
+              ({ applied, report: next }) => onResult(applied, next),
+              () => undefined, // ошибка показывается через apply.error
+            )
           }
         >
           {apply.isPending
