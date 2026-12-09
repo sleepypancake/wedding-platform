@@ -23,11 +23,9 @@ let ours: string;
 let theirs: string;
 let cookie: string;
 let albumId: string;
-let otherAlbumId: string;
 let tokenA: string;
 let tokenB: string;
 let invitationA: string;
-let invitationB: string;
 
 beforeAll(async () => {
   ctx = await startTestApp();
@@ -78,7 +76,6 @@ beforeEach(async () => {
     await ctx.prisma.weddingModule.deleteMany({ where: { weddingId } });
   }
   albumId = await album(ours, 'От гостей');
-  otherAlbumId = await album(ours, 'Другой');
   await ctx.prisma.weddingModule.createMany({
     data: [
       { weddingId: ours, moduleKey: 'GALLERY', enabled: true },
@@ -88,7 +85,7 @@ beforeEach(async () => {
   tokenA = createToken();
   tokenB = createToken();
   invitationA = (await invite(ours, tokenA)).id;
-  invitationB = (await invite(ours, tokenB)).id;
+  await invite(ours, tokenB);
 });
 
 const post = async (token: string | undefined, bytes?: Buffer, contentType?: string) =>
