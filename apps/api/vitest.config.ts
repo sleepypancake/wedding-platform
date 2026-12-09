@@ -18,6 +18,8 @@ export default defineConfig({
   plugins: [swc.vite({ module: { type: 'es6' } })],
   test: {
     include: ['test/**/*.test.ts'],
+    // файлы тестов идут параллельно, а обработка фото нагружает процессор: запас по времени
+    testTimeout: 20_000,
     globalSetup: ['test/db/global-setup.ts'],
     // приложение в любом тесте видит только тестовую базу и временное хранилище
     env: {

@@ -3,8 +3,8 @@
 import { type DefaultError, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen.js';
-import { acceptLink, addMember, createGuest, createHousehold, createInvitations, createMemberLink, createQuestion, createWedding, deleteGuest, deleteHousehold, deleteQuestion, getGuestInvitation, getHealth, getInvitationLink, getMe, getResponses, getWedding, listHouseholds, listInvitationLinks, listInvitations, listMembers, listQuestions, login, logout, markInvitationSent, type Options, removeMember, reorderQuestions, restoreInvitation, revokeInvitation, rotateInvitation, submitGuestRsvp, updateGuest, updateHousehold, updateInvitation, updateMember, updateQuestion, updateWedding, updateWeddingManagement } from '../sdk.gen.js';
-import type { AcceptLinkData, AcceptLinkResponse, AddMemberData, AddMemberResponse, CreateGuestData, CreateGuestResponse, CreateHouseholdData, CreateHouseholdResponse, CreateInvitationsData, CreateInvitationsResponse, CreateMemberLinkData, CreateMemberLinkResponse, CreateQuestionData, CreateQuestionResponse, CreateWeddingData, CreateWeddingResponse, DeleteGuestData, DeleteGuestResponse, DeleteHouseholdData, DeleteHouseholdResponse, DeleteQuestionData, DeleteQuestionResponse, GetGuestInvitationData, GetGuestInvitationResponse, GetHealthData, GetHealthResponse, GetInvitationLinkData, GetInvitationLinkResponse, GetMeData, GetMeResponse, GetResponsesData, GetResponsesResponse, GetWeddingData, GetWeddingResponse, ListHouseholdsData, ListHouseholdsResponse, ListInvitationLinksData, ListInvitationLinksResponse, ListInvitationsData, ListInvitationsResponse, ListMembersData, ListMembersResponse, ListQuestionsData, ListQuestionsResponse, LoginData, LoginResponse, LogoutData, LogoutResponse, MarkInvitationSentData, MarkInvitationSentResponse, RemoveMemberData, RemoveMemberResponse, ReorderQuestionsData, ReorderQuestionsResponse, RestoreInvitationData, RestoreInvitationResponse, RevokeInvitationData, RevokeInvitationResponse, RotateInvitationData, RotateInvitationResponse, SubmitGuestRsvpData, SubmitGuestRsvpResponse, UpdateGuestData, UpdateGuestResponse, UpdateHouseholdData, UpdateHouseholdResponse, UpdateInvitationData, UpdateInvitationResponse, UpdateMemberData, UpdateMemberResponse, UpdateQuestionData, UpdateQuestionResponse, UpdateWeddingData, UpdateWeddingManagementData, UpdateWeddingManagementResponse, UpdateWeddingResponse } from '../types.gen.js';
+import { acceptLink, addMember, createAlbum, createGuest, createHousehold, createInvitations, createMemberLink, createQuestion, createWedding, deleteAlbum, deleteGuest, deleteHousehold, deletePhoto, deleteQuestion, downloadPhotoOriginal, getGuestInvitation, getHealth, getInvitationLink, getMe, getResponses, getWedding, getWeddingModule, listAlbumPhotos, listAlbums, listHouseholds, listInvitationLinks, listInvitations, listMembers, listPhotos, listQuestions, login, logout, markInvitationSent, type Options, removeMember, reorderAlbums, reorderQuestions, restoreInvitation, revokeInvitation, rotateInvitation, submitGuestRsvp, updateAlbum, updateGuest, updateHousehold, updateInvitation, updateMember, updatePhoto, updateQuestion, updateWedding, updateWeddingManagement, updateWeddingModule, uploadPhoto } from '../sdk.gen.js';
+import type { AcceptLinkData, AcceptLinkResponse, AddMemberData, AddMemberResponse, CreateAlbumData, CreateAlbumResponse, CreateGuestData, CreateGuestResponse, CreateHouseholdData, CreateHouseholdResponse, CreateInvitationsData, CreateInvitationsResponse, CreateMemberLinkData, CreateMemberLinkResponse, CreateQuestionData, CreateQuestionResponse, CreateWeddingData, CreateWeddingResponse, DeleteAlbumData, DeleteAlbumResponse, DeleteGuestData, DeleteGuestResponse, DeleteHouseholdData, DeleteHouseholdResponse, DeletePhotoData, DeletePhotoResponse, DeleteQuestionData, DeleteQuestionResponse, DownloadPhotoOriginalData, GetGuestInvitationData, GetGuestInvitationResponse, GetHealthData, GetHealthResponse, GetInvitationLinkData, GetInvitationLinkResponse, GetMeData, GetMeResponse, GetResponsesData, GetResponsesResponse, GetWeddingData, GetWeddingModuleData, GetWeddingModuleResponse, GetWeddingResponse, ListAlbumPhotosData, ListAlbumPhotosResponse, ListAlbumsData, ListAlbumsResponse, ListHouseholdsData, ListHouseholdsResponse, ListInvitationLinksData, ListInvitationLinksResponse, ListInvitationsData, ListInvitationsResponse, ListMembersData, ListMembersResponse, ListPhotosData, ListPhotosResponse, ListQuestionsData, ListQuestionsResponse, LoginData, LoginResponse, LogoutData, LogoutResponse, MarkInvitationSentData, MarkInvitationSentResponse, RemoveMemberData, RemoveMemberResponse, ReorderAlbumsData, ReorderAlbumsResponse, ReorderQuestionsData, ReorderQuestionsResponse, RestoreInvitationData, RestoreInvitationResponse, RevokeInvitationData, RevokeInvitationResponse, RotateInvitationData, RotateInvitationResponse, SubmitGuestRsvpData, SubmitGuestRsvpResponse, UpdateAlbumData, UpdateAlbumResponse, UpdateGuestData, UpdateGuestResponse, UpdateHouseholdData, UpdateHouseholdResponse, UpdateInvitationData, UpdateInvitationResponse, UpdateMemberData, UpdateMemberResponse, UpdatePhotoData, UpdatePhotoResponse, UpdateQuestionData, UpdateQuestionResponse, UpdateWeddingData, UpdateWeddingManagementData, UpdateWeddingManagementResponse, UpdateWeddingModuleData, UpdateWeddingModuleResponse, UpdateWeddingResponse, UploadPhotoData, UploadPhotoResponse } from '../types.gen.js';
 
 /**
  * Вход по email и паролю
@@ -391,6 +391,232 @@ export const updateGuestMutation = (options?: Partial<Options<UpdateGuestData>>)
     const mutationOptions: UseMutationOptions<UpdateGuestResponse, DefaultError, Options<UpdateGuestData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await updateGuest({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listAlbumsQueryKey = (options: Options<ListAlbumsData>) => createQueryKey('listAlbums', options);
+
+/**
+ * Альбомы по порядку
+ */
+export const listAlbumsOptions = (options: Options<ListAlbumsData>) => queryOptions<ListAlbumsResponse, DefaultError, ListAlbumsResponse, ReturnType<typeof listAlbumsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listAlbums({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listAlbumsQueryKey(options)
+});
+
+/**
+ * Создать альбом
+ */
+export const createAlbumMutation = (options?: Partial<Options<CreateAlbumData>>): UseMutationOptions<CreateAlbumResponse, DefaultError, Options<CreateAlbumData>> => {
+    const mutationOptions: UseMutationOptions<CreateAlbumResponse, DefaultError, Options<CreateAlbumData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createAlbum({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Задать порядок альбомов
+ */
+export const reorderAlbumsMutation = (options?: Partial<Options<ReorderAlbumsData>>): UseMutationOptions<ReorderAlbumsResponse, DefaultError, Options<ReorderAlbumsData>> => {
+    const mutationOptions: UseMutationOptions<ReorderAlbumsResponse, DefaultError, Options<ReorderAlbumsData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await reorderAlbums({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Удалить альбом вместе с фото
+ */
+export const deleteAlbumMutation = (options?: Partial<Options<DeleteAlbumData>>): UseMutationOptions<DeleteAlbumResponse, DefaultError, Options<DeleteAlbumData>> => {
+    const mutationOptions: UseMutationOptions<DeleteAlbumResponse, DefaultError, Options<DeleteAlbumData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deleteAlbum({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Название, видимость и пароль альбома
+ */
+export const updateAlbumMutation = (options?: Partial<Options<UpdateAlbumData>>): UseMutationOptions<UpdateAlbumResponse, DefaultError, Options<UpdateAlbumData>> => {
+    const mutationOptions: UseMutationOptions<UpdateAlbumResponse, DefaultError, Options<UpdateAlbumData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updateAlbum({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listAlbumPhotosQueryKey = (options: Options<ListAlbumPhotosData>) => createQueryKey('listAlbumPhotos', options);
+
+/**
+ * Фото альбома, все статусы
+ */
+export const listAlbumPhotosOptions = (options: Options<ListAlbumPhotosData>) => queryOptions<ListAlbumPhotosResponse, DefaultError, ListAlbumPhotosResponse, ReturnType<typeof listAlbumPhotosQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listAlbumPhotos({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listAlbumPhotosQueryKey(options)
+});
+
+/**
+ * Загрузить фото: тело запроса — сам файл, один файл на запрос
+ */
+export const uploadPhotoMutation = (options?: Partial<Options<UploadPhotoData>>): UseMutationOptions<UploadPhotoResponse, DefaultError, Options<UploadPhotoData>> => {
+    const mutationOptions: UseMutationOptions<UploadPhotoResponse, DefaultError, Options<UploadPhotoData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await uploadPhoto({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listPhotosQueryKey = (options: Options<ListPhotosData>) => createQueryKey('listPhotos', options);
+
+/**
+ * Фото всех альбомов; с status=PENDING — очередь проверки
+ */
+export const listPhotosOptions = (options: Options<ListPhotosData>) => queryOptions<ListPhotosResponse, DefaultError, ListPhotosResponse, ReturnType<typeof listPhotosQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listPhotos({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listPhotosQueryKey(options)
+});
+
+/**
+ * Удалить фото
+ */
+export const deletePhotoMutation = (options?: Partial<Options<DeletePhotoData>>): UseMutationOptions<DeletePhotoResponse, DefaultError, Options<DeletePhotoData>> => {
+    const mutationOptions: UseMutationOptions<DeletePhotoResponse, DefaultError, Options<DeletePhotoData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deletePhoto({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Одобрить, отклонить или перенести фото в другой альбом
+ */
+export const updatePhotoMutation = (options?: Partial<Options<UpdatePhotoData>>): UseMutationOptions<UpdatePhotoResponse, DefaultError, Options<UpdatePhotoData>> => {
+    const mutationOptions: UseMutationOptions<UpdatePhotoResponse, DefaultError, Options<UpdatePhotoData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updatePhoto({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const downloadPhotoOriginalQueryKey = (options: Options<DownloadPhotoOriginalData>) => createQueryKey('downloadPhotoOriginal', options);
+
+/**
+ * Скачать оригинал фото
+ */
+export const downloadPhotoOriginalOptions = (options: Options<DownloadPhotoOriginalData>) => queryOptions<unknown, DefaultError, unknown, ReturnType<typeof downloadPhotoOriginalQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await downloadPhotoOriginal({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: downloadPhotoOriginalQueryKey(options)
+});
+
+export const getWeddingModuleQueryKey = (options: Options<GetWeddingModuleData>) => createQueryKey('getWeddingModule', options);
+
+/**
+ * Модуль галереи или фото от гостей
+ */
+export const getWeddingModuleOptions = (options: Options<GetWeddingModuleData>) => queryOptions<GetWeddingModuleResponse, DefaultError, GetWeddingModuleResponse, ReturnType<typeof getWeddingModuleQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getWeddingModule({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getWeddingModuleQueryKey(options)
+});
+
+/**
+ * Включить модуль (администратор платформы) или выбрать альбом для фото гостей
+ */
+export const updateWeddingModuleMutation = (options?: Partial<Options<UpdateWeddingModuleData>>): UseMutationOptions<UpdateWeddingModuleResponse, DefaultError, Options<UpdateWeddingModuleData>> => {
+    const mutationOptions: UseMutationOptions<UpdateWeddingModuleResponse, DefaultError, Options<UpdateWeddingModuleData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updateWeddingModule({
                 ...options,
                 ...fnOptions,
                 throwOnError: true

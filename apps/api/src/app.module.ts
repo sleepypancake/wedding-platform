@@ -8,6 +8,7 @@ import { WeddingAccessGuard } from './modules/access/wedding-access.guard.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { SameOriginGuard } from './modules/auth/same-origin.guard.js';
 import { SessionGuard } from './modules/auth/session.guard.js';
+import { GalleryModule } from './modules/gallery/gallery.module.js';
 import { GuestsModule } from './modules/guests/guests.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { InvitationsModule } from './modules/invitations/invitations.module.js';
@@ -31,6 +32,7 @@ import { InvalidJsonFilter } from './shared/invalid-json.filter.js';
     WeddingsModule,
     MembersModule,
     GuestsModule,
+    GalleryModule,
     InvitationsModule,
     RsvpModule,
     QuestionsModule,

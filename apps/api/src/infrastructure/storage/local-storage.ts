@@ -13,7 +13,8 @@ export class LocalStorage implements FileStorage {
 
   constructor(
     dir: string,
-    private readonly urlKey: Buffer,
+    // ключ подписи ссылок; команде очистки файлов он не нужен
+    private readonly urlKey: Buffer | null,
   ) {
     // относительный путь считается от каталога запуска
     this.root = resolve(dir);
@@ -86,6 +87,7 @@ export class LocalStorage implements FileStorage {
 
   async readUrl(key: string, expiresAt: Date): Promise<string> {
     assertValidKey(key);
+    if (!this.urlKey) throw new Error('Для ссылок на файлы нужен MEDIA_URL_KEY');
     const expires = toEpochSeconds(expiresAt);
     const signature = sign(this.urlKey, 'media', `${key}:${expires}`);
 

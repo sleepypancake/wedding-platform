@@ -21,9 +21,8 @@ export function createStorage(config: StorageConfig, mediaUrlKey: string | undef
       region: config.S3_REGION,
     });
   }
-  if (!mediaUrlKey) throw new Error('Для драйвера local нужен MEDIA_URL_KEY');
 
-  return new LocalStorage(config.STORAGE_DIR, keyBytes(mediaUrlKey));
+  return new LocalStorage(config.STORAGE_DIR, mediaUrlKey ? keyBytes(mediaUrlKey) : null);
 }
 
 @Global()
