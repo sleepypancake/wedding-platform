@@ -78,6 +78,10 @@ updated: "2026-12-09"
 | `admin-responses` | screen | web | draft | `screens/admin-responses.md` |
 | `admin-questions` | screen | web | draft | `screens/admin-questions.md` |
 | `site-invite` | screen | web | draft | `screens/site-invite.md` |
+| `admin-gallery` | screen | web | draft | `screens/admin-gallery.md` |
+| `admin-album` | screen | web | draft | `screens/admin-album.md` |
+| `admin-photo-queue` | screen | web | draft | `screens/admin-photo-queue.md` |
+| `site-gallery` | screen | web | draft | `screens/site-gallery.md` |
 | `admin-accept-link` | screen | web | draft | `screens/admin-accept-link.md` |
 
 Индекс ведёт проект; ревью проверяет, что новый артефакт здесь есть.

@@ -72,7 +72,7 @@ function PendingBadge({ weddingId }: { weddingId: string }) {
   return (
     <span
       aria-label={`ждут проверки: ${pending}`}
-      className="ml-1.5 rounded-full bg-amber-100 px-1.5 text-xs font-semibold text-amber-900"
+      className="ml-1.5 rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-foreground"
     >
       {pending}
     </span>

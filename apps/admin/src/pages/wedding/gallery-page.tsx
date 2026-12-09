@@ -103,7 +103,7 @@ function Gallery() {
                 Очередь проверки
                 <span
                   aria-label={`ждут проверки: ${pending}`}
-                  className={pending > 0 ? 'font-semibold text-amber-700' : 'text-muted-foreground'}
+                  className={pending > 0 ? 'font-semibold' : 'text-muted-foreground'}
                 >
                   {pending}
                 </span>

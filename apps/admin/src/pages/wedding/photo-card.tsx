@@ -4,8 +4,8 @@ import { Card, CardContent } from '@/components/ui/card';
 import { formatBytes, STATUS_NAMES } from '@/lib/gallery';
 
 const STATUS_CLASS: Record<Photo['status'], string> = {
-  PENDING: 'text-amber-700',
-  APPROVED: 'text-green-700',
+  PENDING: 'font-semibold text-foreground',
+  APPROVED: 'text-muted-foreground',
   REJECTED: 'text-destructive',
 };
 
