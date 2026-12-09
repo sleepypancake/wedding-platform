@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { listHouseholdsOptions } from '@wedding/api-client/react-query';
-import type { Household } from '@wedding/contracts';
+import type { Guest, Household } from '@wedding/contracts';
 import { useState } from 'react';
 import { apiClient } from '@/api';
 import { TextField } from '@/components/fields';
@@ -8,7 +8,7 @@ import { QueryState } from '@/components/query-state';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table';
-import { countGuests, guestName, searchHouseholds } from '@/lib/guest-list';
+import { countGuests, guestName, searchHouseholds, isSolo, soloNotes } from '@/lib/guest-list';
 import { GuestDialogs, type GuestDialog } from '@/pages/wedding/guest-dialogs';
 import { useWedding } from '@/pages/wedding/wedding-context';
 
@@ -47,12 +47,15 @@ function Guests() {
           if (households.length === 0) return <p>Гостей пока нет</p>;
 
           const total = countGuests(households);
+          const solo = households.filter(isSolo).length;
           const found = searchHouseholds(households, search);
 
           return (
             <>
               <p>
-                Гостей: {total.guests}, из них детей: {total.children}. Семей: {households.length}
+                Гостей: {total.guests}, из них детей: {total.children}. Семей:{' '}
+                {households.length - solo}
+                {solo > 0 && `. Отдельных гостей: ${solo}`}
               </p>
               <TextField
                 type="search"
@@ -66,7 +69,11 @@ function Guests() {
                 <ul className="flex flex-col gap-4">
                   {found.map((household) => (
                     <li key={household.id}>
-                      <HouseholdCard household={household} canEdit={canEdit} onOpen={setDialog} />
+                      {isSolo(household) ? (
+                        <SoloCard household={household} canEdit={canEdit} onOpen={setDialog} />
+                      ) : (
+                        <HouseholdCard household={household} canEdit={canEdit} onOpen={setDialog} />
+                      )}
                     </li>
                   ))}
                 </ul>
@@ -86,16 +93,78 @@ function Guests() {
   );
 }
 
-function HouseholdCard({
-  household,
-  canEdit,
-  onOpen,
-}: {
+interface CardProps {
   household: Household;
   canEdit: boolean;
   onOpen: (dialog: GuestDialog) => void;
-}) {
-  const contacts = [household.contactPhone, household.contactEmail].filter(Boolean).join(' · ');
+}
+
+const contactsOf = ({ contactPhone, contactEmail }: Household) =>
+  [contactPhone, contactEmail].filter(Boolean).join(' · ');
+
+// пометки текстом, а не только цветом
+const GuestMarks = ({ guest }: { guest: Guest }) => (
+  <>
+    {guest.isChild && <span className="text-muted-foreground"> · ребёнок</span>}
+    {guest.plusOneAllowed && <span className="text-muted-foreground"> · можно +1</span>}
+  </>
+);
+
+// Один гость: без слов о семье, хотя хранится как семья из одного (ADR-03 гостей)
+function SoloCard({ household, canEdit, onOpen }: CardProps) {
+  const [guest] = household.guests;
+  if (!guest) return null;
+  const name = guestName(guest);
+  const contacts = contactsOf(household);
+
+  return (
+    <Card>
+      <CardHeader>
+        <div className="break-words">
+          <h3 className="inline text-base font-medium">{name}</h3>
+          <GuestMarks guest={guest} />
+        </div>
+        {contacts && <p className="break-all text-muted-foreground">{contacts}</p>}
+        {soloNotes(household) && (
+          <p className="break-words whitespace-pre-line text-muted-foreground">
+            {soloNotes(household)}
+          </p>
+        )}
+      </CardHeader>
+      {canEdit && (
+        <CardContent className="flex flex-wrap gap-2">
+          <Button
+            size="sm"
+            variant="outline"
+            aria-label={`Изменить: ${name}`}
+            onClick={() => onOpen({ kind: 'edit-solo', household, guest })}
+          >
+            Изменить
+          </Button>
+          <Button
+            size="sm"
+            variant="destructive"
+            aria-label={`Удалить: ${name}`}
+            onClick={() => onOpen({ kind: 'delete-solo', household, guest })}
+          >
+            Удалить
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            aria-label={`Добавить человека: ${name}`}
+            onClick={() => onOpen({ kind: 'add-member', household })}
+          >
+            Добавить человека
+          </Button>
+        </CardContent>
+      )}
+    </Card>
+  );
+}
+
+function HouseholdCard({ household, canEdit, onOpen }: CardProps) {
+  const contacts = contactsOf(household);
 
   return (
     <Card>
@@ -114,10 +183,7 @@ function HouseholdCard({
                 <TableRow key={guest.id}>
                   <TableCell className="break-words whitespace-normal">
                     {guestName(guest)}
-                    {guest.isChild && <span className="text-muted-foreground"> · ребёнок</span>}
-                    {guest.plusOneAllowed && (
-                      <span className="text-muted-foreground"> · можно +1</span>
-                    )}
+                    <GuestMarks guest={guest} />
                     {guest.notes && (
                       <span className="block text-muted-foreground">{guest.notes}</span>
                     )}

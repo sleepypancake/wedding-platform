@@ -365,6 +365,145 @@ describe('Новая семья и «+1»', () => {
   });
 });
 
+describe('Одиночный гость', () => {
+  const solo: Household = {
+    id: 'h3',
+    name: 'Анна Белова',
+    contactEmail: null,
+    contactPhone: '+7 000 000-00-01',
+    notes: 'С прошлой работы',
+    guests: [{ ...guest('g4', 'Анна', 'h3'), lastName: 'Белова', plusOneAllowed: true }],
+  };
+
+  const open = async () => {
+    const api = stubApi({
+      ...signedIn(),
+      [LIST]: json([households[0]!, solo]),
+      [`PATCH ${API}/guests/g4`]: json(solo.guests[0]),
+      [`PATCH ${API}/households/h3`]: json(solo),
+      [`DELETE ${API}/households/h3`]: noContent,
+      [`POST ${API}/households/h3/guests`]: json(solo.guests[0], 201),
+    });
+    renderAt(PAGE);
+    await screen.findByText('Алёна');
+    return api;
+  };
+  const changes = (api: Awaited<ReturnType<typeof open>>) =>
+    api.requests
+      .filter(({ method }) => method !== 'GET')
+      .map(({ method, url }) => `${method} ${new URL(url).pathname.replace(API, '')}`);
+  const closed = () => waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+
+  it('показывается именем, без слов о семье', async () => {
+    await open();
+
+    expect(screen.getByRole('heading', { name: 'Анна Белова' })).toBeInTheDocument();
+    expect(
+      screen.getByText('Гостей: 3, из них детей: 1. Семей: 1. Отдельных гостей: 1'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('С прошлой работы')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /семью: Анна/ })).toBeNull();
+    expect(screen.queryByRole('table', { name: /Анна/ })).toBeNull();
+  });
+
+  it('изменяется одним окном вместе с контактами, название следует за именем', async () => {
+    const api = await open();
+
+    fireEvent.click(await button('Изменить: Анна Белова'));
+    await dialog();
+    expect(screen.getByLabelText('Телефон')).toHaveValue('+7 000 000-00-01');
+    expect(screen.getByLabelText('Заметка')).toHaveValue('С прошлой работы');
+    type('Фамилия', 'Орлова');
+    type('Email', 'anna@example.test');
+    fireEvent.click(await button('Сохранить'));
+
+    await closed();
+    expect(await api.sent(`PATCH ${API}/guests/g4`)).toMatchObject({
+      lastName: 'Орлова',
+      plusOneAllowed: true,
+      notes: 'С прошлой работы',
+    });
+    expect(await api.sent(`PATCH ${API}/households/h3`)).toEqual({
+      name: 'Анна Орлова',
+      contactPhone: '+7 000 000-00-01',
+      contactEmail: 'anna@example.test',
+      notes: null,
+    });
+  });
+
+  it('без смены имени не трогает название семьи', async () => {
+    const api = await open();
+
+    fireEvent.click(await button('Изменить: Анна Белова'));
+    await dialog();
+    type('Телефон', '+7 000 000-00-02');
+    fireEvent.click(await button('Сохранить'));
+
+    await closed();
+    expect(await api.sent(`PATCH ${API}/households/h3`)).not.toHaveProperty('name');
+  });
+
+  it('если в семью успели добавить человека, удаляет только гостя', async () => {
+    const api = await open();
+    api.handlers[`DELETE ${API}/guests/g4`] = noContent;
+    api.handlers[LIST] = json([{ ...solo, guests: [...solo.guests, guest('g5', 'Пётр', 'h3')] }]);
+
+    fireEvent.click(await button('Удалить: Анна Белова'));
+    fireEvent.click(within(await dialog()).getByRole('button', { name: 'Удалить' }));
+
+    await closed();
+    expect(changes(api)).toEqual(['DELETE /guests/g4']);
+  });
+
+  it('удаляется целиком, пустой семьи не остаётся', async () => {
+    const api = await open();
+
+    fireEvent.click(await button('Удалить: Анна Белова'));
+    const window = await dialog();
+    expect(window).not.toHaveTextContent('емь');
+    fireEvent.click(within(window).getByRole('button', { name: 'Удалить' }));
+
+    await closed();
+    expect(changes(api)).toEqual(['DELETE /households/h3']);
+  });
+
+  it('с добавлением человека становится семьёй с названием из имён', async () => {
+    const api = await open();
+
+    fireEvent.click(await button('Добавить человека: Анна Белова'));
+    expect(await dialog()).toHaveTextContent('Отметка «+1» снимется');
+    type('Имя', 'Пётр');
+    fireEvent.click(await button('Добавить'));
+
+    await closed();
+    expect(changes(api)).toEqual(['PATCH /households/h3', 'POST /households/h3/guests']);
+    expect(await api.sent(`PATCH ${API}/households/h3`)).toEqual({ name: 'Анна & Пётр' });
+  });
+
+  it('при переносе в семью не оставляет за собой пустую', async () => {
+    const api = await open();
+
+    fireEvent.click(await button('Изменить: Анна Белова'));
+    await dialog();
+    const select = screen.getByRole('combobox', { name: 'Семья' });
+    expect(select).toHaveTextContent('Отдельно, не в семье');
+    fireEvent.click(select);
+    // список принимает щелчок только по подсвеченному пункту: сначала наводим мышь
+    const option = await screen.findByRole('option', { name: 'Семёновы' });
+    fireEvent.mouseMove(option);
+    await waitFor(() => expect(option).toHaveAttribute('data-highlighted'));
+    fireEvent.click(option);
+    await waitFor(() => expect(select).toHaveTextContent('Семёновы'));
+    // после переноса прежняя семья пуста
+    api.handlers[LIST] = json([households[0], { ...solo, guests: [] }]);
+    fireEvent.click(await button('Сохранить'));
+
+    await closed();
+    expect(changes(api)).toEqual(['PATCH /guests/g4', 'DELETE /households/h3']);
+    expect(await api.sent(`PATCH ${API}/guests/g4`)).toMatchObject({ householdId: 'h1' });
+  });
+});
+
 describe('Окна и медленная сеть', () => {
   it('ответ на отменённое окно не закрывает открытое после него', async () => {
     let answer!: () => void;

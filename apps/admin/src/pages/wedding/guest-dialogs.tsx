@@ -1,35 +1,54 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
-  createGuestMutation,
+  createGuest,
+  deleteGuest,
+  deleteHousehold,
+  listHouseholds,
+  updateGuest,
+  updateHousehold,
+} from '@wedding/api-client';
+import {
   createHouseholdMutation,
   deleteGuestMutation,
   deleteHouseholdMutation,
   listHouseholdsOptions,
-  updateGuestMutation,
   updateHouseholdMutation,
 } from '@wedding/api-client/react-query';
 import {
   createGuestRequestSchema,
   createHouseholdRequestSchema,
   GUESTS_PER_REQUEST_LIMIT,
+  updateHouseholdRequestSchema,
+  type CreateGuestRequest,
   type CreateHouseholdRequest,
   type Guest,
   type Household,
 } from '@wedding/contracts';
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { apiClient } from '@/api';
 import { ConfirmDialog, FormDialog } from '@/components/dialogs';
 import { CheckboxField, SelectField, TextAreaField, TextField } from '@/components/fields';
 import { Button } from '@/components/ui/button';
 import { errorMessage } from '@/lib/error-message';
-import { familyName, guestName, soloHouseholdName } from '@/lib/guest-list';
+import {
+  familyName,
+  guestName,
+  householdTitle,
+  isSolo,
+  soloHouseholdName,
+  soloNotes,
+} from '@/lib/guest-list';
 import { formValues, useValidation } from '@/lib/use-validation';
 import { useWedding } from '@/pages/wedding/wedding-context';
 
 export type GuestDialog =
   | { kind: 'add-guest' | 'add-household' }
   | { kind: 'add-member' | 'edit-household' | 'delete-household'; household: Household }
-  | { kind: 'edit-guest' | 'delete-guest'; household: Household; guest: Guest };
+  | {
+      kind: 'edit-guest' | 'delete-guest' | 'edit-solo' | 'delete-solo';
+      household: Household;
+      guest: Guest;
+    };
 
 interface Props {
   onClose: () => void;
@@ -58,6 +77,17 @@ export function GuestDialogs({
           onClose={onClose}
         />
       );
+    case 'edit-solo':
+      return (
+        <EditSolo
+          household={dialog.household}
+          guest={dialog.guest}
+          households={households}
+          onClose={onClose}
+        />
+      );
+    case 'delete-solo':
+      return <DeleteSolo household={dialog.household} guest={dialog.guest} onClose={onClose} />;
     case 'delete-guest':
       return <DeleteGuest household={dialog.household} guest={dialog.guest} onClose={onClose} />;
     case 'delete-household':
@@ -84,6 +114,37 @@ function useListChange({ onClose }: Props) {
     closeOnSuccess: { onSuccess: () => onClose() },
   };
 }
+
+const request = { client: apiClient, throwOnError: true } as const;
+
+// К одиночному гостю подсаживают второго: название из одного имени становится названием семьи.
+// Вызывается до самого добавления, чтобы повтор после ошибки не добавил человека дважды.
+async function renameBeforeJoining(
+  weddingId: string,
+  target: Household | undefined,
+  newcomer: CreateGuestRequest,
+) {
+  if (!target || !isSolo(target)) return;
+  await updateHousehold({
+    ...request,
+    path: { weddingId, householdId: target.id },
+    body: { name: familyName([...target.guests, newcomer]) },
+  });
+}
+
+// Перед удалением семьи состав читается заново: пока окно было открыто, в неё могли
+// добавить людей, а они удалились бы вместе с ней
+async function currentGuests(weddingId: string, householdId: string) {
+  const { data } = await listHouseholds({ ...request, path: { weddingId } });
+  return data.find(({ id }) => id === householdId)?.guests;
+}
+
+// семья, куда можно перенести гостя
+const householdItems = (households: Household[], current: string, currentLabel?: string) =>
+  households.map((household) => ({
+    value: household.id,
+    label: household.id === current && currentLabel ? currentLabel : householdTitle(household),
+  }));
 
 const failure = (error: unknown) =>
   error ? errorMessage(error, { 409: 'Список заполнен: больше добавить нельзя' }) : '';
@@ -114,11 +175,18 @@ function GuestFields({
   guest,
   plusOne,
   validation,
+  notes = guest?.notes ?? '',
+  notesHint,
+  children,
 }: {
   guest?: Guest;
   // «+1» бывает только у гостя, который в семье один
   plusOne: boolean;
   validation: GuestValidation;
+  notes?: string;
+  notesHint?: string | undefined;
+  // поля между пометками и заметкой
+  children?: ReactNode;
 }) {
   return (
     <>
@@ -145,10 +213,12 @@ function GuestFields({
           defaultChecked={guest?.plusOneAllowed}
         />
       )}
+      {children}
       <TextAreaField
         name="notes"
         label="Заметка"
-        defaultValue={guest?.notes ?? ''}
+        defaultValue={notes}
+        hint={notesHint}
         error={validation.error('notes')}
       />
     </>
@@ -185,20 +255,33 @@ function AddSoloGuest({ onClose }: Props) {
 function AddToHousehold({ household, onClose }: Props & { household: Household }) {
   const { weddingId, options, closeOnSuccess } = useListChange({ onClose });
   const validation = useValidation(GUEST_MESSAGES);
-  const create = useMutation({ ...createGuestMutation({ client: apiClient }), ...options });
+  const create = useMutation({
+    mutationFn: async (body: CreateGuestRequest) => {
+      await renameBeforeJoining(weddingId, household, body);
+      await createGuest({ ...request, path: { weddingId, householdId: household.id }, body });
+    },
+    ...options,
+  });
+  const solo = isSolo(household);
+  const [first] = household.guests;
 
   return (
     <FormDialog
-      title="Новый гость в семье"
-      description={household.name}
+      title={solo ? 'Добавить человека' : 'Новый гость в семье'}
+      description={
+        solo
+          ? `${householdTitle(household)} и новый гость станут семьёй с одним приглашением.${
+              first?.plusOneAllowed ? ' Отметка «+1» снимется.' : ''
+            }`
+          : household.name
+      }
       submitLabel="Добавить"
       pending={create.isPending}
       error={failure(create.error)}
       onClose={onClose}
       onSubmit={(form) => {
         const body = validation.validate(form, createGuestRequestSchema, readGuest(form));
-        if (!body) return;
-        create.mutate({ path: { weddingId, householdId: household.id }, body }, closeOnSuccess);
+        if (body) create.mutate(body, closeOnSuccess);
       }}
     >
       <GuestFields plusOne={household.guests.length === 0} validation={validation} />
@@ -214,7 +297,14 @@ function EditGuest({
 }: Props & { guest: Guest; alone: boolean; households: Household[] }) {
   const { weddingId, options, closeOnSuccess } = useListChange({ onClose });
   const validation = useValidation(GUEST_MESSAGES);
-  const update = useMutation({ ...updateGuestMutation({ client: apiClient }), ...options });
+  const update = useMutation({
+    mutationFn: async (body: CreateGuestRequest & { householdId?: string }) => {
+      const target = households.find(({ id }) => id === body.householdId);
+      await renameBeforeJoining(weddingId, target, body);
+      await updateGuest({ ...request, path: { weddingId, guestId: guest.id }, body });
+    },
+    ...options,
+  });
 
   return (
     <FormDialog
@@ -228,10 +318,7 @@ function EditGuest({
         if (!body) return;
         const { householdId } = formValues(form);
         update.mutate(
-          {
-            path: { weddingId, guestId: guest.id },
-            body: { ...body, ...(householdId !== guest.householdId ? { householdId } : {}) },
-          },
+          { ...body, ...(householdId && householdId !== guest.householdId ? { householdId } : {}) },
           closeOnSuccess,
         );
       }}
@@ -240,7 +327,7 @@ function EditGuest({
       <SelectField
         name="householdId"
         label="Семья"
-        items={households.map(({ id, name }) => ({ value: id, label: name }))}
+        items={householdItems(households, guest.householdId)}
         defaultValue={guest.householdId}
       />
     </FormDialog>
@@ -253,6 +340,162 @@ const HOUSEHOLD_MESSAGES = {
   contactPhone: 'Телефон не длиннее 40 символов',
   notes: 'Заметка не длиннее 1000 символов',
 };
+
+function ContactFields({
+  household,
+  error,
+}: {
+  household?: Household | undefined;
+  error: (field: 'contactPhone' | 'contactEmail') => string | undefined;
+}) {
+  return (
+    <>
+      <TextField
+        type="tel"
+        name="contactPhone"
+        label="Телефон"
+        autoComplete="off"
+        defaultValue={household?.contactPhone ?? ''}
+        error={error('contactPhone')}
+      />
+      <TextField
+        type="email"
+        name="contactEmail"
+        label="Email"
+        autoComplete="off"
+        defaultValue={household?.contactEmail ?? ''}
+        error={error('contactEmail')}
+      />
+    </>
+  );
+}
+
+const soloSchema = createGuestRequestSchema.extend(
+  updateHouseholdRequestSchema.pick({ contactPhone: true, contactEmail: true }).shape,
+);
+
+// Одно окно на всё: человек и его контакты, которые хранятся у семьи из одного
+function EditSolo({
+  household,
+  guest,
+  households,
+  onClose,
+}: Props & { household: Household; guest: Guest; households: Household[] }) {
+  const { weddingId, options, closeOnSuccess } = useListChange({ onClose });
+  const validation = useValidation({ ...GUEST_MESSAGES, ...HOUSEHOLD_MESSAGES });
+  const update = useMutation({
+    mutationFn: async ({
+      householdId,
+      person,
+      contacts,
+    }: {
+      householdId: string;
+      person: CreateGuestRequest;
+      contacts: { contactPhone?: string | null; contactEmail?: string | null };
+    }) => {
+      const path = { weddingId, guestId: guest.id };
+      if (householdId !== household.id) {
+        await renameBeforeJoining(
+          weddingId,
+          households.find(({ id }) => id === householdId),
+          person,
+        );
+        await updateGuest({ ...request, path, body: { ...person, householdId } });
+        // прежняя семья из одного должна была опустеть
+        if ((await currentGuests(weddingId, household.id))?.length === 0) {
+          await deleteHousehold({ ...request, path: { weddingId, householdId: household.id } });
+        }
+        return;
+      }
+      // семья передаётся явно: прошлая попытка могла успеть перенести гостя
+      await updateGuest({ ...request, path, body: { ...person, householdId } });
+      const renamed = soloHouseholdName(person) !== soloHouseholdName(guest);
+      // название следует за именем; заметка семьи уже перенесена в заметку гостя
+      await updateHousehold({
+        ...request,
+        path: { weddingId, householdId: household.id },
+        body: {
+          ...(renamed ? { name: soloHouseholdName(person) } : {}),
+          ...contacts,
+          notes: null,
+        },
+      });
+    },
+    ...options,
+  });
+
+  return (
+    <FormDialog
+      title="Изменить гостя"
+      submitLabel="Сохранить"
+      pending={update.isPending}
+      error={failure(update.error)}
+      onClose={onClose}
+      onSubmit={(form) => {
+        const { contactPhone, contactEmail, householdId = household.id } = formValues(form);
+        const parsed = validation.validate(form, soloSchema, {
+          ...readGuest(form),
+          contactPhone,
+          contactEmail,
+        });
+        if (!parsed) return;
+        const { contactPhone: phone, contactEmail: email, ...person } = parsed;
+        update.mutate(
+          { householdId, person, contacts: { contactPhone: phone, contactEmail: email } },
+          closeOnSuccess,
+        );
+      }}
+    >
+      <GuestFields
+        guest={guest}
+        plusOne
+        validation={validation}
+        notes={soloNotes(household)}
+        notesHint={household.notes ? 'Сюда добавлена и прежняя заметка семьи' : undefined}
+      >
+        <ContactFields household={household} error={validation.error} />
+      </GuestFields>
+      {households.length > 1 && (
+        <SelectField
+          name="householdId"
+          label="Семья"
+          hint="При переносе телефон и email не сохранятся, а «+1» снимется, если там есть люди"
+          items={householdItems(households, household.id, 'Отдельно, не в семье')}
+          defaultValue={household.id}
+        />
+      )}
+    </FormDialog>
+  );
+}
+
+function DeleteSolo({ household, guest, onClose }: Props & { household: Household; guest: Guest }) {
+  const { weddingId, options, closeOnSuccess } = useListChange({ onClose });
+  const remove = useMutation({
+    mutationFn: async () => {
+      const guests = await currentGuests(weddingId, household.id);
+      if (guests?.every(({ id }) => id === guest.id)) {
+        await deleteHousehold({ ...request, path: { weddingId, householdId: household.id } });
+      } else {
+        // в семье уже есть кто-то ещё (или гостя перенесли): удаляется только он
+        await deleteGuest({ ...request, path: { weddingId, guestId: guest.id } });
+      }
+    },
+    ...options,
+  });
+
+  return (
+    <ConfirmDialog
+      title="Удалить гостя?"
+      description={`Гость «${guestName(guest)}» будет удалён насовсем.`}
+      confirmLabel="Удалить"
+      destructive
+      pending={remove.isPending}
+      error={failure(remove.error)}
+      onClose={onClose}
+      onConfirm={() => remove.mutate(undefined, closeOnSuccess)}
+    />
+  );
+}
 
 // Поля людей новой семьи: имя поля — «firstName-<номер строки>»
 function PeopleFields({
@@ -402,22 +645,7 @@ function HouseholdForm({ household, onClose }: Props & { household?: Household }
         hint={household ? undefined : 'Если не заполнить, составится из имён: «Михаил & Анна»'}
         error={validation.error('name')}
       />
-      <TextField
-        type="tel"
-        name="contactPhone"
-        label="Телефон"
-        autoComplete="off"
-        defaultValue={household?.contactPhone ?? ''}
-        error={validation.error('contactPhone')}
-      />
-      <TextField
-        type="email"
-        name="contactEmail"
-        label="Email"
-        autoComplete="off"
-        defaultValue={household?.contactEmail ?? ''}
-        error={validation.error('contactEmail')}
-      />
+      <ContactFields household={household} error={validation.error} />
       <TextAreaField
         name="notes"
         label="Заметка"
