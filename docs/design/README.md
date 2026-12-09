@@ -74,6 +74,10 @@ updated: "2026-12-09"
 | `admin-wedding` | screen | web | draft | `screens/admin-wedding.md` |
 | `admin-members` | screen | web | draft | `screens/admin-members.md` |
 | `admin-guests` | screen | web | draft | `screens/admin-guests.md` |
+| `admin-invitations` | screen | web | draft | `screens/admin-invitations.md` |
+| `admin-responses` | screen | web | draft | `screens/admin-responses.md` |
+| `admin-questions` | screen | web | draft | `screens/admin-questions.md` |
+| `site-invite` | screen | web | draft | `screens/site-invite.md` |
 | `admin-accept-link` | screen | web | draft | `screens/admin-accept-link.md` |
 
 Индекс ведёт проект; ревью проверяет, что новый артефакт здесь есть.
