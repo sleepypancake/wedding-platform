@@ -1,0 +1,884 @@
+/* Оформление страницы-приглашения по макету «La dolce vita» (ADR-05, ADR-06).
+   До 60rem (960 px) — телефонная раскладка макета, от 60rem — компьютерная. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--c-page);
+  color: var(--c-text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-14);
+  line-height: var(--lh-text);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+.site {
+  position: relative;
+  overflow-x: clip;
+}
+
+.site :focus-visible {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 3px;
+}
+
+.site :where(img) {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.site :where(h1, h2, h3, p, ol) {
+  margin: 0;
+}
+
+.site :where(a) {
+  color: inherit;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---- общие части ---- */
+
+.inner {
+  width: min(100%, var(--measure-phone));
+  margin-inline: auto;
+  padding-inline: var(--pad-x);
+}
+
+.section {
+  position: relative;
+  padding-block: var(--pad-y);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+.eyebrow {
+  font-family: var(--font-sans);
+  font-size: var(--fs-10);
+  line-height: var(--lh-text);
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--c-text);
+  overflow-wrap: anywhere;
+}
+
+.title {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: var(--fs-title);
+  line-height: var(--lh-sub);
+  color: var(--c-heading);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.subtitle {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: var(--fs-30);
+  line-height: var(--lh-sub);
+  color: var(--c-subtitle);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.subtitle-small {
+  font-size: var(--fs-26);
+}
+
+.italic {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: var(--fs-27);
+  line-height: var(--lh-sub);
+  color: var(--c-italic);
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.body-text {
+  font-size: var(--fs-14);
+  line-height: var(--lh-text);
+  color: var(--c-text);
+  overflow-wrap: break-word;
+}
+
+.body-text a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* армянские буквы выше и шире: интервалы чуть больше */
+:lang(hy) .title,
+:lang(hy) .subtitle,
+:lang(hy) .italic {
+  line-height: 1.2;
+}
+
+:lang(hy) .body-text,
+:lang(hy) .ev-desc {
+  line-height: 1.7;
+}
+
+/* ---- верх страницы: меню и язык ---- */
+
+.top {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 5;
+  padding: 0.25rem 0.5rem;
+}
+
+.top-inner {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.nav {
+  display: none;
+}
+
+.langs {
+  display: flex;
+  align-items: center;
+}
+
+.langs a,
+.nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: 0.5rem;
+  font-family: var(--font-sans);
+  font-size: var(--fs-10);
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--c-text);
+  text-decoration: none;
+}
+
+.langs a[aria-current='page'] {
+  color: var(--c-heading);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.langs a:hover,
+.nav a:hover {
+  color: var(--c-heading);
+}
+
+/* ---- 01 · Welcome ---- */
+
+.welcome {
+  position: relative;
+  height: 927px;
+  overflow: clip;
+  background: var(--c-hero);
+  text-align: center;
+}
+
+.welcome-scene {
+  position: absolute;
+  inset: 0;
+}
+
+.welcome-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: 100% 0;
+}
+
+.welcome-fade {
+  position: absolute;
+  top: -90px;
+  right: -132px;
+  width: 685px;
+  height: 1120px;
+  max-width: none;
+}
+
+.welcome-crest {
+  position: absolute;
+  top: 15px;
+  left: 50%;
+  width: 245px;
+  translate: -50% 0;
+}
+
+.welcome-copy {
+  position: absolute;
+  top: 355px;
+  left: 0;
+  right: 0;
+}
+
+.welcome-copy .inner,
+.welcome-tagline .inner {
+  padding-inline: var(--pad-x);
+}
+
+.welcome-copy .eyebrow {
+  letter-spacing: var(--tracking-eyebrow-wide);
+}
+
+.welcome-names {
+  margin-top: 0.875rem;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: var(--fs-names);
+  line-height: var(--lh-tight);
+  color: var(--c-heading);
+  overflow-wrap: break-word;
+}
+
+.welcome-names span {
+  display: block;
+}
+
+.welcome-date {
+  margin-top: 0.875rem;
+  font-size: var(--fs-15);
+  line-height: var(--lh-text);
+  color: var(--c-heading);
+}
+
+.welcome-date .countdown {
+  display: block;
+}
+
+.welcome-tagline {
+  position: absolute;
+  top: 600px;
+  left: 0;
+  right: 0;
+  font-size: var(--fs-14);
+  line-height: var(--lh-text);
+  color: var(--c-text);
+}
+
+.welcome-tagline span {
+  display: block;
+}
+
+/* ---- 02 · Schedule ---- */
+
+.schedule {
+  padding-bottom: 1rem;
+  overflow-x: clip;
+}
+
+.schedule-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+.sched-list {
+  position: relative;
+  width: min(100%, var(--measure-phone));
+  margin: 3.4375rem auto 0;
+}
+
+.sched-list ol {
+  display: grid;
+  grid-auto-rows: 1fr;
+  row-gap: 3.875rem;
+  padding: 0;
+  list-style: none;
+}
+
+.ev {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 1.5rem;
+  min-height: 16rem;
+  padding-inline: 1.1875rem;
+}
+
+.ev:nth-child(even) {
+  grid-template-columns: minmax(0, 1fr) auto;
+  /* как в макете: текст левых строк начинается почти у края, картинка — у правого */
+  padding-inline: 0.5rem 0;
+}
+
+.ev-art {
+  grid-row: 1;
+  grid-column: 1;
+  width: var(--art-w);
+  max-width: 46vw;
+  height: auto;
+}
+
+.ev:nth-child(even) .ev-art {
+  grid-column: 2;
+}
+
+.ev-text {
+  grid-row: 1;
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8125rem;
+  padding-block: 1.375rem 1.125rem;
+  min-width: 0;
+}
+
+.ev:nth-child(even) .ev-text {
+  grid-column: 1;
+  text-align: right;
+}
+
+.ev-time {
+  font-family: var(--font-serif);
+  font-size: var(--fs-time);
+  line-height: var(--lh-title);
+  color: var(--c-accent);
+  white-space: nowrap;
+}
+
+.ev-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.ev-title {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: var(--fs-event, var(--fs-25));
+  line-height: var(--lh-title);
+  color: var(--c-heading);
+  overflow-wrap: break-word;
+}
+
+.ev-desc {
+  font-size: var(--fs-desc, var(--fs-12));
+  line-height: var(--lh-text);
+  color: var(--c-text-soft);
+  overflow-wrap: break-word;
+}
+
+/* линия расписания (ADR-03): по умолчанию видна целиком */
+
+.draw {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+}
+
+.draw svg {
+  position: absolute;
+  top: 2.8%;
+  left: 2.857%;
+  width: 100.12%;
+  height: 88.2%;
+  overflow: visible;
+}
+
+.draw path {
+  fill: none;
+  stroke: var(--c-italic);
+  stroke-width: 1;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+.draw-wide {
+  display: none;
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .draw path {
+    stroke-dashoffset: calc(1 - var(--draw, 0));
+  }
+}
+
+@media print {
+  .draw path {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ---- 03 · Location ---- */
+
+.location-grid,
+.dress-grid {
+  display: grid;
+  row-gap: var(--gap);
+}
+
+.church {
+  width: 100%;
+  max-width: 21.8125rem;
+}
+
+.map-block {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.75rem;
+  padding: 2.25rem 1.375rem;
+  background: var(--c-map);
+  text-align: center;
+  overflow: clip;
+}
+
+.map-block .pin {
+  align-self: center;
+}
+
+.pin {
+  width: 18px;
+  height: 18px;
+  color: var(--c-pin);
+}
+
+.map-art {
+  width: 100%;
+  aspect-ratio: 1106 / 672;
+  background: var(--c-map);
+}
+
+.route {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.4375rem;
+  padding-block: 1rem;
+  border: 1px solid var(--c-border);
+  font-size: var(--fs-13);
+  line-height: var(--lh-text);
+  color: var(--c-route-text);
+  text-align: center;
+  text-decoration: none;
+}
+
+a.route:hover {
+  background: rgb(255 255 255 / 0.4);
+}
+
+.stay {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  text-align: center;
+}
+
+/* ---- 04 · Dress code ---- */
+
+.palette {
+  width: 100%;
+  max-width: 21.8125rem;
+}
+
+.art-strip {
+  width: 100%;
+  border-radius: var(--radius-art);
+}
+
+.glasses {
+  align-self: center;
+  width: 170px;
+}
+
+.closing-row {
+  margin-top: var(--gap);
+}
+
+.wishes {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+.closing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap);
+}
+
+/* ---- 08 · Con amore ---- */
+
+.finale {
+  background: var(--c-finale);
+  padding-top: 3rem;
+  padding-bottom: 0;
+  text-align: center;
+}
+
+.finale-art {
+  align-self: center;
+  width: 174px;
+}
+
+.finale-tagline {
+  font-size: var(--fs-39);
+}
+
+.finale-signoff {
+  font-family: var(--font-serif);
+  font-size: var(--fs-23);
+  line-height: var(--lh-sub);
+  color: var(--c-heading);
+  overflow-wrap: break-word;
+}
+
+.finale-signoff span {
+  display: block;
+}
+
+.finale .stack {
+  align-items: center;
+  gap: 1.125rem;
+}
+
+.finale hr {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--c-hairline);
+}
+
+.foot {
+  padding-block: 1.125rem 2.625rem;
+  background: var(--c-finale);
+  text-align: center;
+}
+
+.foot p {
+  font-size: var(--fs-9);
+  line-height: var(--lh-text);
+  color: var(--c-text-soft);
+  white-space: pre-wrap;
+}
+
+.foot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: 0.75rem;
+  font-size: var(--fs-12);
+  color: var(--c-text);
+}
+
+/* украшения по краям: только на компьютере */
+
+.site .decor {
+  display: none;
+}
+
+/* ---- компьютер, от 960 px (ADR-06) ---- */
+
+@media (min-width: 60rem) {
+  .inner {
+    width: min(100%, var(--measure-desktop));
+    padding-inline: var(--pad-x);
+  }
+
+  .section > .inner > .eyebrow,
+  .eyebrow {
+    font-size: var(--fs-label);
+  }
+
+  .body-text {
+    font-size: var(--fs-body);
+  }
+
+  .subtitle {
+    font-size: 2.25rem;
+  }
+
+  .subtitle-small {
+    font-size: 1.875rem;
+  }
+
+  .italic {
+    font-size: 2rem;
+  }
+
+  /* меню и язык */
+  .top {
+    padding: 0.75rem 0;
+  }
+
+  .top-inner {
+    justify-content: space-between;
+    width: min(100%, var(--measure-desktop));
+    margin-inline: auto;
+    padding-inline: var(--pad-x);
+  }
+
+  .nav {
+    display: block;
+  }
+
+  .nav ul {
+    display: flex;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .nav a,
+  .langs a {
+    font-size: var(--fs-label);
+    text-transform: uppercase;
+    padding-inline: 0.75rem;
+  }
+
+  /* первый экран */
+  .welcome {
+    height: min(100svh, 47.5rem);
+    min-height: 40rem;
+    text-align: left;
+  }
+
+  .welcome-frame {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 1.75rem;
+    width: min(100%, 87.5rem);
+    height: 100%;
+    margin-inline: auto;
+    padding-bottom: 6%;
+  }
+
+  .welcome-scene {
+    inset: 0 0 0 auto;
+    width: 62%;
+    overflow: clip;
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0,
+      #000 38%,
+      #000 88%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(to right, transparent 0, #000 38%, #000 88%, transparent 100%);
+  }
+
+  .welcome-bg {
+    object-position: 60% 30%;
+  }
+
+  .welcome-fade {
+    display: none;
+  }
+
+  .welcome-crest {
+    top: 4.25rem;
+    left: 50%;
+    width: 14rem;
+  }
+
+  .welcome-copy,
+  .welcome-tagline {
+    position: static;
+    width: 46%;
+  }
+
+  .welcome-copy .inner,
+  .welcome-tagline .inner {
+    width: 100%;
+    margin-inline: 0;
+    padding-inline: var(--pad-x);
+  }
+
+  .welcome-names {
+    margin-top: 1.25rem;
+    line-height: 1;
+  }
+
+  .welcome-date {
+    margin-top: 1.5rem;
+    font-size: 1.125rem;
+  }
+
+  .welcome-tagline {
+    font-size: 1rem;
+  }
+
+  /* расписание */
+  .schedule {
+    padding-bottom: 2.5rem;
+  }
+
+  .schedule-head {
+    align-items: center;
+    text-align: center;
+  }
+
+  .sched-list {
+    width: min(100%, 55rem);
+    margin-top: 4rem;
+  }
+
+  .sched-list ol {
+    row-gap: 2.5rem;
+  }
+
+  .ev {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 3.5rem;
+    padding-inline: 0;
+    min-height: 15rem;
+  }
+
+  .ev:nth-child(even) {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .ev-art {
+    justify-self: end;
+    max-width: 100%;
+    width: calc(var(--art-w) * 1.2);
+  }
+
+  .ev:nth-child(even) .ev-art {
+    justify-self: start;
+  }
+
+  .draw svg {
+    left: 0;
+    width: 100%;
+  }
+
+  .draw-narrow {
+    display: none;
+  }
+
+  .draw-wide {
+    display: block;
+  }
+
+  /* место */
+  .location-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 4rem;
+    align-items: start;
+  }
+
+  .location-grid > .stack {
+    gap: 2rem;
+  }
+
+  .church {
+    max-width: 26rem;
+  }
+
+  .map-block {
+    padding: 2.5rem 2rem;
+  }
+
+  /* дресс-код */
+  .dress-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 4rem;
+    align-items: start;
+  }
+
+  .dress-strips {
+    width: min(100%, 45rem);
+    justify-self: end;
+  }
+
+  .closing-row {
+    margin-top: 4rem;
+  }
+
+  .wishes {
+    align-self: center;
+    max-width: 40rem;
+    text-align: center;
+  }
+
+  /* финал */
+  .finale-tagline {
+    font-size: 3.5rem;
+  }
+
+  .finale-signoff {
+    font-size: 1.875rem;
+  }
+
+  .foot p {
+    font-size: var(--fs-9);
+  }
+
+  main {
+    position: relative;
+  }
+
+  .site .decor {
+    position: absolute;
+    z-index: 0;
+    display: block;
+    width: min(16vw, 12rem);
+    pointer-events: none;
+  }
+
+  .decor-a {
+    top: 11%;
+    left: -3vw;
+  }
+
+  .decor-b {
+    top: 44%;
+    right: -3vw;
+  }
+
+  .decor-c {
+    top: 66%;
+    left: -2vw;
+  }
+
+  .section > .inner,
+  .section > .sched-list {
+    position: relative;
+    z-index: 1;
+  }
+}

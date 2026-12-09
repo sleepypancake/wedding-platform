@@ -1,0 +1,32 @@
+'use client';
+
+import { saveChosenLocale } from '@wedding/site-kit';
+import { LOCALE_LABELS } from '@/content';
+import { siteConfig, type SiteLocale } from '@/site.config';
+
+// Переключатель языка — обычные ссылки: работают без JavaScript и открываются в новой вкладке;
+// по нажатию выбор запоминается на устройстве (ADR-04).
+export function LanguageSwitcher({ current, label }: { current: SiteLocale; label: string }) {
+  return (
+    <nav className="langs" aria-label={label}>
+      {siteConfig.locales.map((locale) => (
+        <a
+          key={locale}
+          href={`/${locale}`}
+          hrefLang={locale}
+          lang={locale}
+          aria-current={locale === current ? 'page' : undefined}
+          onClick={() => {
+            try {
+              saveChosenLocale(window.localStorage, locale);
+            } catch {
+              // хранилище запрещено настройками браузера: ссылка всё равно сработает
+            }
+          }}
+        >
+          {LOCALE_LABELS[locale]}
+        </a>
+      ))}
+    </nav>
+  );
+}

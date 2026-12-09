@@ -1,0 +1,85 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { LOCALE_STORAGE_KEY } from '@wedding/site-kit';
+import { LanguageSwitcher } from './language-switcher';
+import { LocaleResolver } from './locale-resolver';
+
+function setBrowserLanguages(languages: string[]) {
+  Object.defineProperty(window.navigator, 'languages', { value: languages, configurable: true });
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  setBrowserLanguages(['en-US']);
+});
+
+describe('LanguageSwitcher', () => {
+  it('три ссылки на языках сайта, текущий помечен', () => {
+    render(<LanguageSwitcher current="en" label="Language" />);
+    const nav = screen.getByRole('navigation', { name: 'Language' });
+    expect(nav).toBeInTheDocument();
+    const links = screen.getAllByRole('link');
+    expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
+      ['Русский', '/ru'],
+      ['English', '/en'],
+      ['Հայերեն', '/hy'],
+    ]);
+    expect(links.map((link) => link.getAttribute('lang'))).toEqual(['ru', 'en', 'hy']);
+    expect(screen.getByRole('link', { name: 'English' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Русский' })).not.toHaveAttribute('aria-current');
+  });
+
+  it('по нажатию запоминает выбор на устройстве', () => {
+    render(<LanguageSwitcher current="ru" label="Язык" />);
+    fireEvent.click(screen.getByRole('link', { name: 'Հայերեն' }));
+    expect(window.localStorage.getItem(LOCALE_STORAGE_KEY)).toBe('hy');
+  });
+
+  it('запрещённое хранилище не ломает ссылку', () => {
+    vi.spyOn(window, 'localStorage', 'get').mockImplementation(() => {
+      throw new DOMException('denied', 'SecurityError');
+    });
+    render(<LanguageSwitcher current="ru" label="Язык" />);
+    const link = screen.getByRole('link', { name: 'English' });
+    expect(() => fireEvent.click(link)).not.toThrow();
+    expect(link).toHaveAttribute('href', '/en');
+  });
+});
+
+describe('LocaleResolver', () => {
+  const run = () => {
+    const navigate = vi.fn();
+    render(<LocaleResolver navigate={navigate} />);
+    return navigate;
+  };
+
+  it('выбор гостя побеждает язык браузера', () => {
+    window.localStorage.setItem(LOCALE_STORAGE_KEY, 'hy');
+    setBrowserLanguages(['en-US']);
+    expect(run()).toHaveBeenCalledWith('/hy');
+  });
+
+  it('без выбора берётся язык браузера', () => {
+    setBrowserLanguages(['hy-AM', 'ru']);
+    expect(run()).toHaveBeenCalledWith('/hy');
+  });
+
+  it('язык браузера неизвестен сайту — остаётся основной язык', () => {
+    setBrowserLanguages(['de-DE', 'fr']);
+    expect(run()).not.toHaveBeenCalled();
+  });
+
+  it('выбор гостя «русский» не уводит на язык браузера', () => {
+    window.localStorage.setItem(LOCALE_STORAGE_KEY, 'ru');
+    setBrowserLanguages(['en-US']);
+    expect(run()).not.toHaveBeenCalled();
+  });
+
+  it('запрещённое хранилище не ломает страницу: работает язык браузера', () => {
+    vi.spyOn(window, 'localStorage', 'get').mockImplementation(() => {
+      throw new DOMException('denied', 'SecurityError');
+    });
+    setBrowserLanguages(['en-GB']);
+    expect(run()).toHaveBeenCalledWith('/en');
+  });
+});

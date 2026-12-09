@@ -1,0 +1,72 @@
+/* Значения макета «La dolce vita» (ADR-05). Имена — по роли, не по цвету. Макет сохранён как
+   есть, в том числе мелкий текст 9 и 10 px и цвет кнопки маршрута (решение владелицы). */
+:root {
+  --c-page: #f8f6f3; /* фон разделов */
+  --c-hero: #ffffff; /* подложка первого экрана */
+  --c-finale: #f8f5eb; /* фон финала */
+  --c-heading: #414b32; /* заголовки, имена */
+  --c-text: #555a45; /* основной текст, надписи eyebrow */
+  --c-text-soft: #62664f; /* описания событий, подпись внизу */
+  --c-accent: #68714f; /* время событий */
+  --c-subtitle: #596147; /* подзаголовки места и дресс-кода */
+  --c-italic: #626b47; /* курсивные подписи, линия расписания */
+  --c-map: #e9e8dc; /* подложка блока «Как добраться» */
+  --c-border: #b9bbaa; /* рамка кнопки маршрута */
+  --c-hairline: #d8d8c5; /* завершающая линия */
+  --c-route-text: #777c67; /* текст кнопки маршрута (принятое исключение по контрасту) */
+  --c-pin: #7c8269; /* точка на карте */
+  --c-focus: #414b32; /* кольцо фокуса */
+
+  --font-serif:
+    var(--font-cormorant), var(--font-armenian-serif), Georgia, 'Times New Roman', serif;
+  --font-sans: var(--font-manrope), var(--font-armenian-sans), system-ui, sans-serif;
+
+  /* кегли телефона: px макета в rem (1rem = 16px), чтобы уважать настройки браузера */
+  --fs-9: 0.5625rem;
+  --fs-10: 0.625rem;
+  --fs-12: 0.75rem;
+  --fs-13: 0.8125rem;
+  --fs-14: 0.875rem;
+  --fs-15: 0.9375rem;
+  --fs-23: 1.4375rem;
+  --fs-25: 1.5625rem;
+  --fs-26: 1.625rem;
+  --fs-27: 1.6875rem;
+  --fs-30: 1.875rem;
+  --fs-39: 2.4375rem;
+  /* крупные кегли макета (59, 44, 60) сжимаются по ширине окна, чтобы не вылезать на 320 px */
+  --fs-names: clamp(2.75rem, 14vw, 3.6875rem);
+  --fs-title: clamp(2.125rem, 10.5vw, 2.75rem);
+  --fs-time: clamp(2.75rem, 14.3vw, 3.75rem);
+
+  --lh-tight: 1.04;
+  --lh-title: 1.1;
+  --lh-sub: 1.08;
+  --lh-text: 1.65;
+
+  --tracking-eyebrow: 2px;
+  --tracking-eyebrow-wide: 2.3px;
+
+  --gap: 1.5rem; /* зазор 24 px */
+  --pad-x: 2rem; /* поля раздела 32 px */
+  --pad-y: 3.5rem; /* верх и низ раздела 56 px */
+  --radius-art: 22px;
+
+  --measure-phone: 35rem; /* колонка шире телефона не растёт */
+  --measure-desktop: 70rem; /* 1120 px */
+}
+
+@media (min-width: 60rem) {
+  :root {
+    /* размеры текста на компьютере (ADR-06) */
+    --fs-names: 5.5rem; /* ≈ 88 px */
+    --fs-title: 3.5rem; /* ≈ 56 px */
+    --fs-time: 4rem; /* ≈ 64 px */
+    --fs-event: 1.875rem; /* ≈ 30 px */
+    --fs-desc: 0.9375rem; /* ≈ 15 px */
+    --fs-body: 1rem; /* ≈ 16 px */
+    --fs-label: 0.75rem; /* ≈ 12 px */
+    --pad-x: clamp(2rem, 5vw, 4rem);
+    --pad-y: 5rem;
+  }
+}
