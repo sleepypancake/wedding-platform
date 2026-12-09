@@ -10,6 +10,7 @@ import { SameOriginGuard } from './modules/auth/same-origin.guard.js';
 import { SessionGuard } from './modules/auth/session.guard.js';
 import { GalleryModule } from './modules/gallery/gallery.module.js';
 import { GalleryPublicModule } from './modules/gallery-public/gallery-public.module.js';
+import { GuestUploadsModule } from './modules/guest-uploads/guest-uploads.module.js';
 import { GuestsModule } from './modules/guests/guests.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { InvitationsModule } from './modules/invitations/invitations.module.js';
@@ -35,6 +36,7 @@ import { InvalidJsonFilter } from './shared/invalid-json.filter.js';
     GuestsModule,
     GalleryModule,
     GalleryPublicModule,
+    GuestUploadsModule,
     InvitationsModule,
     RsvpModule,
     QuestionsModule,

@@ -1661,6 +1661,137 @@ export type GetAlbumPhotosResponses = {
 
 export type GetAlbumPhotosResponse = GetAlbumPhotosResponses[keyof GetAlbumPhotosResponses];
 
+export type ListGuestUploadsData = {
+    body?: never;
+    headers: {
+        /**
+         * Bearer <токен приглашения>: токен берётся из ссылки гостя
+         */
+        authorization: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/guest/uploads';
+};
+
+export type ListGuestUploadsErrors = {
+    /**
+     * Ссылка недействительна или фото чужое
+     */
+    404: unknown;
+    /**
+     * Слишком много запросов
+     */
+    429: unknown;
+};
+
+export type ListGuestUploadsResponses = {
+    /**
+     * Фото и оставшийся предел
+     */
+    200: {
+        enabled: boolean;
+        remaining: number;
+        items: Array<{
+            id: string;
+            status: 'PENDING' | 'APPROVED' | 'REJECTED';
+            uploadedAt: string;
+            width: number;
+            height: number;
+            thumbUrl: string;
+        }>;
+    };
+};
+
+export type ListGuestUploadsResponse = ListGuestUploadsResponses[keyof ListGuestUploadsResponses];
+
+export type UploadGuestPhotoData = {
+    body: Blob | File;
+    headers: {
+        /**
+         * Bearer <токен приглашения>: токен берётся из ссылки гостя
+         */
+        authorization: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/guest/uploads';
+};
+
+export type UploadGuestPhotoErrors = {
+    /**
+     * Ссылка недействительна или фото чужое
+     */
+    404: unknown;
+    /**
+     * Загрузка выключена или достигнут предел
+     */
+    409: unknown;
+    /**
+     * Файл больше 20 МиБ
+     */
+    413: unknown;
+    /**
+     * Не JPEG, PNG или WebP, либо слишком большое
+     */
+    422: unknown;
+    /**
+     * Слишком много запросов
+     */
+    429: unknown;
+};
+
+export type UploadGuestPhotoResponses = {
+    /**
+     * Фото ждёт проверки
+     */
+    201: {
+        id: string;
+        status: 'PENDING' | 'APPROVED' | 'REJECTED';
+        uploadedAt: string;
+        width: number;
+        height: number;
+        thumbUrl: string;
+    };
+};
+
+export type UploadGuestPhotoResponse = UploadGuestPhotoResponses[keyof UploadGuestPhotoResponses];
+
+export type DeleteGuestUploadData = {
+    body?: never;
+    headers: {
+        /**
+         * Bearer <токен приглашения>: токен берётся из ссылки гостя
+         */
+        authorization: string;
+    };
+    path: {
+        photoId: string;
+    };
+    query?: never;
+    url: '/guest/uploads/{photoId}';
+};
+
+export type DeleteGuestUploadErrors = {
+    /**
+     * Ссылка недействительна или фото чужое
+     */
+    404: unknown;
+    /**
+     * Слишком много запросов
+     */
+    429: unknown;
+};
+
+export type DeleteGuestUploadResponses = {
+    /**
+     * Удалено
+     */
+    204: void;
+};
+
+export type DeleteGuestUploadResponse = DeleteGuestUploadResponses[keyof DeleteGuestUploadResponses];
+
 export type ListInvitationsData = {
     body?: never;
     path: {
