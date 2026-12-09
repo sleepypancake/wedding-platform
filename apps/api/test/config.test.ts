@@ -156,8 +156,7 @@ describe('хранилище файлов', () => {
   it.each(['S3_ENDPOINT', 'S3_BUCKET', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY'])(
     's3 без %s не стартует, ошибка называет только имя',
     (name) => {
-      const { [name]: _omitted, ...env } = S3 as Record<string, string>;
-      const load = () => loadConfig({ ...KEY, ...env });
+      const load = () => loadConfig({ ...KEY, ...S3, [name]: undefined });
 
       expect(load).toThrow(new RegExp(name));
       expect(load).not.toThrow(/test-secret-value|test-api-key/);
