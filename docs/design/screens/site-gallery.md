@@ -94,4 +94,4 @@ updated: "2026-12-09"
 
 ## Связи
 
-- [[site-invite]], [[gallery]], [[gallery-guest-uploads]]
+- [[site-invite]], [[features/gallery|gallery]], [[features/gallery-guest-uploads|gallery-guest-uploads]]

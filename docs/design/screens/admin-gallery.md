@@ -86,4 +86,4 @@ updated: "2026-12-09"
 
 ## Связи
 
-- [[admin-album]], [[admin-photo-queue]], [[gallery]]
+- [[admin-album]], [[admin-photo-queue]], [[features/gallery|gallery]]
