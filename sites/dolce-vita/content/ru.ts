@@ -1,10 +1,10 @@
 import type { SiteContent } from './types';
 
-// Тексты вымышленные (пара «Алина и Максим», площадка «Вилла Лаго»): настоящие подставляет владелица.
+// Тексты из макета Figma (пара «Анна и Михаил», Севан) — по решению владелицы 2026-12-09.
 export const ru: SiteContent = {
   meta: {
-    title: 'Алина и Максим — приглашение на свадьбу',
-    description: 'Приглашение на свадьбу Алины и Максима: программа дня, место и дресс-код.',
+    title: 'Анна и Михаил — приглашение на свадьбу',
+    description: 'Приглашение на свадьбу Анны и Михаила: программа дня, место и дресс-код.',
   },
   languageLabel: 'Язык',
   nav: {
@@ -17,8 +17,8 @@ export const ru: SiteContent = {
   },
   welcome: {
     eyebrow: 'UN GIORNO SPECIALE',
-    nameFirst: 'Алина',
-    nameSecond: 'и Максим',
+    nameFirst: 'Анна',
+    nameSecond: 'и Михаил',
     taglineFirst: 'Одно лето. Одна любовь.',
     taglineSecond: 'И вы рядом.',
   },
@@ -68,16 +68,16 @@ export const ru: SiteContent = {
   location: {
     eyebrow: '02 / IL LUOGO',
     title: 'Место проведения',
-    subtitle: 'Церковь на берегу озера, летний вечер и самый длинный ужин',
+    subtitle: 'Церковь на берегу Севана, летний вечер и самый длинный ужин',
     venue: {
       before: 'Встречаемся в ',
-      link: 'Lago Garden Resort',
+      link: 'Garden Inn Resort Sevan',
       after:
         ', затем отправляемся в церковь для церемонии и возвращаемся в гостиницу для совместного празднования',
     },
     routes: [
       'Как добраться, если вы присоединитесь сами',
-      'Если вы выезжаете из Вероны, трансфер отправляется в 14:30',
+      'Если вы выезжаете из Еревана, трансфер отправляется в 14:30',
     ],
     routeButton: 'Построить маршрут',
   },
@@ -98,7 +98,7 @@ export const ru: SiteContent = {
     tagline: 'Ci vediamo',
     taglineSecond: 'alla nostra festa!',
     signoffFirst: 'С любовью,',
-    signoffSecond: 'Алина и Максим',
+    signoffSecond: 'Анна и Михаил',
     brand: 'LA DOLCE VITA',
   },
 };

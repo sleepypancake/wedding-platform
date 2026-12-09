@@ -14,7 +14,7 @@ describe('SitePage', () => {
     const ru = contentFor('ru');
     render(<SitePage locale="ru" />);
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Алина и Максим' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Анна и Михаил' })).toBeInTheDocument();
     for (const title of [ru.schedule.title, ru.location.title, ru.dressCode.title]) {
       expect(screen.getByRole('heading', { level: 2, name: title })).toBeInTheDocument();
     }
@@ -47,9 +47,9 @@ describe('SitePage', () => {
 
   it('первый экран: дата в <time>, обратный отсчёт появляется после загрузки', () => {
     render(<SitePage locale="en" />);
-    const date = screen.getByText('12  /  06  /  2027', { normalizer: (text) => text });
+    const date = screen.getByText('02  /  06  /  2027', { normalizer: (text) => text });
     expect(date.tagName).toBe('TIME');
-    expect(date).toHaveAttribute('datetime', '2027-06-12T16:00:00+04:00');
+    expect(date).toHaveAttribute('datetime', '2027-06-02T16:00:00+04:00');
   });
 
   it('якорные ссылки меню ведут на существующие разделы', () => {
@@ -110,7 +110,7 @@ describe('Location', () => {
     render(<Location content={content} />);
     expect(screen.getByRole('link', { name: content.location.venue.link })).toHaveAttribute(
       'href',
-      expect.stringContaining('example.test'),
+      expect.stringContaining('yandex.com/maps'),
     );
     expect(screen.queryByText(/остановиться/i)).toBeNull();
   });

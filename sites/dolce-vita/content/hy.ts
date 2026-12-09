@@ -1,11 +1,11 @@
 import type { SiteContent } from './types';
 
 // ЧЕРНОВОЙ перевод: армянский текст ждёт проверки человеком, знающим язык (ADR-04).
-// Тексты вымышленные (пара Ալինա и Մաքսիմ, площадка «Վիլլա Լագո»).
+// Тексты из макета Figma (пара «Анна и Михаил», Севан) — по решению владелицы 2026-12-09.
 export const hy: SiteContent = {
   meta: {
-    title: 'Ալինա և Մաքսիմ — հարսանեկան հրավեր',
-    description: 'Ալինայի և Մաքսիմի հարսանեկան հրավերը՝ օրվա ծրագիրը, վայրը և հագուստի կոդը։',
+    title: 'Աննա և Միխայիլ — հարսանեկան հրավեր',
+    description: 'Աննայի և Միխայիլի հարսանեկան հրավերը՝ օրվա ծրագիրը, վայրը և հագուստի կոդը։',
   },
   languageLabel: 'Լեզու',
   nav: {
@@ -18,8 +18,8 @@ export const hy: SiteContent = {
   },
   welcome: {
     eyebrow: 'UN GIORNO SPECIALE',
-    nameFirst: 'Ալինա',
-    nameSecond: 'և Մաքսիմ',
+    nameFirst: 'Աննա',
+    nameSecond: 'և Միխայիլ',
     taglineFirst: 'Մեկ ամառ։ Մեկ սեր։',
     taglineSecond: 'Եվ դուք՝ մեզ հետ։',
   },
@@ -69,16 +69,16 @@ export const hy: SiteContent = {
   location: {
     eyebrow: '02 / IL LUOGO',
     title: 'Տոնի վայրը',
-    subtitle: 'Եկեղեցի լճի ափին, ամառային երեկո և ամենաերկար ընթրիքը',
+    subtitle: 'Եկեղեցի Սևանի ափին, ամառային երեկո և ամենաերկար ընթրիքը',
     venue: {
       before: 'Հանդիպում ենք ',
-      link: 'Lago Garden Resort',
+      link: 'Garden Inn Resort Sevan',
       after:
         ', այնուհետև մեկնում ենք եկեղեցի արարողության համար և վերադառնում հյուրանոց՝ միասին տոնելու։',
     },
     routes: [
       'Ինչպես հասնել, եթե գալիս եք ինքնուրույն',
-      'Եթե մեկնում եք Վերոնայից, տրանսֆերը մեկնում է 14:30-ին',
+      'Եթե մեկնում եք Երևանից, տրանսֆերը մեկնում է 14:30-ին',
     ],
     routeButton: 'Կառուցել երթուղի',
   },
@@ -99,7 +99,7 @@ export const hy: SiteContent = {
     tagline: 'Ci vediamo',
     taglineSecond: 'alla nostra festa!',
     signoffFirst: 'Սիրով՝',
-    signoffSecond: 'Ալինա և Մաքսիմ',
+    signoffSecond: 'Աննա և Միխայիլ',
     brand: 'LA DOLCE VITA',
   },
 };

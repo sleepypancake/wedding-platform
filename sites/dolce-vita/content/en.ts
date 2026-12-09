@@ -1,11 +1,11 @@
 import type { SiteContent } from './types';
 
-// Тексты вымышленные (пара «Алина и Максим» — Alina and Maxim, площадка «Вилла Лаго»).
+// Тексты из макета Figma (пара «Анна и Михаил», Севан) — по решению владелицы 2026-12-09.
 export const en: SiteContent = {
   meta: {
-    title: 'Alina & Maxim — wedding invitation',
+    title: 'Anna & Mikhail — wedding invitation',
     description:
-      "Alina and Maxim's wedding invitation: the schedule, the place and the dress code.",
+      "Anna and Mikhail's wedding invitation: the schedule, the place and the dress code.",
   },
   languageLabel: 'Language',
   nav: {
@@ -18,8 +18,8 @@ export const en: SiteContent = {
   },
   welcome: {
     eyebrow: 'UN GIORNO SPECIALE',
-    nameFirst: 'Alina',
-    nameSecond: '& Maxim',
+    nameFirst: 'Anna',
+    nameSecond: '& Mikhail',
     taglineFirst: 'One summer. One love.',
     taglineSecond: 'And you by our side.',
   },
@@ -69,16 +69,16 @@ export const en: SiteContent = {
   location: {
     eyebrow: '02 / IL LUOGO',
     title: 'The venue',
-    subtitle: 'A church on the lake shore, a summer evening and the longest dinner',
+    subtitle: 'A church on the shore of Lake Sevan, a summer evening and the longest dinner',
     venue: {
       before: 'We meet at ',
-      link: 'Lago Garden Resort',
+      link: 'Garden Inn Resort Sevan',
       after:
         ', then head to the church for the ceremony and return to the hotel to celebrate together',
     },
     routes: [
       'How to get there if you join on your own',
-      'If you leave from Verona, the transfer departs at 14:30',
+      'If you leave from Yerevan, the transfer departs at 14:30',
     ],
     routeButton: 'Get directions',
   },
@@ -99,7 +99,7 @@ export const en: SiteContent = {
     tagline: 'Ci vediamo',
     taglineSecond: 'alla nostra festa!',
     signoffFirst: 'With love,',
-    signoffSecond: 'Alina & Maxim',
+    signoffSecond: 'Anna & Mikhail',
     brand: 'LA DOLCE VITA',
   },
 };
