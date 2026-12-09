@@ -39,3 +39,186 @@ footer {
   padding: 2rem 1rem;
   font-size: 0.875rem;
 }
+
+/* ---- страница приглашения ---- */
+
+.invite {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem 1rem 4rem;
+  text-align: left;
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+.invite h1 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: clamp(1.75rem, 6vw, 2.5rem);
+  font-weight: normal;
+}
+
+.invite h2 {
+  margin: 2rem 0 0.75rem;
+  font-size: 1.375rem;
+  font-weight: normal;
+}
+
+.invite :focus-visible {
+  outline: 3px solid #8a5a2b;
+  outline-offset: 2px;
+}
+
+.invite [tabindex='-1']:focus {
+  outline: none;
+}
+
+.invite-languages {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.invite-languages button,
+.invite-link {
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 1px solid transparent;
+  background: none;
+  color: #6b4220;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.invite-languages button[aria-pressed='true'] {
+  border-color: #6b4220;
+  text-decoration: none;
+}
+
+.invite-card {
+  padding: 3rem 0;
+  text-align: center;
+}
+
+.invite-button {
+  min-height: 3rem;
+  padding: 0 1.75rem;
+  border: 0;
+  border-radius: 0.25rem;
+  background: #6b4220;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.invite-button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.invite-form fieldset,
+.invite-saved {
+  margin: 0 0 1.25rem;
+  padding: 1rem;
+  border: 1px solid #d8cfc4;
+  border-radius: 0.25rem;
+}
+
+.invite-form legend {
+  padding: 0 0.25rem;
+  font-weight: bold;
+}
+
+.invite-choice {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+
+.invite-choice input {
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: none;
+  accent-color: #6b4220;
+}
+
+.invite-field {
+  margin: 0 0 1.25rem;
+}
+
+.invite-field label {
+  display: block;
+  margin-bottom: 0.375rem;
+}
+
+.invite-form input[type='text'],
+.invite-form textarea {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #8c8176;
+  border-radius: 0.25rem;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+.invite-form [aria-invalid='true'] {
+  border-color: #a4262c;
+}
+
+.invite-sub,
+.invite-hint {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: normal;
+  color: #5c534b;
+}
+
+.invite-hint {
+  display: inline;
+}
+
+.invite-error,
+.invite-summary {
+  color: #a4262c;
+}
+
+.invite-summary {
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid #a4262c;
+  border-radius: 0.25rem;
+}
+
+.invite-summary[hidden] {
+  display: none;
+}
+
+.invite-plus-one {
+  margin-top: 0.5rem;
+}
+
+.invite-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.invite-saved ul {
+  padding-left: 1.25rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .invite-button {
+    transition: background-color 0.15s;
+  }
+
+  .invite-button:hover:not(:disabled) {
+    background: #54331a;
+  }
+}
