@@ -5,8 +5,8 @@ import { LOCALE_LABELS } from '@/content';
 import { siteConfig, type SiteLocale } from '@/site.config';
 
 // Переключатель языка — обычные ссылки: работают без JavaScript и открываются в новой вкладке;
-// по нажатию выбор запоминается на устройстве (ADR-04). На телефоне — столбик RU / EN / HY
-// у левого края, на компьютере — полные названия справа.
+// по нажатию выбор запоминается на устройстве (ADR-04). На телефоне — строка RU · EN · HY
+// в левом верхнем углу, на компьютере — полные названия справа.
 export function LanguageSwitcher({ current, label }: { current: SiteLocale; label: string }) {
   return (
     <nav className="langs" aria-label={label}>

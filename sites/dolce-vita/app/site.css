@@ -168,10 +168,15 @@ html {
   display: none;
 }
 
+/* на телефоне: одна строка RU · EN · HY в левом верхнем углу на полупрозрачной подложке, чтобы
+   читалось поверх рисунка */
 .langs {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  display: inline-flex;
+  align-items: center;
+  padding-inline: 0.25rem;
+  border-radius: 1.375rem;
+  background: rgb(255 255 255 / 0.62);
+  backdrop-filter: blur(6px);
 }
 
 /* на телефоне: короткая запись, полное название — только для программ чтения */
@@ -674,8 +679,10 @@ a.route:hover {
   }
 
   .langs {
-    flex-direction: row;
-    align-items: center;
+    padding-inline: 0;
+    border-radius: 0;
+    background: none;
+    backdrop-filter: none;
   }
 
   .lang-full {
