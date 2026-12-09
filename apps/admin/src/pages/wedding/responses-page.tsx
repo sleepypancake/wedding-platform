@@ -3,15 +3,19 @@ import { getResponsesOptions, getWeddingOptions } from '@wedding/api-client/reac
 import type { HouseholdResponse, ResponsesOverview } from '@wedding/contracts';
 import { useState } from 'react';
 import { apiClient } from '@/api';
+import { ExportDialog } from '@/components/export-dialog';
 import { NativeSelectField } from '@/components/fields';
 import { QueryState } from '@/components/query-state';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { formatDateTime } from '@/lib/event-date';
+import { buildResponsesFile } from '@/lib/export/responses';
 import { INVITATION_STATUS_NAMES } from '@/lib/invitations';
 import {
   RESPONSE_FILTERS,
   formatAnswer,
   matchesFilter,
+  summaryItems,
   textOf,
   type ResponseFilter,
 } from '@/lib/responses';
@@ -43,6 +47,7 @@ function Responses() {
                 <p>Приглашений пока нет. Создайте их на вкладке «Приглашения»</p>
               ) : (
                 <>
+                  <ExportButton overview={overview} languages={languages} />
                   <Summary summary={overview.summary} />
                   <NativeSelectField
                     label="Показать"
@@ -66,14 +71,39 @@ function Responses() {
   );
 }
 
+function ExportButton({
+  overview,
+  languages,
+}: {
+  overview: ResponsesOverview;
+  languages: string[];
+}) {
+  const { wedding } = useWedding();
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <div>
+        <Button variant="outline" onClick={() => setOpen(true)}>
+          Выгрузить
+        </Button>
+      </div>
+      {open && (
+        <ExportDialog
+          title="Выгрузить ответы"
+          kind="Ответы"
+          weddingName={wedding.name}
+          note="имена, ответы и заметки"
+          build={(format) => buildResponsesFile(overview, languages, format)}
+          onClose={() => setOpen(false)}
+        />
+      )}
+    </>
+  );
+}
+
 function Summary({ summary }: { summary: ResponsesOverview['summary'] }) {
-  const items = [
-    ['Приглашено гостей', summary.invitedGuests],
-    ['Придут', summary.acceptedGuests],
-    ['Не придут', summary.declinedGuests],
-    ['Не ответили', summary.noResponseGuests],
-    ['Придут с «+1»', summary.plusOnes],
-  ] as const;
+  const items = summaryItems(summary);
 
   return (
     <dl aria-label="Сводка" className="grid grid-cols-2 gap-3 sm:grid-cols-5">

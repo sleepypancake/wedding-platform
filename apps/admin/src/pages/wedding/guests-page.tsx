@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { listHouseholdsOptions } from '@wedding/api-client/react-query';
-import type { Guest, Household } from '@wedding/contracts';
+import { isSolo, type Guest, type Household } from '@wedding/contracts';
 import { useState } from 'react';
 import { apiClient } from '@/api';
 import { TextField } from '@/components/fields';
@@ -8,8 +8,11 @@ import { QueryState } from '@/components/query-state';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table';
-import { countGuests, guestName, searchHouseholds, isSolo, soloNotes } from '@/lib/guest-list';
+import { countGuests, guestName, searchHouseholds, soloNotes } from '@/lib/guest-list';
 import { GuestDialogs, type GuestDialog } from '@/pages/wedding/guest-dialogs';
+import { ExportDialog } from '@/components/export-dialog';
+import { buildGuestsFile } from '@/lib/export/guests';
+import { ImportDialog } from '@/pages/wedding/import-dialog';
 import { useWedding } from '@/pages/wedding/wedding-context';
 
 export function GuestsPage() {
@@ -22,6 +25,8 @@ function Guests() {
   const { wedding, can } = useWedding();
   const [search, setSearch] = useState('');
   const [dialog, setDialog] = useState<GuestDialog | null>(null);
+  const [importing, setImporting] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const query = useQuery(
     listHouseholdsOptions({ client: apiClient, path: { weddingId: wedding.id } }),
   );
@@ -33,12 +38,24 @@ function Guests() {
         <h2 id="guests-title" className="text-lg font-medium">
           Гости
         </h2>
-        {canEdit && query.data && (
+        {query.data && (
           <div className="flex flex-wrap gap-2">
-            <Button onClick={() => setDialog({ kind: 'add-guest' })}>Добавить гостя</Button>
-            <Button variant="outline" onClick={() => setDialog({ kind: 'add-household' })}>
-              Добавить семью
-            </Button>
+            {canEdit && (
+              <>
+                <Button onClick={() => setDialog({ kind: 'add-guest' })}>Добавить гостя</Button>
+                <Button variant="outline" onClick={() => setDialog({ kind: 'add-household' })}>
+                  Добавить семью
+                </Button>
+                <Button variant="outline" onClick={() => setImporting(true)}>
+                  Импорт
+                </Button>
+              </>
+            )}
+            {query.data.length > 0 && (
+              <Button variant="outline" onClick={() => setExporting(true)}>
+                Выгрузить
+              </Button>
+            )}
           </div>
         )}
       </div>
@@ -82,6 +99,17 @@ function Guests() {
           );
         }}
       </QueryState>
+      {importing && <ImportDialog onClose={() => setImporting(false)} />}
+      {exporting && query.data && (
+        <ExportDialog
+          title="Выгрузить гостей"
+          kind="Гости"
+          weddingName={wedding.name}
+          note="имена, контакты и заметки"
+          build={(format) => buildGuestsFile(query.data, format)}
+          onClose={() => setExporting(false)}
+        />
+      )}
       {dialog && (
         <GuestDialogs
           dialog={dialog}

@@ -3,6 +3,7 @@ import type {
   GuestQuestion,
   HouseholdResponse,
   QuestionType,
+  ResponseSummary,
 } from '@wedding/contracts';
 
 // Текст на языке свадьбы: первый язык списка, у которого он есть, иначе любой имеющийся
@@ -69,3 +70,13 @@ export function matchesFilter(household: HouseholdResponse, filter: ResponseFilt
       return responded && !coming;
   }
 }
+
+// Сводка в виде «название — число»: одна и та же на странице и в выгрузке
+export const summaryItems = (summary: ResponseSummary) =>
+  [
+    ['Приглашено гостей', summary.invitedGuests],
+    ['Придут', summary.acceptedGuests],
+    ['Не придут', summary.declinedGuests],
+    ['Не ответили', summary.noResponseGuests],
+    ['Придут с «+1»', summary.plusOnes],
+  ] as const;

@@ -26,8 +26,8 @@ category: quickstart
 Wedding Platform — сайты-приглашения на свадьбу: общий API (NestJS, PostgreSQL)
 и админка (React + Vite), у каждой свадьбы — свой фронтенд на Next.js.
 Есть вход в админку ([[auth]]), права на свадьбу ([[wedding-access]]), свадьбы
-([[weddings]]), участники ([[wedding-members]]), гости ([[guests]]), приглашения
-([[invitations]]), ответы гостей ([[rsvp]]), анкета ([[rsvp-questions]]), галерея
+([[weddings]]), участники ([[wedding-members]]), гости с импортом и выгрузкой ([[guests]]), приглашения
+([[invitations]]), ответы гостей и их выгрузка ([[rsvp]]), анкета ([[rsvp-questions]]), галерея
 ([[gallery]]), фото от гостей ([[gallery-guest-uploads]]) и [[health]].
 Сайта (страниц, контента) в API пока нет.
 

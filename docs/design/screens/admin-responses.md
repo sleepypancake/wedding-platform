@@ -4,7 +4,7 @@ category: screen
 status: draft
 platforms: [web]
 code:
-  web: "apps/admin/src/pages/wedding/responses-page.tsx, apps/admin/src/lib/responses.ts"
+  web: "apps/admin/src/pages/wedding/responses-page.tsx, apps/admin/src/lib/responses.ts, apps/admin/src/components/export-dialog.tsx"
 tokens: [background, foreground, card, card-foreground, primary, primary-foreground, muted, muted-foreground, destructive, popover, popover-foreground, border, input, ring, radius]
 a11y: not verified
 updated: "2026-12-09"
@@ -39,13 +39,15 @@ updated: "2026-12-09"
 | Сводка | да | приглашено, придут, не придут, не ответили, с «+1» |
 | Фильтр | да | все, ответили, не ответили, придёт хотя бы один, никто не придёт |
 | Фильтр без результата | да | «Таких семей нет» |
+| Выгрузка | да | окно с форматом файла, напоминание о личных данных |
 | Гость не ответил | да | «не ответил» |
 | Состав изменился | да | пояснение со ссылкой на вкладку «Приглашения» |
 | Вопрос выключен | да | ответ виден с пометкой «(вопрос выключен)» |
 
 ## Действия
 
-- Только чтение: выбор фильтра «Показать».
+- Выбор фильтра «Показать».
+- «Выгрузить» над сводкой — скачать ответы в XLSX или CSV ([[admin-guests-export]]); кнопки нет, пока приглашений нет.
 
 ## Компоненты
 
@@ -53,6 +55,7 @@ updated: "2026-12-09"
 |---|---|---|
 | Card | семья | `apps/admin/src/components/ui/card.tsx` |
 | `select` браузера | фильтр | `apps/admin/src/components/fields.tsx` |
+| ExportDialog | выгрузка ответов | [[admin-guests-export]] |
 
 ## Контент
 
@@ -83,4 +86,4 @@ updated: "2026-12-09"
 
 ## Связи
 
-- [[admin-invitations]], [[admin-questions]], [[rsvp]]
+- [[admin-invitations]], [[admin-questions]], [[admin-guests-export]], [[rsvp]]

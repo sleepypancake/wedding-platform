@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test, type Browser, type Locator, type Page } from '@playwright/test';
 import { ADMIN_URL, SITE_URL } from '../playwright.config';
 import { ADMIN_EMAIL, INVITE_WEDDING, PASSWORD } from './accounts';
@@ -189,6 +190,21 @@ test('пара создаёт приглашение → гость отвеча
     family.getByText('Что вы пьёте? — Мария').locator('xpath=following-sibling::dd'),
   ).toHaveText('Сок');
   await expect(admin.getByLabel('Сводка')).toContainText('Придут');
+
+  // выгрузка ответов: ответы гостей в файле, ссылок и токенов приглашений нет
+  const answersDownload = admin.waitForEvent('download');
+  await button(admin, 'Выгрузить').click();
+  await dialog(admin).getByRole('radio', { name: /CSV/ }).check();
+  await dialog(admin).getByRole('button', { name: 'Скачать', exact: true }).click();
+  const answersFile = await answersDownload;
+  expect(answersFile.suggestedFilename()).toMatch(/Ответы — \d{4}-\d{2}-\d{2}\.csv$/);
+  const answersCsv = readFileSync(await answersFile.path(), 'utf8');
+  expect(answersCsv).toMatch(/Ивановы;Иван[^;]*;[^;]*;придёт/);
+  expect(answersCsv).toMatch(/Ивановы;Мария[^;]*;[^;]*;придёт/);
+  expect(answersCsv).toContain('Вино');
+  expect(answersCsv).toContain('Сок');
+  expect(answersCsv).not.toContain(token);
+  expect(answersCsv).not.toContain('http');
   await admin.getByLabel('Показать').selectOption('pending');
   await expect(admin.getByRole('heading', { name: 'Smith' })).toBeVisible();
   await expect(admin.getByRole('heading', { name: 'Ивановы' })).toHaveCount(0);

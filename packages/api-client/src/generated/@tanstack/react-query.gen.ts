@@ -3,8 +3,8 @@
 import { type DefaultError, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen.js';
-import { acceptLink, addMember, createAlbum, createGuest, createHousehold, createInvitations, createMemberLink, createQuestion, createWedding, deleteAlbum, deleteGuest, deleteGuestUpload, deleteHousehold, deletePhoto, deleteQuestion, downloadPhotoOriginal, getAlbumPhotos, getGuestGallery, getGuestInvitation, getHealth, getInvitationLink, getMe, getPublicGallery, getResponses, getWedding, getWeddingModule, listAlbumPhotos, listAlbums, listGuestUploads, listHouseholds, listInvitationLinks, listInvitations, listMembers, listPhotos, listQuestions, login, logout, markInvitationSent, type Options, removeMember, reorderAlbums, reorderQuestions, restoreInvitation, revokeInvitation, rotateInvitation, submitGuestRsvp, unlockAlbum, updateAlbum, updateGuest, updateHousehold, updateInvitation, updateMember, updatePhoto, updateQuestion, updateWedding, updateWeddingManagement, updateWeddingModule, uploadGuestPhoto, uploadPhoto } from '../sdk.gen.js';
-import type { AcceptLinkData, AcceptLinkResponse, AddMemberData, AddMemberResponse, CreateAlbumData, CreateAlbumResponse, CreateGuestData, CreateGuestResponse, CreateHouseholdData, CreateHouseholdResponse, CreateInvitationsData, CreateInvitationsResponse, CreateMemberLinkData, CreateMemberLinkResponse, CreateQuestionData, CreateQuestionResponse, CreateWeddingData, CreateWeddingResponse, DeleteAlbumData, DeleteAlbumResponse, DeleteGuestData, DeleteGuestResponse, DeleteGuestUploadData, DeleteGuestUploadResponse, DeleteHouseholdData, DeleteHouseholdResponse, DeletePhotoData, DeletePhotoResponse, DeleteQuestionData, DeleteQuestionResponse, DownloadPhotoOriginalData, GetAlbumPhotosData, GetAlbumPhotosResponse, GetGuestGalleryData, GetGuestGalleryResponse, GetGuestInvitationData, GetGuestInvitationResponse, GetHealthData, GetHealthResponse, GetInvitationLinkData, GetInvitationLinkResponse, GetMeData, GetMeResponse, GetPublicGalleryData, GetPublicGalleryResponse, GetResponsesData, GetResponsesResponse, GetWeddingData, GetWeddingModuleData, GetWeddingModuleResponse, GetWeddingResponse, ListAlbumPhotosData, ListAlbumPhotosResponse, ListAlbumsData, ListAlbumsResponse, ListGuestUploadsData, ListGuestUploadsResponse, ListHouseholdsData, ListHouseholdsResponse, ListInvitationLinksData, ListInvitationLinksResponse, ListInvitationsData, ListInvitationsResponse, ListMembersData, ListMembersResponse, ListPhotosData, ListPhotosResponse, ListQuestionsData, ListQuestionsResponse, LoginData, LoginResponse, LogoutData, LogoutResponse, MarkInvitationSentData, MarkInvitationSentResponse, RemoveMemberData, RemoveMemberResponse, ReorderAlbumsData, ReorderAlbumsResponse, ReorderQuestionsData, ReorderQuestionsResponse, RestoreInvitationData, RestoreInvitationResponse, RevokeInvitationData, RevokeInvitationResponse, RotateInvitationData, RotateInvitationResponse, SubmitGuestRsvpData, SubmitGuestRsvpResponse, UnlockAlbumData, UnlockAlbumResponse, UpdateAlbumData, UpdateAlbumResponse, UpdateGuestData, UpdateGuestResponse, UpdateHouseholdData, UpdateHouseholdResponse, UpdateInvitationData, UpdateInvitationResponse, UpdateMemberData, UpdateMemberResponse, UpdatePhotoData, UpdatePhotoResponse, UpdateQuestionData, UpdateQuestionResponse, UpdateWeddingData, UpdateWeddingManagementData, UpdateWeddingManagementResponse, UpdateWeddingModuleData, UpdateWeddingModuleResponse, UpdateWeddingResponse, UploadGuestPhotoData, UploadGuestPhotoResponse, UploadPhotoData, UploadPhotoResponse } from '../types.gen.js';
+import { acceptLink, addMember, applyGuestImport, createAlbum, createGuest, createHousehold, createInvitations, createMemberLink, createQuestion, createWedding, deleteAlbum, deleteGuest, deleteGuestUpload, deleteHousehold, deletePhoto, deleteQuestion, downloadPhotoOriginal, getAlbumPhotos, getGuestGallery, getGuestInvitation, getHealth, getInvitationLink, getMe, getPublicGallery, getResponses, getWedding, getWeddingModule, listAlbumPhotos, listAlbums, listGuestUploads, listHouseholds, listInvitationLinks, listInvitations, listMembers, listPhotos, listQuestions, login, logout, markInvitationSent, type Options, previewGuestImport, removeMember, reorderAlbums, reorderQuestions, restoreInvitation, revokeInvitation, rotateInvitation, submitGuestRsvp, unlockAlbum, updateAlbum, updateGuest, updateHousehold, updateInvitation, updateMember, updatePhoto, updateQuestion, updateWedding, updateWeddingManagement, updateWeddingModule, uploadGuestPhoto, uploadPhoto } from '../sdk.gen.js';
+import type { AcceptLinkData, AcceptLinkResponse, AddMemberData, AddMemberResponse, ApplyGuestImportData, ApplyGuestImportResponse, CreateAlbumData, CreateAlbumResponse, CreateGuestData, CreateGuestResponse, CreateHouseholdData, CreateHouseholdResponse, CreateInvitationsData, CreateInvitationsResponse, CreateMemberLinkData, CreateMemberLinkResponse, CreateQuestionData, CreateQuestionResponse, CreateWeddingData, CreateWeddingResponse, DeleteAlbumData, DeleteAlbumResponse, DeleteGuestData, DeleteGuestResponse, DeleteGuestUploadData, DeleteGuestUploadResponse, DeleteHouseholdData, DeleteHouseholdResponse, DeletePhotoData, DeletePhotoResponse, DeleteQuestionData, DeleteQuestionResponse, DownloadPhotoOriginalData, GetAlbumPhotosData, GetAlbumPhotosResponse, GetGuestGalleryData, GetGuestGalleryResponse, GetGuestInvitationData, GetGuestInvitationResponse, GetHealthData, GetHealthResponse, GetInvitationLinkData, GetInvitationLinkResponse, GetMeData, GetMeResponse, GetPublicGalleryData, GetPublicGalleryResponse, GetResponsesData, GetResponsesResponse, GetWeddingData, GetWeddingModuleData, GetWeddingModuleResponse, GetWeddingResponse, ListAlbumPhotosData, ListAlbumPhotosResponse, ListAlbumsData, ListAlbumsResponse, ListGuestUploadsData, ListGuestUploadsResponse, ListHouseholdsData, ListHouseholdsResponse, ListInvitationLinksData, ListInvitationLinksResponse, ListInvitationsData, ListInvitationsResponse, ListMembersData, ListMembersResponse, ListPhotosData, ListPhotosResponse, ListQuestionsData, ListQuestionsResponse, LoginData, LoginResponse, LogoutData, LogoutResponse, MarkInvitationSentData, MarkInvitationSentResponse, PreviewGuestImportData, PreviewGuestImportResponse, RemoveMemberData, RemoveMemberResponse, ReorderAlbumsData, ReorderAlbumsResponse, ReorderQuestionsData, ReorderQuestionsResponse, RestoreInvitationData, RestoreInvitationResponse, RevokeInvitationData, RevokeInvitationResponse, RotateInvitationData, RotateInvitationResponse, SubmitGuestRsvpData, SubmitGuestRsvpResponse, UnlockAlbumData, UnlockAlbumResponse, UpdateAlbumData, UpdateAlbumResponse, UpdateGuestData, UpdateGuestResponse, UpdateHouseholdData, UpdateHouseholdResponse, UpdateInvitationData, UpdateInvitationResponse, UpdateMemberData, UpdateMemberResponse, UpdatePhotoData, UpdatePhotoResponse, UpdateQuestionData, UpdateQuestionResponse, UpdateWeddingData, UpdateWeddingManagementData, UpdateWeddingManagementResponse, UpdateWeddingModuleData, UpdateWeddingModuleResponse, UpdateWeddingResponse, UploadGuestPhotoData, UploadGuestPhotoResponse, UploadPhotoData, UploadPhotoResponse } from '../types.gen.js';
 
 /**
  * Вход по email и паролю
@@ -391,6 +391,40 @@ export const updateGuestMutation = (options?: Partial<Options<UpdateGuestData>>)
     const mutationOptions: UseMutationOptions<UpdateGuestResponse, DefaultError, Options<UpdateGuestData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await updateGuest({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Проверить строки импорта: что добавится, что повтор, что с ошибкой. Ничего не пишет
+ */
+export const previewGuestImportMutation = (options?: Partial<Options<PreviewGuestImportData>>): UseMutationOptions<PreviewGuestImportResponse, DefaultError, Options<PreviewGuestImportData>> => {
+    const mutationOptions: UseMutationOptions<PreviewGuestImportResponse, DefaultError, Options<PreviewGuestImportData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await previewGuestImport({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Добавить гостей из строк импорта. Всё проверяется заново; если добавится не то, что показал предпросмотр, ничего не записывается
+ */
+export const applyGuestImportMutation = (options?: Partial<Options<ApplyGuestImportData>>): UseMutationOptions<ApplyGuestImportResponse, DefaultError, Options<ApplyGuestImportData>> => {
+    const mutationOptions: UseMutationOptions<ApplyGuestImportResponse, DefaultError, Options<ApplyGuestImportData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await applyGuestImport({
                 ...options,
                 ...fnOptions,
                 throwOnError: true

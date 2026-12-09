@@ -4,7 +4,7 @@ category: screen
 status: draft
 platforms: [web]
 code:
-  web: "apps/admin/src/pages/wedding/guests-page.tsx, apps/admin/src/pages/wedding/guest-dialogs.tsx"
+  web: "apps/admin/src/pages/wedding/guests-page.tsx, apps/admin/src/pages/wedding/guest-dialogs.tsx, apps/admin/src/pages/wedding/import-dialog.tsx, apps/admin/src/components/export-dialog.tsx"
 tokens: [background, foreground, card, card-foreground, primary, primary-foreground, muted, muted-foreground, destructive, popover, popover-foreground, accent, accent-foreground, border, input, ring, radius]
 a11y: not verified
 updated: "2026-12-09"
@@ -36,7 +36,7 @@ updated: "2026-12-09"
 | Empty | да | «Гостей пока нет» и кнопки добавления |
 | Ошибка | да | «API недоступен», «Повторить» |
 | Нет права `guests.view` | да | «Нет доступа» |
-| Нет права `guests.edit` | да | список без кнопок |
+| Нет права `guests.edit` | да | список без кнопок, без «Добавить» и «Импорт»; «Выгрузить» остаётся |
 | Список | да | «Гостей: N, из них детей: M. Семей: K», если есть одиночные — «Отдельных гостей: S» |
 | Поиск без результата | да | «Никого не нашлось» |
 | Семья без гостей | да | «В семье нет гостей» |
@@ -49,6 +49,7 @@ updated: "2026-12-09"
 
 ## Действия
 
+- «Импорт» — окно загрузки из Excel или CSV: [[admin-guests-import]]. «Выгрузить» — скачать список: [[admin-guests-export]]; кнопки нет, пока гостей нет.
 - «Добавить гостя» — один человек; семья с его именем заводится сама.
 - «Добавить семью» — сначала люди (два пустых места, «Ещё человек» и «Убрать»), затем название,
   телефон, email, заметка. Пустые места пропускаются; без названия оно составляется из имён.
@@ -69,6 +70,7 @@ updated: "2026-12-09"
 | Table | гости семьи | `apps/admin/src/components/ui/table.tsx` |
 | Dialog | формы и подтверждения | `apps/admin/src/components/dialogs.tsx` |
 | Select | семья при переносе | `apps/admin/src/components/ui/select.tsx` |
+| ImportDialog, ExportDialog | импорт и выгрузка | [[admin-guests-import]], [[admin-guests-export]] |
 
 ## Контент
 
@@ -100,4 +102,4 @@ updated: "2026-12-09"
 
 ## Связи
 
-- [[admin-wedding]], [[guests]]
+- [[admin-wedding]], [[admin-guests-import]], [[admin-guests-export]], [[guests]]

@@ -898,6 +898,151 @@ export type UpdateGuestResponses = {
 
 export type UpdateGuestResponse = UpdateGuestResponses[keyof UpdateGuestResponses];
 
+export type PreviewGuestImportData = {
+    body: {
+        rows: Array<{
+            row: number;
+            household?: string;
+            firstName?: string;
+            lastName?: string;
+            isChild?: string;
+            plusOne?: string;
+            email?: string;
+            phone?: string;
+            locale?: string;
+            guestNotes?: string;
+            householdNotes?: string;
+        }>;
+    };
+    path: {
+        weddingId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/guests/import/preview';
+};
+
+export type PreviewGuestImportErrors = {
+    /**
+     * Строки не прошли проверку формы
+     */
+    400: unknown;
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы нет
+     */
+    404: unknown;
+};
+
+export type PreviewGuestImportResponses = {
+    /**
+     * Отчёт
+     */
+    200: {
+        rows: number;
+        newHouseholds: number;
+        newGuests: number;
+        guestsInExistingHouseholds: number;
+        duplicates: Array<{
+            row: number;
+            message: string;
+        }>;
+        errors: Array<{
+            row: number;
+            message: string;
+        }>;
+        warnings: Array<{
+            row: number;
+            message: string;
+        }>;
+        limitMessage: string | null;
+    };
+};
+
+export type PreviewGuestImportResponse = PreviewGuestImportResponses[keyof PreviewGuestImportResponses];
+
+export type ApplyGuestImportData = {
+    body: {
+        rows: Array<{
+            row: number;
+            household?: string;
+            firstName?: string;
+            lastName?: string;
+            isChild?: string;
+            plusOne?: string;
+            email?: string;
+            phone?: string;
+            locale?: string;
+            guestNotes?: string;
+            householdNotes?: string;
+        }>;
+        expected: {
+            households: number;
+            guests: number;
+        };
+    };
+    path: {
+        weddingId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/guests/import';
+};
+
+export type ApplyGuestImportErrors = {
+    /**
+     * Строки не прошли проверку формы
+     */
+    400: unknown;
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы нет
+     */
+    404: unknown;
+};
+
+export type ApplyGuestImportResponses = {
+    /**
+     * Результат и отчёт
+     */
+    200: {
+        applied: boolean;
+        report: {
+            rows: number;
+            newHouseholds: number;
+            newGuests: number;
+            guestsInExistingHouseholds: number;
+            duplicates: Array<{
+                row: number;
+                message: string;
+            }>;
+            errors: Array<{
+                row: number;
+                message: string;
+            }>;
+            warnings: Array<{
+                row: number;
+                message: string;
+            }>;
+            limitMessage: string | null;
+        };
+    };
+};
+
+export type ApplyGuestImportResponse = ApplyGuestImportResponses[keyof ApplyGuestImportResponses];
+
 export type ListAlbumsData = {
     body?: never;
     path: {

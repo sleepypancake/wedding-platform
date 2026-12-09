@@ -16,9 +16,23 @@ export async function addGuestToInvitations(
   tx: Prisma.TransactionClient,
   { weddingId, householdId, guestId }: GuestRef,
 ): Promise<void> {
+  await addGuestsToInvitations(tx, weddingId, [{ householdId, guestId }]);
+}
+
+// То же для многих гостей сразу (импорт): запросов столько же, сколько для одного
+export async function addGuestsToInvitations(
+  tx: Prisma.TransactionClient,
+  weddingId: string,
+  additions: Pick<GuestRef, 'householdId' | 'guestId'>[],
+): Promise<void> {
+  if (additions.length === 0) return;
+
   const invitations = await tx.invitation.findMany({
-    where: { weddingId, householdId },
-    select: { id: true },
+    where: {
+      weddingId,
+      householdId: { in: [...new Set(additions.map((item) => item.householdId))] },
+    },
+    select: { id: true, householdId: true },
   });
   if (invitations.length === 0) return;
 
@@ -28,12 +42,11 @@ export async function addGuestToInvitations(
     invitations.map(({ id }) => id),
   );
   await tx.invitationMember.createMany({
-    data: invitations.map(({ id }) => ({
-      weddingId,
-      householdId,
-      invitationId: id,
-      guestId,
-    })),
+    data: invitations.flatMap(({ id, householdId }) =>
+      additions
+        .filter((item) => item.householdId === householdId)
+        .map((item) => ({ weddingId, householdId, invitationId: id, guestId: item.guestId })),
+    ),
     skipDuplicates: true,
   });
   await tx.invitation.updateMany({
