@@ -2,7 +2,7 @@
 
 import { client } from './client.gen.js';
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client/index.js';
-import type { AcceptLinkData, AcceptLinkErrors, AcceptLinkResponses, AddMemberData, AddMemberErrors, AddMemberResponses, CreateGuestData, CreateGuestErrors, CreateGuestResponses, CreateHouseholdData, CreateHouseholdErrors, CreateHouseholdResponses, CreateInvitationsData, CreateInvitationsErrors, CreateInvitationsResponses, CreateMemberLinkData, CreateMemberLinkErrors, CreateMemberLinkResponses, CreateWeddingData, CreateWeddingErrors, CreateWeddingResponses, DeleteGuestData, DeleteGuestErrors, DeleteGuestResponses, DeleteHouseholdData, DeleteHouseholdErrors, DeleteHouseholdResponses, GetHealthData, GetHealthResponses, GetInvitationLinkData, GetInvitationLinkErrors, GetInvitationLinkResponses, GetMeData, GetMeErrors, GetMeResponses, GetWeddingData, GetWeddingErrors, GetWeddingResponses, ListHouseholdsData, ListHouseholdsErrors, ListHouseholdsResponses, ListInvitationLinksData, ListInvitationLinksErrors, ListInvitationLinksResponses, ListInvitationsData, ListInvitationsErrors, ListInvitationsResponses, ListMembersData, ListMembersErrors, ListMembersResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, MarkInvitationSentData, MarkInvitationSentErrors, MarkInvitationSentResponses, RemoveMemberData, RemoveMemberErrors, RemoveMemberResponses, RestoreInvitationData, RestoreInvitationErrors, RestoreInvitationResponses, RevokeInvitationData, RevokeInvitationErrors, RevokeInvitationResponses, RotateInvitationData, RotateInvitationErrors, RotateInvitationResponses, UpdateGuestData, UpdateGuestErrors, UpdateGuestResponses, UpdateHouseholdData, UpdateHouseholdErrors, UpdateHouseholdResponses, UpdateInvitationData, UpdateInvitationErrors, UpdateInvitationResponses, UpdateMemberData, UpdateMemberErrors, UpdateMemberResponses, UpdateWeddingData, UpdateWeddingErrors, UpdateWeddingManagementData, UpdateWeddingManagementErrors, UpdateWeddingManagementResponses, UpdateWeddingResponses } from './types.gen.js';
+import type { AcceptLinkData, AcceptLinkErrors, AcceptLinkResponses, AddMemberData, AddMemberErrors, AddMemberResponses, CreateGuestData, CreateGuestErrors, CreateGuestResponses, CreateHouseholdData, CreateHouseholdErrors, CreateHouseholdResponses, CreateInvitationsData, CreateInvitationsErrors, CreateInvitationsResponses, CreateMemberLinkData, CreateMemberLinkErrors, CreateMemberLinkResponses, CreateQuestionData, CreateQuestionErrors, CreateQuestionResponses, CreateWeddingData, CreateWeddingErrors, CreateWeddingResponses, DeleteGuestData, DeleteGuestErrors, DeleteGuestResponses, DeleteHouseholdData, DeleteHouseholdErrors, DeleteHouseholdResponses, DeleteQuestionData, DeleteQuestionErrors, DeleteQuestionResponses, GetGuestInvitationData, GetGuestInvitationErrors, GetGuestInvitationResponses, GetHealthData, GetHealthResponses, GetInvitationLinkData, GetInvitationLinkErrors, GetInvitationLinkResponses, GetMeData, GetMeErrors, GetMeResponses, GetResponsesData, GetResponsesErrors, GetResponsesResponses, GetWeddingData, GetWeddingErrors, GetWeddingResponses, ListHouseholdsData, ListHouseholdsErrors, ListHouseholdsResponses, ListInvitationLinksData, ListInvitationLinksErrors, ListInvitationLinksResponses, ListInvitationsData, ListInvitationsErrors, ListInvitationsResponses, ListMembersData, ListMembersErrors, ListMembersResponses, ListQuestionsData, ListQuestionsErrors, ListQuestionsResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, MarkInvitationSentData, MarkInvitationSentErrors, MarkInvitationSentResponses, RemoveMemberData, RemoveMemberErrors, RemoveMemberResponses, ReorderQuestionsData, ReorderQuestionsErrors, ReorderQuestionsResponses, RestoreInvitationData, RestoreInvitationErrors, RestoreInvitationResponses, RevokeInvitationData, RevokeInvitationErrors, RevokeInvitationResponses, RotateInvitationData, RotateInvitationErrors, RotateInvitationResponses, SubmitGuestRsvpData, SubmitGuestRsvpErrors, SubmitGuestRsvpResponses, UpdateGuestData, UpdateGuestErrors, UpdateGuestResponses, UpdateHouseholdData, UpdateHouseholdErrors, UpdateHouseholdResponses, UpdateInvitationData, UpdateInvitationErrors, UpdateInvitationResponses, UpdateMemberData, UpdateMemberErrors, UpdateMemberResponses, UpdateQuestionData, UpdateQuestionErrors, UpdateQuestionResponses, UpdateWeddingData, UpdateWeddingErrors, UpdateWeddingManagementData, UpdateWeddingManagementErrors, UpdateWeddingManagementResponses, UpdateWeddingResponses } from './types.gen.js';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -258,3 +258,71 @@ export const updateInvitation = <ThrowOnError extends boolean = false>(options: 
         ...options.headers
     }
 });
+
+/**
+ * Приглашение гостя и его ответ
+ */
+export const getGuestInvitation = <ThrowOnError extends boolean = false>(options: Options<GetGuestInvitationData, ThrowOnError>): RequestResult<GetGuestInvitationResponses, GetGuestInvitationErrors, ThrowOnError> => (options.client ?? client).get<GetGuestInvitationResponses, GetGuestInvitationErrors, ThrowOnError>({ url: '/guest/invitation', ...options });
+
+/**
+ * Отправить или изменить ответ
+ */
+export const submitGuestRsvp = <ThrowOnError extends boolean = false>(options: Options<SubmitGuestRsvpData, ThrowOnError>): RequestResult<SubmitGuestRsvpResponses, SubmitGuestRsvpErrors, ThrowOnError> => (options.client ?? client).put<SubmitGuestRsvpResponses, SubmitGuestRsvpErrors, ThrowOnError>({
+    url: '/guest/rsvp',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Вопросы анкеты по порядку
+ */
+export const listQuestions = <ThrowOnError extends boolean = false>(options: Options<ListQuestionsData, ThrowOnError>): RequestResult<ListQuestionsResponses, ListQuestionsErrors, ThrowOnError> => (options.client ?? client).get<ListQuestionsResponses, ListQuestionsErrors, ThrowOnError>({ url: '/weddings/{weddingId}/questions', ...options });
+
+/**
+ * Добавить вопрос
+ */
+export const createQuestion = <ThrowOnError extends boolean = false>(options: Options<CreateQuestionData, ThrowOnError>): RequestResult<CreateQuestionResponses, CreateQuestionErrors, ThrowOnError> => (options.client ?? client).post<CreateQuestionResponses, CreateQuestionErrors, ThrowOnError>({
+    url: '/weddings/{weddingId}/questions',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Задать порядок вопросов
+ */
+export const reorderQuestions = <ThrowOnError extends boolean = false>(options: Options<ReorderQuestionsData, ThrowOnError>): RequestResult<ReorderQuestionsResponses, ReorderQuestionsErrors, ThrowOnError> => (options.client ?? client).post<ReorderQuestionsResponses, ReorderQuestionsErrors, ThrowOnError>({
+    url: '/weddings/{weddingId}/questions/reorder',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Удалить вопрос без ответов
+ */
+export const deleteQuestion = <ThrowOnError extends boolean = false>(options: Options<DeleteQuestionData, ThrowOnError>): RequestResult<DeleteQuestionResponses, DeleteQuestionErrors, ThrowOnError> => (options.client ?? client).delete<DeleteQuestionResponses, DeleteQuestionErrors, ThrowOnError>({ url: '/weddings/{weddingId}/questions/{questionId}', ...options });
+
+/**
+ * Изменить, выключить или включить вопрос
+ */
+export const updateQuestion = <ThrowOnError extends boolean = false>(options: Options<UpdateQuestionData, ThrowOnError>): RequestResult<UpdateQuestionResponses, UpdateQuestionErrors, ThrowOnError> => (options.client ?? client).patch<UpdateQuestionResponses, UpdateQuestionErrors, ThrowOnError>({
+    url: '/weddings/{weddingId}/questions/{questionId}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Сводка и ответы гостей по семьям
+ */
+export const getResponses = <ThrowOnError extends boolean = false>(options: Options<GetResponsesData, ThrowOnError>): RequestResult<GetResponsesResponses, GetResponsesErrors, ThrowOnError> => (options.client ?? client).get<GetResponsesResponses, GetResponsesErrors, ThrowOnError>({ url: '/weddings/{weddingId}/responses', ...options });

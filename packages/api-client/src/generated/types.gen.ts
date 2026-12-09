@@ -1320,3 +1320,538 @@ export type UpdateInvitationResponses = {
 };
 
 export type UpdateInvitationResponse = UpdateInvitationResponses[keyof UpdateInvitationResponses];
+
+export type GetGuestInvitationData = {
+    body?: never;
+    headers: {
+        /**
+         * Bearer <токен приглашения>: токен берётся из ссылки гостя
+         */
+        Authorization: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/guest/invitation';
+};
+
+export type GetGuestInvitationErrors = {
+    /**
+     * Ссылка недействительна: нет, отозвана, истекла
+     */
+    404: unknown;
+    /**
+     * Слишком много запросов
+     */
+    429: unknown;
+};
+
+export type GetGuestInvitationResponses = {
+    /**
+     * Приглашение
+     */
+    200: {
+        weddingName: string;
+        householdName: string;
+        guests: Array<{
+            id: string;
+            firstName: string;
+            lastName: string | null;
+            isChild: boolean;
+            plusOneAllowed: boolean;
+        }>;
+        questions: Array<{
+            id: string;
+            type: 'TEXT' | 'TEXTAREA' | 'NUMBER' | 'BOOLEAN' | 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE';
+            scope: 'HOUSEHOLD' | 'GUEST';
+            label: {
+                [key: string]: string;
+            };
+            isRequired: boolean;
+            options: Array<{
+                value: string;
+                label: {
+                    [key: string]: string;
+                };
+            }>;
+        }>;
+        languages: Array<string>;
+        rsvpDeadline: string | null;
+        closed: boolean;
+        response: {
+            submittedAt: string;
+            guests: Array<{
+                guestId: string;
+                attendance: 'ACCEPTED' | 'DECLINED';
+                plusOne: boolean;
+                plusOneName: string | null;
+            }>;
+            answers: Array<{
+                questionId: string;
+                guestId: string | null;
+                value: string | number | boolean | Array<string>;
+            }>;
+        } | null;
+    };
+};
+
+export type GetGuestInvitationResponse = GetGuestInvitationResponses[keyof GetGuestInvitationResponses];
+
+export type SubmitGuestRsvpData = {
+    body: {
+        guests: Array<{
+            guestId: string;
+            attendance: 'ACCEPTED' | 'DECLINED';
+            plusOne?: boolean;
+            plusOneName?: '' | string | null;
+        }>;
+        answers: Array<{
+            questionId: string;
+            guestId?: string | null;
+            value: string | number | boolean | Array<string>;
+        }>;
+    };
+    headers: {
+        /**
+         * Bearer <токен приглашения>: токен берётся из ссылки гостя
+         */
+        Authorization: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/guest/rsvp';
+};
+
+export type SubmitGuestRsvpErrors = {
+    /**
+     * Ответ неполный или не подходит к анкете
+     */
+    400: unknown;
+    /**
+     * Ссылка недействительна: нет, отозвана, истекла
+     */
+    404: unknown;
+    /**
+     * Срок ответа прошёл или состав приглашения изменился
+     */
+    409: unknown;
+    /**
+     * Слишком много запросов
+     */
+    429: unknown;
+};
+
+export type SubmitGuestRsvpResponses = {
+    /**
+     * Ответ сохранён
+     */
+    200: {
+        weddingName: string;
+        householdName: string;
+        guests: Array<{
+            id: string;
+            firstName: string;
+            lastName: string | null;
+            isChild: boolean;
+            plusOneAllowed: boolean;
+        }>;
+        questions: Array<{
+            id: string;
+            type: 'TEXT' | 'TEXTAREA' | 'NUMBER' | 'BOOLEAN' | 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE';
+            scope: 'HOUSEHOLD' | 'GUEST';
+            label: {
+                [key: string]: string;
+            };
+            isRequired: boolean;
+            options: Array<{
+                value: string;
+                label: {
+                    [key: string]: string;
+                };
+            }>;
+        }>;
+        languages: Array<string>;
+        rsvpDeadline: string | null;
+        closed: boolean;
+        response: {
+            submittedAt: string;
+            guests: Array<{
+                guestId: string;
+                attendance: 'ACCEPTED' | 'DECLINED';
+                plusOne: boolean;
+                plusOneName: string | null;
+            }>;
+            answers: Array<{
+                questionId: string;
+                guestId: string | null;
+                value: string | number | boolean | Array<string>;
+            }>;
+        } | null;
+    };
+};
+
+export type SubmitGuestRsvpResponse = SubmitGuestRsvpResponses[keyof SubmitGuestRsvpResponses];
+
+export type ListQuestionsData = {
+    body?: never;
+    path: {
+        weddingId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/questions';
+};
+
+export type ListQuestionsErrors = {
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы или вопроса нет
+     */
+    404: unknown;
+};
+
+export type ListQuestionsResponses = {
+    /**
+     * Вопросы
+     */
+    200: Array<{
+        id: string;
+        type: 'TEXT' | 'TEXTAREA' | 'NUMBER' | 'BOOLEAN' | 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE';
+        scope: 'HOUSEHOLD' | 'GUEST';
+        label: {
+            [key: string]: string;
+        };
+        isRequired: boolean;
+        isActive: boolean;
+        sortOrder: number;
+        options: Array<{
+            value: string;
+            label: {
+                [key: string]: string;
+            };
+        }>;
+        hasAnswers: boolean;
+    }>;
+};
+
+export type ListQuestionsResponse = ListQuestionsResponses[keyof ListQuestionsResponses];
+
+export type CreateQuestionData = {
+    body: {
+        type: 'TEXT' | 'TEXTAREA' | 'NUMBER' | 'BOOLEAN' | 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE';
+        scope: 'HOUSEHOLD' | 'GUEST';
+        label: {
+            [key: string]: string;
+        };
+        isRequired?: boolean;
+        options?: Array<{
+            value?: string;
+            label: {
+                [key: string]: string;
+            };
+        }>;
+    };
+    path: {
+        weddingId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/questions';
+};
+
+export type CreateQuestionErrors = {
+    /**
+     * Нет текста на основном языке или нужных вариантов
+     */
+    400: unknown;
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы или вопроса нет
+     */
+    404: unknown;
+    /**
+     * Достигнут предел списка
+     */
+    409: unknown;
+};
+
+export type CreateQuestionResponses = {
+    /**
+     * Вопрос добавлен
+     */
+    201: {
+        id: string;
+        type: 'TEXT' | 'TEXTAREA' | 'NUMBER' | 'BOOLEAN' | 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE';
+        scope: 'HOUSEHOLD' | 'GUEST';
+        label: {
+            [key: string]: string;
+        };
+        isRequired: boolean;
+        isActive: boolean;
+        sortOrder: number;
+        options: Array<{
+            value: string;
+            label: {
+                [key: string]: string;
+            };
+        }>;
+        hasAnswers: boolean;
+    };
+};
+
+export type CreateQuestionResponse = CreateQuestionResponses[keyof CreateQuestionResponses];
+
+export type ReorderQuestionsData = {
+    body: {
+        questionIds: Array<string>;
+    };
+    path: {
+        weddingId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/questions/reorder';
+};
+
+export type ReorderQuestionsErrors = {
+    /**
+     * В порядке не все вопросы свадьбы
+     */
+    400: unknown;
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы или вопроса нет
+     */
+    404: unknown;
+};
+
+export type ReorderQuestionsResponses = {
+    /**
+     * Вопросы в новом порядке
+     */
+    200: Array<{
+        id: string;
+        type: 'TEXT' | 'TEXTAREA' | 'NUMBER' | 'BOOLEAN' | 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE';
+        scope: 'HOUSEHOLD' | 'GUEST';
+        label: {
+            [key: string]: string;
+        };
+        isRequired: boolean;
+        isActive: boolean;
+        sortOrder: number;
+        options: Array<{
+            value: string;
+            label: {
+                [key: string]: string;
+            };
+        }>;
+        hasAnswers: boolean;
+    }>;
+};
+
+export type ReorderQuestionsResponse = ReorderQuestionsResponses[keyof ReorderQuestionsResponses];
+
+export type DeleteQuestionData = {
+    body?: never;
+    path: {
+        weddingId: string;
+        questionId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/questions/{questionId}';
+};
+
+export type DeleteQuestionErrors = {
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы или вопроса нет
+     */
+    404: unknown;
+    /**
+     * На вопрос есть ответы: его можно только выключить
+     */
+    409: unknown;
+};
+
+export type DeleteQuestionResponses = {
+    /**
+     * Удалено
+     */
+    204: void;
+};
+
+export type DeleteQuestionResponse = DeleteQuestionResponses[keyof DeleteQuestionResponses];
+
+export type UpdateQuestionData = {
+    body: {
+        label?: {
+            [key: string]: string;
+        };
+        isRequired?: boolean;
+        isActive?: boolean;
+        options?: Array<{
+            value?: string;
+            label: {
+                [key: string]: string;
+            };
+        }>;
+    };
+    path: {
+        weddingId: string;
+        questionId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/questions/{questionId}';
+};
+
+export type UpdateQuestionErrors = {
+    /**
+     * Нет текста на основном языке или нужных вариантов
+     */
+    400: unknown;
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы или вопроса нет
+     */
+    404: unknown;
+    /**
+     * Убранный вариант уже выбрали гости
+     */
+    409: unknown;
+};
+
+export type UpdateQuestionResponses = {
+    /**
+     * Изменено
+     */
+    200: {
+        id: string;
+        type: 'TEXT' | 'TEXTAREA' | 'NUMBER' | 'BOOLEAN' | 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE';
+        scope: 'HOUSEHOLD' | 'GUEST';
+        label: {
+            [key: string]: string;
+        };
+        isRequired: boolean;
+        isActive: boolean;
+        sortOrder: number;
+        options: Array<{
+            value: string;
+            label: {
+                [key: string]: string;
+            };
+        }>;
+        hasAnswers: boolean;
+    };
+};
+
+export type UpdateQuestionResponse = UpdateQuestionResponses[keyof UpdateQuestionResponses];
+
+export type GetResponsesData = {
+    body?: never;
+    path: {
+        weddingId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/responses';
+};
+
+export type GetResponsesErrors = {
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права
+     */
+    403: unknown;
+    /**
+     * Свадьбы нет или она чужая
+     */
+    404: unknown;
+};
+
+export type GetResponsesResponses = {
+    /**
+     * Ответы
+     */
+    200: {
+        summary: {
+            invitedGuests: number;
+            acceptedGuests: number;
+            declinedGuests: number;
+            noResponseGuests: number;
+            plusOnes: number;
+        };
+        questions: Array<{
+            id: string;
+            type: 'TEXT' | 'TEXTAREA' | 'NUMBER' | 'BOOLEAN' | 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE';
+            scope: 'HOUSEHOLD' | 'GUEST';
+            label: {
+                [key: string]: string;
+            };
+            isRequired: boolean;
+            options: Array<{
+                value: string;
+                label: {
+                    [key: string]: string;
+                };
+            }>;
+            isActive: boolean;
+        }>;
+        households: Array<{
+            invitationId: string;
+            householdId: string;
+            householdName: string;
+            status: 'DRAFT' | 'SENT' | 'OPENED' | 'RESPONDED' | 'REVOKED';
+            submittedAt: string | null;
+            membersChanged: boolean;
+            guests: Array<{
+                guestId: string;
+                firstName: string;
+                lastName: string | null;
+                isChild: boolean;
+                attendance: 'ACCEPTED' | 'DECLINED';
+                plusOne: boolean;
+                plusOneName: string | null;
+            }>;
+            answers: Array<{
+                questionId: string;
+                guestId: string | null;
+                value: string | number | boolean | Array<string>;
+            }>;
+        }>;
+    };
+};
+
+export type GetResponsesResponse = GetResponsesResponses[keyof GetResponsesResponses];

@@ -214,3 +214,85 @@ describe('PATCH /weddings/:weddingId/management', () => {
     expect((await manage('admin', ours.id, { status: 'DELETED' })).status).toBe(400);
   });
 });
+
+describe('срок ответа, адрес сайта и языки', () => {
+  const manage = (who: Who, id: string, body: unknown) =>
+    send(who, `/weddings/${id}/management`, 'PATCH', body);
+
+  it('пара и организатор задают срок ответа, а null его снимает', async () => {
+    const set = await send('planner', `/weddings/${ours.id}`, 'PATCH', {
+      rsvpDeadline: '2027-05-01T21:00:00Z',
+    });
+    const renamed = await send('couple', `/weddings/${ours.id}`, 'PATCH', { name: 'Новое имя' });
+    const cleared = await send('couple', `/weddings/${ours.id}`, 'PATCH', { rsvpDeadline: null });
+
+    expect(set.body.rsvpDeadline).toBe('2027-05-01T21:00:00.000Z');
+    expect(renamed.body.rsvpDeadline).toBe('2027-05-01T21:00:00.000Z');
+    expect(cleared.body.rsvpDeadline).toBeNull();
+  });
+
+  it('администратор платформы задаёт адрес сайта и языки; адрес приводится к источнику', async () => {
+    const response = await manage('admin', ours.id, {
+      siteUrl: 'https://Site.Example.test/',
+      languages: ['en', 'ru'],
+    });
+
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({
+      siteUrl: 'https://site.example.test',
+      languages: ['en', 'ru'],
+    });
+    // видны всем участникам
+    expect((await send('planner', `/weddings/${ours.id}`)).body).toMatchObject({
+      siteUrl: 'https://site.example.test',
+      languages: ['en', 'ru'],
+    });
+    expect((await manage('admin', ours.id, { siteUrl: null })).body.siteUrl).toBeNull();
+  });
+
+  it.each([
+    ['couple', 403],
+    ['planner', 403],
+    ['stranger', 404],
+  ] as const)('адрес и языки: %s — %i, значения не меняются', async (who, expected) => {
+    const before = (await send('admin', `/weddings/${ours.id}`)).body;
+
+    const response = await manage(who, ours.id, {
+      siteUrl: 'https://evil.example.test',
+      languages: ['de'],
+    });
+
+    expect(response.status).toBe(expected);
+    const after = (await send('admin', `/weddings/${ours.id}`)).body;
+    expect(after.siteUrl).toBe(before.siteUrl);
+    expect(after.languages).toEqual(before.languages);
+  });
+
+  it.each([
+    ['адрес с путём', { siteUrl: 'https://site.example.test/path' }],
+    ['адрес с токеном в параметре', { siteUrl: 'https://site.example.test/?a=1' }],
+    ['адрес с фрагментом', { siteUrl: 'https://site.example.test/#x' }],
+    ['адрес с логином', { siteUrl: 'https://user@site.example.test' }],
+    ['адрес не http', { siteUrl: 'javascript:alert(1)' }],
+    ['адрес без схемы', { siteUrl: 'site.example.test' }],
+    ['пустой список языков', { languages: [] }],
+    ['повтор языка', { languages: ['ru', 'ru'] }],
+    ['неверный код языка', { languages: ['Русский'] }],
+    [
+      'слишком много языков',
+      { languages: Array.from({ length: 11 }, (_, i) => `a${'b'.repeat((i % 2) + 1)}`) },
+    ],
+  ])('%s — 400', async (_case, body) => {
+    expect((await manage('admin', ours.id, body)).status).toBe(400);
+  });
+
+  it('свадьба без настроек получает их при первой записи, по умолчанию язык один', async () => {
+    const wedding = await data.createWedding();
+    const before = await send('admin', `/weddings/${wedding.id}`);
+
+    const updated = await manage('admin', wedding.id, { siteUrl: 'http://localhost:3101' });
+
+    expect(before.body).toMatchObject({ siteUrl: null, languages: ['ru'], rsvpDeadline: null });
+    expect(updated.body).toMatchObject({ siteUrl: 'http://localhost:3101', languages: ['ru'] });
+  });
+});
