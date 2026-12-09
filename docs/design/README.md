@@ -74,6 +74,8 @@ updated: "2026-12-09"
 | `admin-wedding` | screen | web | draft | `screens/admin-wedding.md` |
 | `admin-members` | screen | web | draft | `screens/admin-members.md` |
 | `admin-guests` | screen | web | draft | `screens/admin-guests.md` |
+| `admin-guests-import` | screen | web | draft | `screens/admin-guests-import.md` |
+| `admin-guests-export` | screen | web | draft | `screens/admin-guests-export.md` |
 | `admin-invitations` | screen | web | draft | `screens/admin-invitations.md` |
 | `admin-responses` | screen | web | draft | `screens/admin-responses.md` |
 | `admin-questions` | screen | web | draft | `screens/admin-questions.md` |
