@@ -3,6 +3,16 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+// Флаги выключены независимо от настоящего site.config.ts: когда владелица включит часть сайта,
+// эти тесты про выключенное состояние не должны падать.
+vi.mock('@/site.config', () => ({
+  siteConfig: {
+    locales: ['ru', 'en', 'hy'],
+    mainLocale: 'ru',
+    features: { rsvp: false, gallery: false },
+  },
+}));
+
 const APP_DIR = join(import.meta.dirname, '..', 'app');
 
 function walk(dir: string): string[] {
@@ -15,14 +25,26 @@ const files = walk(APP_DIR)
   .map((file) => relative(APP_DIR, file).split('\\').join('/'))
   .filter((file) => /(^|\/)(page\.tsx|route\.ts)$/.test(file));
 
-// части сайта, закрытые флагами (ADR-02), и флаг для каждой
-const GATED = /^(invite|gallery|api\/guest|api\/gallery|media|\[locale\]\/(invite|gallery))\//;
-const flagFor = (file: string): 'rsvp' | 'gallery' =>
-  /^(invite|\[locale\]\/invite)\//.test(file) || /^api\/guest\/(invitation|rsvp)\//.test(file)
-    ? 'rsvp'
-    : 'gallery';
+// Открытые страницы сайта: всё остальное обязано быть закрыто флагом (ADR-02), поэтому новая
+// страница или маршрут, не внесённые сюда, сразу ломают тест.
+const OPEN = ['(site)/page.tsx', '[locale]/page.tsx'];
 
-const gated = files.filter((file) => GATED.test(file));
+const gated = files.filter((file) => !OPEN.includes(file));
+const isGated = (file: string) => !OPEN.includes(file);
+
+// Какой флаг закрывает часть; для неизвестной части падаем, а не угадываем
+function flagFor(file: string): 'rsvp' | 'gallery' {
+  if (
+    /^(invite|\[locale\]\/invite)\//.test(file) ||
+    /^api\/guest\/(invitation|rsvp)\//.test(file)
+  ) {
+    return 'rsvp';
+  }
+  if (/^(gallery|\[locale\]\/gallery|media|api\/gallery|api\/guest\/uploads)\//.test(file)) {
+    return 'gallery';
+  }
+  throw new Error(`${file}: не сказано, каким флагом закрыт маршрут (lib/routes.test.ts)`);
+}
 
 describe('карта маршрутов: всё включаемое закрыто флагом', () => {
   it('находит все страницы и маршруты включаемых частей', () => {
@@ -30,9 +52,12 @@ describe('карта маршрутов: всё включаемое закры�
     expect(gated.length).toBeGreaterThanOrEqual(13);
   });
 
-  it('вне включаемых частей нет маршрутов API (новый маршрут надо отнести к флагу)', () => {
-    const others = files.filter((file) => file.endsWith('route.ts') && !GATED.test(file));
-    expect(others).toEqual([]);
+  it('открытые страницы — только главная и страницы языков', () => {
+    expect(files.filter((file) => OPEN.includes(file)).sort()).toEqual([...OPEN].sort());
+  });
+
+  it('у каждой закрытой части определён свой флаг', () => {
+    for (const file of gated) expect(['rsvp', 'gallery']).toContain(flagFor(file));
   });
 
   it.each(gated.filter((file) => file.endsWith('page.tsx')))(
@@ -61,9 +86,7 @@ describe('выключенные части: 404 и ни одного обращ
   afterEach(() => vi.unstubAllGlobals());
 
   const modules = import.meta.glob('../app/**/route.ts');
-  const entries = Object.entries(modules).filter(([path]) =>
-    GATED.test(path.replace('../app/', '')),
-  );
+  const entries = Object.entries(modules).filter(([path]) => isGated(path.replace('../app/', '')));
 
   it('находит маршруты', () => {
     expect(entries.length).toBeGreaterThanOrEqual(9);

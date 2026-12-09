@@ -30,21 +30,25 @@ describe('LanguageSwitcher', () => {
       ['Հայերեն', '/hy'],
     ]);
     expect(links.map((link) => link.getAttribute('lang'))).toEqual(['ru', 'en', 'hy']);
-    expect(screen.getByRole('link', { name: 'English' })).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByRole('link', { name: 'Русский' })).not.toHaveAttribute('aria-current');
+    expect(screen.getByRole('link', { name: 'EN English' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(screen.getByRole('link', { name: 'RU Русский' })).not.toHaveAttribute('aria-current');
   });
 
-  it('на телефоне видна короткая запись RU / EN / HY, а название языка остаётся в имени ссылки', () => {
+  it('на телефоне видна короткая запись RU / EN / HY, имя ссылки содержит её и название языка', () => {
     render(<LanguageSwitcher current="ru" label="Язык" />);
     const short = Array.from(document.querySelectorAll('.lang-short'));
     expect(short.map((node) => node.textContent)).toEqual(['RU', 'EN', 'HY']);
-    for (const node of short) expect(node).toHaveAttribute('aria-hidden', 'true');
-    expect(screen.getByRole('link', { name: 'Հայերեն' })).toBeInTheDocument();
+    // видимая подпись входит в имя ссылки (WCAG 2.5.3), рядом — название языка
+    expect(screen.getByRole('link', { name: 'HY Հայերեն' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'RU Русский' })).toBeInTheDocument();
   });
 
   it('по нажатию запоминает выбор на устройстве', () => {
     render(<LanguageSwitcher current="ru" label="Язык" />);
-    fireEvent.click(screen.getByRole('link', { name: 'Հայերեն' }));
+    fireEvent.click(screen.getByRole('link', { name: 'HY Հայերեն' }));
     expect(window.localStorage.getItem(LOCALE_STORAGE_KEY)).toBe('hy');
   });
 
@@ -53,7 +57,7 @@ describe('LanguageSwitcher', () => {
       throw new DOMException('denied', 'SecurityError');
     });
     render(<LanguageSwitcher current="ru" label="Язык" />);
-    const link = screen.getByRole('link', { name: 'English' });
+    const link = screen.getByRole('link', { name: 'EN English' });
     expect(() => fireEvent.click(link)).not.toThrow();
     expect(link).toHaveAttribute('href', '/en');
   });

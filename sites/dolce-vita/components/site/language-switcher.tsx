@@ -25,11 +25,10 @@ export function LanguageSwitcher({ current, label }: { current: SiteLocale; labe
             }
           }}
         >
-          {/* на телефоне видна короткая запись (RU), программы чтения читают название языка */}
+          {/* на телефоне видна короткая запись (RU), она входит в имя ссылки вместе с названием языка
+              (WCAG 2.5.3); на компьютере короткая запись скрыта */}
+          <span className="lang-short">{locale.toUpperCase()}</span>{' '}
           <span className="lang-full">{LOCALE_LABELS[locale]}</span>
-          <span className="lang-short" aria-hidden="true">
-            {locale.toUpperCase()}
-          </span>
         </a>
       ))}
     </nav>

@@ -4,6 +4,16 @@ import { contentFor } from '@/content';
 import { Location } from './location';
 import { SitePage } from './site-page';
 
+// флаги выключены независимо от настоящего site.config.ts (когда владелица включит галерею,
+// тест «ссылки Фото нет» не должен падать)
+vi.mock('@/site.config', () => ({
+  siteConfig: {
+    locales: ['ru', 'en', 'hy'],
+    mainLocale: 'ru',
+    features: { rsvp: false, gallery: false },
+  },
+}));
+
 // линия расписания читает прокрутку: в этих тестах она не нужна
 vi.mock('./drawn-line', () => ({ DrawnLine: () => <div data-testid="line" /> }));
 
@@ -45,7 +55,7 @@ describe('SitePage', () => {
     }
   });
 
-  it('первый экран: дата в <time>, обратный отсчёт появляется после загрузки', () => {
+  it('первый экран: дата в <time> с машинным значением', () => {
     render(<SitePage locale="en" />);
     const date = screen.getByText('02  /  06  /  2027', { normalizer: (text) => text });
     expect(date.tagName).toBe('TIME');
