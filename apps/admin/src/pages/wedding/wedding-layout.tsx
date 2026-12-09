@@ -1,5 +1,8 @@
+import { useQuery } from '@tanstack/react-query';
+import { listAlbumsOptions } from '@wedding/api-client/react-query';
 import type { MeResponse, Permission } from '@wedding/contracts';
 import { Link, NavLink, Outlet, useOutletContext, useParams } from 'react-router';
+import { apiClient } from '@/api';
 import { ROLE_NAMES, STATUS_NAMES } from '@/lib/labels';
 import type { WeddingContext } from '@/pages/wedding/wedding-context';
 
@@ -9,6 +12,7 @@ const TABS: { path: string; label: string; permission: Permission }[] = [
   { path: 'invitations', label: 'Приглашения', permission: 'invitations.manage' },
   { path: 'responses', label: 'Ответы', permission: 'guests.view' },
   { path: 'questions', label: 'Анкета', permission: 'settings.edit' },
+  { path: 'gallery', label: 'Фото', permission: 'gallery.manage' },
   { path: 'members', label: 'Участники', permission: 'members.manage' },
 ];
 
@@ -44,14 +48,33 @@ export function WeddingLayout() {
           <NavLink
             key={tab.path}
             to={tab.path}
-            end
+            // раздел остаётся выбранным и внутри альбома и очереди проверки
+            end={tab.path !== 'gallery'}
             className="-mb-px border-b-2 border-transparent px-3 py-2 text-muted-foreground aria-[current=page]:border-primary aria-[current=page]:text-foreground"
           >
             {tab.label}
+            {tab.path === 'gallery' && <PendingBadge weddingId={wedding.id} />}
           </NavLink>
         ))}
       </nav>
       <Outlet key={wedding.id} context={{ wedding, can } satisfies WeddingContext} />
     </>
+  );
+}
+
+// Сколько фото ждёт проверки. Тот же запрос, что и у страницы «Фото»: лишнего обращения к API нет.
+function PendingBadge({ weddingId }: { weddingId: string }) {
+  const albums = useQuery(listAlbumsOptions({ client: apiClient, path: { weddingId } }));
+  const pending = albums.data?.reduce((sum, album) => sum + album.pendingCount, 0) ?? 0;
+
+  if (pending === 0) return null;
+
+  return (
+    <span
+      aria-label={`ждут проверки: ${pending}`}
+      className="ml-1.5 rounded-full bg-amber-100 px-1.5 text-xs font-semibold text-amber-900"
+    >
+      {pending}
+    </span>
   );
 }

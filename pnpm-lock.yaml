@@ -62,6 +62,9 @@ importers:
       '@wedding/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@wedding/site-kit':
+        specifier: workspace:*
+        version: link:../../packages/site-kit
       class-variance-authority:
         specifier: 0.7.1
         version: 0.7.1

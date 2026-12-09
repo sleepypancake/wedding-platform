@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- ссылки на фото временные и подписанные API: оптимизатор Next.js к ним не подходит */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { GuestUploads } from '@wedding/contracts';
+import type { GuestUpload, GuestUploads } from '@wedding/contracts';
 import {
   createUploadQueue,
   type GalleryClient,
@@ -21,7 +21,7 @@ export function UploadPanel({
   messages: GalleryMessages;
 }) {
   const [uploads, setUploads] = useState<GuestUploads | null>(null);
-  const [items, setItems] = useState<readonly UploadItem[]>([]);
+  const [items, setItems] = useState<readonly UploadItem<GuestUpload>[]>([]);
   const [notice, setNotice] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -40,7 +40,7 @@ export function UploadPanel({
     };
   }, [client, token]);
 
-  const queue: UploadQueue = useMemo(
+  const queue: UploadQueue<GuestUpload> = useMemo(
     () =>
       createUploadQueue({
         send: (file, onProgress) => client.uploadPhoto(token, file, { onProgress }),

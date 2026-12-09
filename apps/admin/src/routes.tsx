@@ -3,9 +3,12 @@ import { AppLayout } from '@/components/app-layout';
 import { AcceptLinkPage } from '@/pages/accept-link-page';
 import { HomePage } from '@/pages/home-page';
 import { LoginPage } from '@/pages/login-page';
+import { AlbumPage } from '@/pages/wedding/album-page';
+import { GalleryPage } from '@/pages/wedding/gallery-page';
 import { GuestsPage } from '@/pages/wedding/guests-page';
 import { InvitationsPage } from '@/pages/wedding/invitations-page';
 import { MembersPage } from '@/pages/wedding/members-page';
+import { ModerationPage } from '@/pages/wedding/moderation-page';
 import { QuestionsPage } from '@/pages/wedding/questions-page';
 import { ResponsesPage } from '@/pages/wedding/responses-page';
 import { SettingsPage } from '@/pages/wedding/settings-page';
@@ -26,6 +29,9 @@ export function AppRoutes() {
             <Route path="invitations" element={<InvitationsPage />} />
             <Route path="responses" element={<ResponsesPage />} />
             <Route path="questions" element={<QuestionsPage />} />
+            <Route path="gallery" element={<GalleryPage />} />
+            <Route path="gallery/albums/:albumId" element={<AlbumPage />} />
+            <Route path="gallery/queue" element={<ModerationPage />} />
             <Route path="members" element={<MembersPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />

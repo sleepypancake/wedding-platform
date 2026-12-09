@@ -16,6 +16,7 @@ const PLANNER: Permission[] = [
   'guests.view',
   'guests.edit',
   'invitations.manage',
+  'gallery.manage',
 ];
 const COUPLE: Permission[] = [...PLANNER, 'members.manage'];
 const ADMIN: Permission[] = [...COUPLE, 'members.invite', 'wedding.manage'];
@@ -63,6 +64,8 @@ export function stubApi(replies: Record<string, Reply>) {
   const requests: Request[] = [];
   const handlers: Record<string, Reply> = {
     'GET /api/health': json({ status: 'ok' }),
+    // счётчик проверки фото на вкладке «Фото» есть на каждой странице свадьбы
+    [`GET /api/weddings/${WEDDING_ID}/albums`]: json([]),
     // языки свадьбы нужны окнам семьи; одного языка достаточно, чтобы выбора не было
     [`GET /api/weddings/${WEDDING_ID}`]: json(defaultWedding),
     ...replies,

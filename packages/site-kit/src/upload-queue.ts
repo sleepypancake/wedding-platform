@@ -1,22 +1,21 @@
-import type { GuestUpload } from '@wedding/contracts';
 import { UPLOAD_MAX_BYTES } from '@wedding/contracts';
 import type { GalleryFailure, GalleryResult } from './gallery.js';
 
 export type UploadState = 'waiting' | 'uploading' | 'done' | 'failed';
 
-export interface UploadItem {
+export interface UploadItem<T = unknown> {
   id: number;
   name: string;
   state: UploadState;
   // доля отправленного, 0…1
   progress: number;
   failure?: GalleryFailure;
-  result?: GuestUpload;
+  result?: T;
 }
 
-export interface UploadQueueOptions {
-  send: (file: Blob, onProgress: (fraction: number) => void) => Promise<GalleryResult<GuestUpload>>;
-  onChange: (items: readonly UploadItem[]) => void;
+export interface UploadQueueOptions<T> {
+  send: (file: Blob, onProgress: (fraction: number) => void) => Promise<GalleryResult<T>>;
+  onChange: (items: readonly UploadItem<T>[]) => void;
   maxBytes?: number;
 }
 
@@ -25,18 +24,18 @@ const STOPS_QUEUE = new Set<GalleryFailure>(['conflict', 'not-found', 'rate-limi
 
 // Очередь загрузки: файлы уходят по одному, у каждого свой прогресс и своя ошибка,
 // неудавшийся можно отправить снова (ADR-02)
-export function createUploadQueue({
+export function createUploadQueue<T>({
   send,
   onChange,
   maxBytes = UPLOAD_MAX_BYTES,
-}: UploadQueueOptions) {
-  let items: UploadItem[] = [];
+}: UploadQueueOptions<T>) {
+  let items: UploadItem<T>[] = [];
   const files = new Map<number, Blob>();
   let nextId = 1;
   let running = false;
 
   const publish = () => onChange(items.map((item) => ({ ...item })));
-  const update = (id: number, patch: Partial<UploadItem>) => {
+  const update = (id: number, patch: Partial<UploadItem<T>>) => {
     items = items.map((item) => (item.id === id ? { ...item, ...patch } : item));
     publish();
   };
@@ -107,4 +106,4 @@ export function createUploadQueue({
   };
 }
 
-export type UploadQueue = ReturnType<typeof createUploadQueue>;
+export type UploadQueue<T = unknown> = ReturnType<typeof createUploadQueue<T>>;
