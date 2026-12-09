@@ -668,7 +668,7 @@ describe('PUT /guest/rsvp', () => {
 
       expect(second.status).toBe(200);
       expect(second.body.response).toEqual(first.body.response);
-      expect(await ctx.prisma.rSVPHistory.count()).toBe(0);
+      expect(await ctx.prisma.rSVPHistory.count({ where: { rsvp: { invitationId } } })).toBe(0);
       expect(await ctx.prisma.rSVPGuestResponse.count({ where: { invitationId } })).toBe(2);
     });
 
@@ -725,7 +725,7 @@ describe('PUT /guest/rsvp', () => {
 
       expect(failed.status).toBe(500);
       expect((await view()).body.response).toEqual(first.body.response);
-      expect(await ctx.prisma.rSVPHistory.count()).toBe(0);
+      expect(await ctx.prisma.rSVPHistory.count({ where: { rsvp: { invitationId } } })).toBe(0);
       expect(await ctx.prisma.rSVPGuestResponse.count({ where: { invitationId } })).toBe(2);
       expect(await ctx.prisma.rSVPAnswer.count({ where: { invitationId } })).toBe(2);
     });

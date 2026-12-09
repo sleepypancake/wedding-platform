@@ -13,8 +13,9 @@ test('вход, перезагрузка страницы и выход', async 
   await signIn(page);
 
   await expectHome(page);
-  await expect(page.getByRole('listitem')).toContainText(WEDDING.name);
-  await expect(page.getByRole('listitem')).toContainText('Пара');
+  // у пары есть и другие свадьбы (сценарий приглашений): ищем свою
+  const wedding = page.getByRole('listitem').filter({ hasText: WEDDING.name });
+  await expect(wedding).toContainText('Пара');
   // настоящий браузер принял cookie с __Host- и Secure на http://localhost
   expect(await context.cookies()).toMatchObject([
     { name: '__Host-wedding_session', httpOnly: true, secure: true, sameSite: 'Lax', path: '/' },

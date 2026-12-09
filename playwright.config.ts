@@ -1,5 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 import { testDatabaseUrl } from './apps/api/test/db/test-database-url.js';
+import { TEST_INVITATION_TOKEN_KEY } from './apps/api/test/test-key.js';
 
 // Свои порты, чтобы прогон не пересекался с запущенным `pnpm dev`.
 export const API_URL = 'http://localhost:3100';
@@ -18,7 +19,12 @@ export default defineConfig({
       // только тестовая база: сценарии не должны менять данные разработки
       command: 'pnpm --filter @wedding/api db:migrate && pnpm --filter @wedding/api start',
       url: `${API_URL}/health`,
-      env: { PORT: new URL(API_URL).port, DATABASE_URL: testDatabaseUrl() },
+      env: {
+        PORT: new URL(API_URL).port,
+        DATABASE_URL: testDatabaseUrl(),
+        // общеизвестный тестовый ключ: нужен только для wedding_test
+        INVITATION_TOKEN_KEY: TEST_INVITATION_TOKEN_KEY,
+      },
     },
     {
       command: `pnpm --filter @wedding/admin exec vite preview --port ${new URL(ADMIN_URL).port}`,
