@@ -1,11 +1,11 @@
 import 'reflect-metadata';
 import { PrismaService } from '../infrastructure/database/prisma.service.js';
-import { loadConfig } from '../shared/config.js';
+import { loadDatabaseConfig } from '../shared/config.js';
 import { CliError } from './cli-error.js';
 import { readPassword } from './read-password.js';
 import { runCommand } from './run-command.js';
 
-const prisma = new PrismaService(loadConfig(process.env));
+const prisma = new PrismaService(loadDatabaseConfig(process.env));
 
 try {
   console.log(

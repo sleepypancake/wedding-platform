@@ -57,7 +57,7 @@ POST /auth/accept-link {"token":"<токен из ссылки>","password":"<п
 | Argon2id | 19 МиБ, 2 прохода, 1 поток | `password.ts` |
 
 - Токен — 32 случайных байта: в cookie сам токен, в таблице `Session` только SHA-256.
-- Cookie: `HttpOnly`, `SameSite=Lax`, `Path=/`, без `Domain`. При `COOKIE_SECURE=true` (по умолчанию) — `__Host-wedding_session` с `Secure`, иначе `wedding_session`.
+- Cookie: `HttpOnly`, `SameSite=Lax`, `Path=/`, без `Domain`. При `COOKIE_SECURE=true` (по умолчанию в конфиге; скрипт `pnpm dev` API ставит `false`, потому что ключ для разработки запрещён при `true`) — `__Host-wedding_session` с `Secure`, иначе `wedding_session`.
 - Просроченные сессии удаляются при следующем входе.
 - Сессия не открывается, если пароль сменили, пока он проверялся.
 - Счётчики попыток — в памяти процесса: перезапуск их обнуляет, при нескольких экземплярах API их нужно вынести. Успешные входы тоже считаются.

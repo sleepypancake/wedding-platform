@@ -3,8 +3,8 @@
 import { type DefaultError, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen.js';
-import { acceptLink, addMember, createGuest, createHousehold, createMemberLink, createWedding, deleteGuest, deleteHousehold, getHealth, getMe, getWedding, listHouseholds, listMembers, login, logout, type Options, removeMember, updateGuest, updateHousehold, updateMember, updateWedding, updateWeddingManagement } from '../sdk.gen.js';
-import type { AcceptLinkData, AcceptLinkResponse, AddMemberData, AddMemberResponse, CreateGuestData, CreateGuestResponse, CreateHouseholdData, CreateHouseholdResponse, CreateMemberLinkData, CreateMemberLinkResponse, CreateWeddingData, CreateWeddingResponse, DeleteGuestData, DeleteGuestResponse, DeleteHouseholdData, DeleteHouseholdResponse, GetHealthData, GetHealthResponse, GetMeData, GetMeResponse, GetWeddingData, GetWeddingResponse, ListHouseholdsData, ListHouseholdsResponse, ListMembersData, ListMembersResponse, LoginData, LoginResponse, LogoutData, LogoutResponse, RemoveMemberData, RemoveMemberResponse, UpdateGuestData, UpdateGuestResponse, UpdateHouseholdData, UpdateHouseholdResponse, UpdateMemberData, UpdateMemberResponse, UpdateWeddingData, UpdateWeddingManagementData, UpdateWeddingManagementResponse, UpdateWeddingResponse } from '../types.gen.js';
+import { acceptLink, addMember, createGuest, createHousehold, createInvitations, createMemberLink, createQuestion, createWedding, deleteGuest, deleteHousehold, deleteQuestion, getGuestInvitation, getHealth, getInvitationLink, getMe, getResponses, getWedding, listHouseholds, listInvitationLinks, listInvitations, listMembers, listQuestions, login, logout, markInvitationSent, type Options, removeMember, reorderQuestions, restoreInvitation, revokeInvitation, rotateInvitation, submitGuestRsvp, updateGuest, updateHousehold, updateInvitation, updateMember, updateQuestion, updateWedding, updateWeddingManagement } from '../sdk.gen.js';
+import type { AcceptLinkData, AcceptLinkResponse, AddMemberData, AddMemberResponse, CreateGuestData, CreateGuestResponse, CreateHouseholdData, CreateHouseholdResponse, CreateInvitationsData, CreateInvitationsResponse, CreateMemberLinkData, CreateMemberLinkResponse, CreateQuestionData, CreateQuestionResponse, CreateWeddingData, CreateWeddingResponse, DeleteGuestData, DeleteGuestResponse, DeleteHouseholdData, DeleteHouseholdResponse, DeleteQuestionData, DeleteQuestionResponse, GetGuestInvitationData, GetGuestInvitationResponse, GetHealthData, GetHealthResponse, GetInvitationLinkData, GetInvitationLinkResponse, GetMeData, GetMeResponse, GetResponsesData, GetResponsesResponse, GetWeddingData, GetWeddingResponse, ListHouseholdsData, ListHouseholdsResponse, ListInvitationLinksData, ListInvitationLinksResponse, ListInvitationsData, ListInvitationsResponse, ListMembersData, ListMembersResponse, ListQuestionsData, ListQuestionsResponse, LoginData, LoginResponse, LogoutData, LogoutResponse, MarkInvitationSentData, MarkInvitationSentResponse, RemoveMemberData, RemoveMemberResponse, ReorderQuestionsData, ReorderQuestionsResponse, RestoreInvitationData, RestoreInvitationResponse, RevokeInvitationData, RevokeInvitationResponse, RotateInvitationData, RotateInvitationResponse, SubmitGuestRsvpData, SubmitGuestRsvpResponse, UpdateGuestData, UpdateGuestResponse, UpdateHouseholdData, UpdateHouseholdResponse, UpdateInvitationData, UpdateInvitationResponse, UpdateMemberData, UpdateMemberResponse, UpdateQuestionData, UpdateQuestionResponse, UpdateWeddingData, UpdateWeddingManagementData, UpdateWeddingManagementResponse, UpdateWeddingResponse } from '../types.gen.js';
 
 /**
  * Вход по email и паролю
@@ -162,7 +162,7 @@ export const getWeddingOptions = (options: Options<GetWeddingData>) => queryOpti
 });
 
 /**
- * Название, дата и часовой пояс
+ * Название, дата, часовой пояс и срок ответа гостей
  */
 export const updateWeddingMutation = (options?: Partial<Options<UpdateWeddingData>>): UseMutationOptions<UpdateWeddingResponse, DefaultError, Options<UpdateWeddingData>> => {
     const mutationOptions: UseMutationOptions<UpdateWeddingResponse, DefaultError, Options<UpdateWeddingData>> = {
@@ -179,7 +179,7 @@ export const updateWeddingMutation = (options?: Partial<Options<UpdateWeddingDat
 };
 
 /**
- * Адрес (slug) и статус
+ * Адрес (slug), статус, адрес сайта и языки
  */
 export const updateWeddingManagementMutation = (options?: Partial<Options<UpdateWeddingManagementData>>): UseMutationOptions<UpdateWeddingManagementResponse, DefaultError, Options<UpdateWeddingManagementData>> => {
     const mutationOptions: UseMutationOptions<UpdateWeddingManagementResponse, DefaultError, Options<UpdateWeddingManagementData>> = {
@@ -400,3 +400,298 @@ export const updateGuestMutation = (options?: Partial<Options<UpdateGuestData>>)
     };
     return mutationOptions;
 };
+
+export const listInvitationsQueryKey = (options: Options<ListInvitationsData>) => createQueryKey('listInvitations', options);
+
+/**
+ * Приглашения свадьбы
+ */
+export const listInvitationsOptions = (options: Options<ListInvitationsData>) => queryOptions<ListInvitationsResponse, DefaultError, ListInvitationsResponse, ReturnType<typeof listInvitationsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listInvitations({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listInvitationsQueryKey(options)
+});
+
+/**
+ * Создать приглашение семье или сразу всем семьям без приглашения
+ */
+export const createInvitationsMutation = (options?: Partial<Options<CreateInvitationsData>>): UseMutationOptions<CreateInvitationsResponse, DefaultError, Options<CreateInvitationsData>> => {
+    const mutationOptions: UseMutationOptions<CreateInvitationsResponse, DefaultError, Options<CreateInvitationsData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createInvitations({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listInvitationLinksQueryKey = (options: Options<ListInvitationLinksData>) => createQueryKey('listInvitationLinks', options);
+
+/**
+ * Ссылки всех действующих приглашений
+ */
+export const listInvitationLinksOptions = (options: Options<ListInvitationLinksData>) => queryOptions<ListInvitationLinksResponse, DefaultError, ListInvitationLinksResponse, ReturnType<typeof listInvitationLinksQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listInvitationLinks({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listInvitationLinksQueryKey(options)
+});
+
+export const getInvitationLinkQueryKey = (options: Options<GetInvitationLinkData>) => createQueryKey('getInvitationLink', options);
+
+/**
+ * Ссылка приглашения
+ */
+export const getInvitationLinkOptions = (options: Options<GetInvitationLinkData>) => queryOptions<GetInvitationLinkResponse, DefaultError, GetInvitationLinkResponse, ReturnType<typeof getInvitationLinkQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getInvitationLink({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getInvitationLinkQueryKey(options)
+});
+
+/**
+ * Новая ссылка: старая перестаёт работать, ответ остаётся
+ */
+export const rotateInvitationMutation = (options?: Partial<Options<RotateInvitationData>>): UseMutationOptions<RotateInvitationResponse, DefaultError, Options<RotateInvitationData>> => {
+    const mutationOptions: UseMutationOptions<RotateInvitationResponse, DefaultError, Options<RotateInvitationData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await rotateInvitation({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Отозвать приглашение
+ */
+export const revokeInvitationMutation = (options?: Partial<Options<RevokeInvitationData>>): UseMutationOptions<RevokeInvitationResponse, DefaultError, Options<RevokeInvitationData>> => {
+    const mutationOptions: UseMutationOptions<RevokeInvitationResponse, DefaultError, Options<RevokeInvitationData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await revokeInvitation({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Восстановить отозванное
+ */
+export const restoreInvitationMutation = (options?: Partial<Options<RestoreInvitationData>>): UseMutationOptions<RestoreInvitationResponse, DefaultError, Options<RestoreInvitationData>> => {
+    const mutationOptions: UseMutationOptions<RestoreInvitationResponse, DefaultError, Options<RestoreInvitationData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await restoreInvitation({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Отметить «отправлено»
+ */
+export const markInvitationSentMutation = (options?: Partial<Options<MarkInvitationSentData>>): UseMutationOptions<MarkInvitationSentResponse, DefaultError, Options<MarkInvitationSentData>> => {
+    const mutationOptions: UseMutationOptions<MarkInvitationSentResponse, DefaultError, Options<MarkInvitationSentData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await markInvitationSent({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Состав приглашения и срок ссылки
+ */
+export const updateInvitationMutation = (options?: Partial<Options<UpdateInvitationData>>): UseMutationOptions<UpdateInvitationResponse, DefaultError, Options<UpdateInvitationData>> => {
+    const mutationOptions: UseMutationOptions<UpdateInvitationResponse, DefaultError, Options<UpdateInvitationData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updateInvitation({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getGuestInvitationQueryKey = (options: Options<GetGuestInvitationData>) => createQueryKey('getGuestInvitation', options);
+
+/**
+ * Приглашение гостя и его ответ
+ */
+export const getGuestInvitationOptions = (options: Options<GetGuestInvitationData>) => queryOptions<GetGuestInvitationResponse, DefaultError, GetGuestInvitationResponse, ReturnType<typeof getGuestInvitationQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getGuestInvitation({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getGuestInvitationQueryKey(options)
+});
+
+/**
+ * Отправить или изменить ответ
+ */
+export const submitGuestRsvpMutation = (options?: Partial<Options<SubmitGuestRsvpData>>): UseMutationOptions<SubmitGuestRsvpResponse, DefaultError, Options<SubmitGuestRsvpData>> => {
+    const mutationOptions: UseMutationOptions<SubmitGuestRsvpResponse, DefaultError, Options<SubmitGuestRsvpData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await submitGuestRsvp({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listQuestionsQueryKey = (options: Options<ListQuestionsData>) => createQueryKey('listQuestions', options);
+
+/**
+ * Вопросы анкеты по порядку
+ */
+export const listQuestionsOptions = (options: Options<ListQuestionsData>) => queryOptions<ListQuestionsResponse, DefaultError, ListQuestionsResponse, ReturnType<typeof listQuestionsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listQuestions({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listQuestionsQueryKey(options)
+});
+
+/**
+ * Добавить вопрос
+ */
+export const createQuestionMutation = (options?: Partial<Options<CreateQuestionData>>): UseMutationOptions<CreateQuestionResponse, DefaultError, Options<CreateQuestionData>> => {
+    const mutationOptions: UseMutationOptions<CreateQuestionResponse, DefaultError, Options<CreateQuestionData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createQuestion({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Задать порядок вопросов
+ */
+export const reorderQuestionsMutation = (options?: Partial<Options<ReorderQuestionsData>>): UseMutationOptions<ReorderQuestionsResponse, DefaultError, Options<ReorderQuestionsData>> => {
+    const mutationOptions: UseMutationOptions<ReorderQuestionsResponse, DefaultError, Options<ReorderQuestionsData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await reorderQuestions({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Удалить вопрос без ответов
+ */
+export const deleteQuestionMutation = (options?: Partial<Options<DeleteQuestionData>>): UseMutationOptions<DeleteQuestionResponse, DefaultError, Options<DeleteQuestionData>> => {
+    const mutationOptions: UseMutationOptions<DeleteQuestionResponse, DefaultError, Options<DeleteQuestionData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deleteQuestion({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Изменить, выключить или включить вопрос
+ */
+export const updateQuestionMutation = (options?: Partial<Options<UpdateQuestionData>>): UseMutationOptions<UpdateQuestionResponse, DefaultError, Options<UpdateQuestionData>> => {
+    const mutationOptions: UseMutationOptions<UpdateQuestionResponse, DefaultError, Options<UpdateQuestionData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updateQuestion({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getResponsesQueryKey = (options: Options<GetResponsesData>) => createQueryKey('getResponses', options);
+
+/**
+ * Сводка и ответы гостей по семьям
+ */
+export const getResponsesOptions = (options: Options<GetResponsesData>) => queryOptions<GetResponsesResponse, DefaultError, GetResponsesResponse, ReturnType<typeof getResponsesQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getResponses({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getResponsesQueryKey(options)
+});

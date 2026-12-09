@@ -6,6 +6,9 @@ import type { WeddingContext } from '@/pages/wedding/wedding-context';
 const TABS: { path: string; label: string; permission: Permission }[] = [
   { path: '', label: 'Настройки', permission: 'wedding.view' },
   { path: 'guests', label: 'Гости', permission: 'guests.view' },
+  { path: 'invitations', label: 'Приглашения', permission: 'invitations.manage' },
+  { path: 'responses', label: 'Ответы', permission: 'guests.view' },
+  { path: 'questions', label: 'Анкета', permission: 'settings.edit' },
   { path: 'members', label: 'Участники', permission: 'members.manage' },
 ];
 

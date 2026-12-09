@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   createGuest,
   deleteGuest,
@@ -11,6 +11,7 @@ import {
   createHouseholdMutation,
   deleteGuestMutation,
   deleteHouseholdMutation,
+  getWeddingOptions,
   listHouseholdsOptions,
   updateHouseholdMutation,
 } from '@wedding/api-client/react-query';
@@ -39,6 +40,7 @@ import {
   soloNotes,
 } from '@/lib/guest-list';
 import { formValues, useValidation } from '@/lib/use-validation';
+import { FamilyLanguageField } from '@/pages/wedding/family-language';
 import { useWedding } from '@/pages/wedding/wedding-context';
 
 export type GuestDialog =
@@ -339,6 +341,7 @@ const HOUSEHOLD_MESSAGES = {
   contactEmail: 'Некорректный email',
   contactPhone: 'Телефон не длиннее 40 символов',
   notes: 'Заметка не длиннее 1000 символов',
+  locale: 'Выберите язык из списка',
 };
 
 function ContactFields({
@@ -591,15 +594,21 @@ function HouseholdForm({ household, onClose }: Props & { household?: Household }
   });
   const create = useMutation({ ...createHouseholdMutation({ client: apiClient }), ...options });
   const update = useMutation({ ...updateHouseholdMutation({ client: apiClient }), ...options });
+  // язык семьи выбирают из языков свадьбы; у свадьбы на одном языке выбирать нечего
+  const { data: settings } = useQuery(
+    getWeddingOptions({ client: apiClient, path: { weddingId } }),
+  );
+  const languages = settings?.languages ?? [];
 
   const submit = (form: HTMLFormElement) => {
-    const { name = '', contactPhone, contactEmail, notes } = formValues(form);
+    const { name = '', contactPhone, contactEmail, notes, locale } = formValues(form);
     const people = readPeople(form, rows);
     const result = createHouseholdRequestSchema.safeParse({
       name: name.trim() || familyName(people),
       contactPhone,
       contactEmail,
       notes,
+      ...(locale === undefined ? {} : { locale }),
       ...(household ? {} : { guests: people }),
     });
 
@@ -646,6 +655,9 @@ function HouseholdForm({ household, onClose }: Props & { household?: Household }
         error={validation.error('name')}
       />
       <ContactFields household={household} error={validation.error} />
+      {languages.length > 1 && (
+        <FamilyLanguageField languages={languages} defaultValue={household?.locale ?? ''} />
+      )}
       <TextAreaField
         name="notes"
         label="Заметка"

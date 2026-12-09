@@ -1,5 +1,6 @@
 import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import {
+  DEFAULT_LANGUAGES,
   DEFAULT_TIMEZONE,
   type CreateWeddingRequest,
   type UpdateWeddingManagementRequest,
@@ -15,7 +16,15 @@ const select = {
   name: true,
   slug: true,
   status: true,
-  settings: { select: { eventDate: true, timezone: true } },
+  settings: {
+    select: {
+      eventDate: true,
+      timezone: true,
+      rsvpDeadline: true,
+      siteUrl: true,
+      languages: true,
+    },
+  },
 } satisfies Prisma.WeddingSelect;
 
 type Row = Prisma.WeddingGetPayload<{ select: typeof select }>;
@@ -25,6 +34,9 @@ const toWedding = ({ settings, ...wedding }: Row): Wedding => ({
   ...wedding,
   eventDate: settings?.eventDate?.toISOString() ?? null,
   timezone: settings?.timezone ?? DEFAULT_TIMEZONE,
+  rsvpDeadline: settings?.rsvpDeadline?.toISOString() ?? null,
+  siteUrl: settings?.siteUrl ?? null,
+  languages: settings?.languages?.length ? settings.languages : [...DEFAULT_LANGUAGES],
 });
 
 // undefined — не менять, null — стереть
@@ -57,9 +69,17 @@ export class WeddingsService {
     return toWedding(wedding);
   }
 
-  async update(id: string, { name, eventDate, timezone }: UpdateWeddingRequest): Promise<Wedding> {
-    const settings = { eventDate: toDate(eventDate), timezone };
-    const changesSettings = eventDate !== undefined || timezone !== undefined;
+  async update(
+    id: string,
+    { name, eventDate, timezone, rsvpDeadline }: UpdateWeddingRequest,
+  ): Promise<Wedding> {
+    const settings = {
+      eventDate: toDate(eventDate),
+      timezone,
+      rsvpDeadline: toDate(rsvpDeadline),
+    };
+    const changesSettings =
+      eventDate !== undefined || timezone !== undefined || rsvpDeadline !== undefined;
     const data = {
       name,
       settings: changesSettings ? { upsert: { create: settings, update: settings } } : undefined,
@@ -72,7 +92,18 @@ export class WeddingsService {
     );
   }
 
-  async updateManagement(id: string, data: UpdateWeddingManagementRequest): Promise<Wedding> {
+  async updateManagement(
+    id: string,
+    { slug, status, siteUrl, languages }: UpdateWeddingManagementRequest,
+  ): Promise<Wedding> {
+    const settings = { siteUrl, languages };
+    const changesSettings = siteUrl !== undefined || languages !== undefined;
+    const data = {
+      slug,
+      status,
+      settings: changesSettings ? { upsert: { create: settings, update: settings } } : undefined,
+    };
+
     return toWedding(
       await mapPrismaErrors(() => this.prisma.wedding.update({ where: { id }, data, select }), {
         P2002: slugTaken,

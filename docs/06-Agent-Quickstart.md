@@ -26,15 +26,16 @@ category: quickstart
 Wedding Platform — сайты-приглашения на свадьбу: общий API (NestJS, PostgreSQL)
 и админка (React + Vite), у каждой свадьбы — свой фронтенд на Next.js.
 Есть вход в админку ([[auth]]), права на свадьбу ([[wedding-access]]), свадьбы
-([[weddings]]), участники ([[wedding-members]]), гости ([[guests]]) и [[health]].
-Приглашений, RSVP, сайта и галереи в API пока нет.
+([[weddings]]), участники ([[wedding-members]]), гости ([[guests]]), приглашения
+([[invitations]]), ответы гостей ([[rsvp]]), анкета ([[rsvp-questions]]) и [[health]].
+Сайта (страниц, контента) и галереи в API пока нет.
 
 ---
 
 ## Структура проекта
 
 `apps/api`, `apps/admin`, `sites/demo`, `packages/contracts`,
-`packages/api-client`, `e2e` (pnpm workspaces, Node.js 24.15+, pnpm 10.34).
+`packages/api-client`, `packages/site-kit`, `e2e` (pnpm workspaces, Node.js 24.15+, pnpm 10.34).
 Новый сайт свадьбы — копия `sites/demo`. Подробнее: [[01-Архитектура]].
 Решения — `docs/adr/`.
 
@@ -83,6 +84,17 @@ pnpm build
 pnpm test:e2e
 ```
 
+Ключ шифрования ссылок приглашений — `INVITATION_TOKEN_KEY` (32 байта в base64,
+без него API не стартует). `pnpm dev` подставляет ключ для разработки (и
+`COOKIE_SECURE=false`); для запуска вне `pnpm dev` пользователь создаёт свой ключ
+командой `openssl rand -base64 32` и передаёт его в окружение процесса. Агент
+значение не создаёт, не читает и не пишет в файлы и доки; тесты и e2e берут
+общеизвестный тестовый ключ (`apps/api/test/test-key.ts`). Приглашение локально:
+в настройках свадьбы администратор платформы задаёт «Адрес сайта»
+`http://localhost:3001` и языки, затем на вкладке «Приглашения» создаётся и
+копируется ссылка, её открывают в браузере — шаги в `README.md` → «Приглашения и
+ключ шифрования ссылок», поведение — [[invitations]], [[rsvp]].
+
 Учётные записи и свадьбы заводятся командами `@wedding/api`: `user:create`,
 `user:password`, `wedding:create`, `member:add`; порядок и первый вход —
 `README.md` → «Первый вход в админку».
@@ -92,7 +104,8 @@ pnpm test:e2e
 > пароли. Тесты используют только тестовые значения в `wedding_test`.
 
 Новый эндпоинт закрыт по умолчанию; маршрут свадьбы требует `:weddingId` и
-`@RequirePermission` — [[wedding-access]].
+`@RequirePermission` — [[wedding-access]]. Исключение — маршруты гостя
+`/guest/*` (`@Public()`, доступ по токену приглашения) — [[rsvp]].
 
 После изменения контракта API:
 

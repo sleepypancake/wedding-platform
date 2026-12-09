@@ -7,3 +7,5 @@ export const ADMIN_EMAIL = 'e2e-admin@example.test';
 export const MEMBER_EMAIL = 'e2e-member@example.test';
 export const PLANNER_EMAIL = 'e2e-planner@example.test';
 export const NEW_WEDDING = { name: 'E2E Анна и Пётр', slug: 'e2e-anna-petr' };
+// свадьба для сценария приглашений: создаётся заранее, адрес сайта и языки ей задаёт сам сценарий
+export const INVITE_WEDDING = { name: 'E2E приглашения', slug: 'e2e-invitations' };

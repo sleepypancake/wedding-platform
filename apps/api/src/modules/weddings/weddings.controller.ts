@@ -51,7 +51,10 @@ export class WeddingsController {
 
   @Patch(':weddingId')
   @RequirePermission('settings.edit')
-  @ApiOperation({ operationId: 'updateWedding', summary: 'Название, дата и часовой пояс' })
+  @ApiOperation({
+    operationId: 'updateWedding',
+    summary: 'Название, дата, часовой пояс и срок ответа гостей',
+  })
   @ApiOkResponse({ description: 'Изменено', standardSchema: weddingSchema })
   @ApiNotFoundResponse({ description: 'Свадьбы нет или она чужая' })
   update(
@@ -63,7 +66,10 @@ export class WeddingsController {
 
   @Patch(':weddingId/management')
   @RequirePermission('wedding.manage')
-  @ApiOperation({ operationId: 'updateWeddingManagement', summary: 'Адрес (slug) и статус' })
+  @ApiOperation({
+    operationId: 'updateWeddingManagement',
+    summary: 'Адрес (slug), статус, адрес сайта и языки',
+  })
   @ApiOkResponse({ description: 'Изменено', standardSchema: weddingSchema })
   @ApiNotFoundResponse({ description: 'Свадьбы нет или она чужая' })
   @ApiConflictResponse({ description: 'Адрес (slug) занят' })

@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { Household } from '@wedding/contracts';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  defaultWedding,
   failure,
   json,
   meAs,
@@ -35,6 +36,7 @@ const households: Household[] = [
     contactEmail: null,
     contactPhone: '+7 000 000-00-00',
     notes: null,
+    locale: null,
     guests: [guest('g1', 'Алёна', 'h1'), guest('g2', 'Миша', 'h1', true)],
   },
   {
@@ -43,6 +45,7 @@ const households: Household[] = [
     contactEmail: null,
     contactPhone: null,
     notes: null,
+    locale: null,
     guests: [guest('g3', 'Олег', 'h2')],
   },
 ];
@@ -372,6 +375,7 @@ describe('Одиночный гость', () => {
     contactEmail: null,
     contactPhone: '+7 000 000-00-01',
     notes: 'С прошлой работы',
+    locale: null,
     guests: [{ ...guest('g4', 'Анна', 'h3'), lastName: 'Белова', plusOneAllowed: true }],
   };
 
@@ -534,5 +538,82 @@ describe('Окна и медленная сеть', () => {
     // список перечитан — значит, ответ уже обработан
     await waitFor(() => expect(reads()).toBeGreaterThan(before));
     expect(screen.getByRole('dialog', { name: 'Новая семья' })).toBeInTheDocument();
+  });
+});
+
+describe('Язык приглашения семьи', () => {
+  const bilingual = { ...defaultWedding, languages: ['ru', 'en'] };
+
+  const open = (wedding = bilingual) => {
+    const api = stubApi({
+      ...signedIn(),
+      [`GET ${API}`]: json(wedding),
+      [LIST]: json(households),
+      [`PATCH ${API}/households/h1`]: json(households[0]),
+      [`POST ${API}/households`]: json(households[0], 201),
+    });
+    renderAt(PAGE);
+    return api;
+  };
+
+  it('в окне семьи есть выбор языка из языков свадьбы', async () => {
+    open();
+
+    fireEvent.click(await button('Изменить семью: Семёновы'));
+    await dialog();
+    const select = await screen.findByLabelText('Язык приглашения');
+
+    expect(select).toHaveValue('');
+    expect(
+      within(select)
+        .getAllByRole('option')
+        .map((option) => option.textContent),
+    ).toEqual(['Как у свадьбы: Русский (ru)', 'Русский (ru)', 'Английский (en)']);
+  });
+
+  it('выбранный язык сохраняется у семьи, а «как у свадьбы» стирает его', async () => {
+    const api = open();
+    fireEvent.click(await button('Изменить семью: Семёновы'));
+    await dialog();
+
+    fireEvent.change(await screen.findByLabelText('Язык приглашения'), { target: { value: 'en' } });
+    fireEvent.click(await button('Сохранить'));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(await api.sent(`PATCH ${API}/households/h1`)).toMatchObject({ locale: 'en' });
+
+    fireEvent.click(await button('Изменить семью: Семёновы'));
+    await dialog();
+    fireEvent.change(await screen.findByLabelText('Язык приглашения'), { target: { value: '' } });
+    fireEvent.click(await button('Сохранить'));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(await api.sent(`PATCH ${API}/households/h1`)).toMatchObject({ locale: null });
+  });
+
+  it('новая семья тоже получает язык', async () => {
+    const api = open();
+    fireEvent.click(await button('Добавить семью'));
+    await dialog();
+
+    fireEvent.change(screen.getByLabelText('Название семьи'), { target: { value: 'Орловы' } });
+    fireEvent.change(await screen.findByLabelText('Язык приглашения'), { target: { value: 'en' } });
+    fireEvent.click(await button('Добавить'));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(await api.sent(`POST ${API}/households`)).toMatchObject({
+      name: 'Орловы',
+      locale: 'en',
+    });
+  });
+
+  it('у свадьбы на одном языке выбора нет, и язык семьи не трогается', async () => {
+    const api = open(defaultWedding);
+    fireEvent.click(await button('Изменить семью: Семёновы'));
+    await dialog();
+
+    expect(screen.queryByLabelText('Язык приглашения')).not.toBeInTheDocument();
+    fireEvent.click(await button('Сохранить'));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(await api.sent(`PATCH ${API}/households/h1`)).not.toHaveProperty('locale');
   });
 });

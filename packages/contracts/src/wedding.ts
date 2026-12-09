@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { weddingLanguagesSchema } from './locale.js';
 import { textSchema } from './text.js';
 
 export const WEDDING_NAME_MAX_LENGTH = 200;
@@ -40,6 +41,17 @@ export const eventDateSchema = z.iso.datetime({ offset: true }).refine((value) =
   return year >= 1900 && year <= 2200;
 }, 'Год вне допустимых границ');
 
+// Адрес сайта свадьбы: только источник (схема, хост, порт), без пути. В ссылку с токеном
+// попадает именно он, поэтому меняет его только администратор платформы (ADR-02).
+export const siteUrlSchema = z
+  .string()
+  .max(200)
+  .regex(
+    /^https?:\/\/[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)*(:\d{1,5})?\/?$/,
+    'Нужен адрес вида https://example.test без пути',
+  )
+  .transform((value) => value.replace(/\/$/, '').toLowerCase());
+
 export const createWeddingRequestSchema = z.object({
   name: weddingNameSchema,
   slug: weddingSlugSchema,
@@ -51,12 +63,17 @@ export const updateWeddingRequestSchema = z.object({
   name: weddingNameSchema.optional(),
   eventDate: eventDateSchema.nullable().optional(),
   timezone: timezoneSchema.optional(),
+  // после этого момента гости не меняют ответ; null — срока нет
+  rsvpDeadline: eventDateSchema.nullable().optional(),
 });
 
-// slug и статус меняет только администратор платформы (ADR-02 свадеб)
+// slug, статус, адрес и языки сайта меняет только администратор платформы
+// (ADR-02 свадеб; ADR-02 и ADR-05 приглашений)
 export const updateWeddingManagementRequestSchema = z.object({
   slug: weddingSlugSchema.optional(),
   status: weddingStatusSchema.optional(),
+  siteUrl: siteUrlSchema.nullable().optional(),
+  languages: weddingLanguagesSchema.optional(),
 });
 
 export const weddingSchema = z.object({
@@ -66,7 +83,14 @@ export const weddingSchema = z.object({
   status: weddingStatusSchema,
   eventDate: z.string().nullable(),
   timezone: z.string(),
+  rsvpDeadline: z.string().nullable(),
+  siteUrl: z.string().nullable(),
+  // языки сайта: первый — основной
+  languages: z.array(z.string()),
 });
+
+// языки по умолчанию, если у свадьбы нет настроек; совпадает со значением в WeddingSettings
+export const DEFAULT_LANGUAGES = ['ru'] as const;
 
 export type WeddingStatus = z.infer<typeof weddingStatusSchema>;
 export type CreateWeddingRequest = z.infer<typeof createWeddingRequestSchema>;

@@ -52,6 +52,10 @@ category: diagrams
 
 ![[guests#Sequence-диаграмма]]
 
+### rsvp
+
+![[rsvp#Sequence-диаграмма]]
+
 ### health
 
 ![[health#Sequence-диаграмма]]
