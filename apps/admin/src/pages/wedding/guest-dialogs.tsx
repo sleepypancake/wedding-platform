@@ -18,7 +18,10 @@ import {
 import {
   createGuestRequestSchema,
   createHouseholdRequestSchema,
+  familyName,
   GUESTS_PER_REQUEST_LIMIT,
+  isSolo,
+  soloHouseholdName,
   updateHouseholdRequestSchema,
   type CreateGuestRequest,
   type CreateHouseholdRequest,
@@ -31,14 +34,7 @@ import { ConfirmDialog, FormDialog } from '@/components/dialogs';
 import { CheckboxField, SelectField, TextAreaField, TextField } from '@/components/fields';
 import { Button } from '@/components/ui/button';
 import { errorMessage } from '@/lib/error-message';
-import {
-  familyName,
-  guestName,
-  householdTitle,
-  isSolo,
-  soloHouseholdName,
-  soloNotes,
-} from '@/lib/guest-list';
+import { guestName, householdTitle, soloNotes } from '@/lib/guest-list';
 import { formValues, useValidation } from '@/lib/use-validation';
 import { FamilyLanguageField } from '@/pages/wedding/family-language';
 import { useWedding } from '@/pages/wedding/wedding-context';

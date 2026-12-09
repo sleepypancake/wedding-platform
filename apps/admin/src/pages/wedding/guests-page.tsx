@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { listHouseholdsOptions } from '@wedding/api-client/react-query';
-import type { Guest, Household } from '@wedding/contracts';
+import { isSolo, type Guest, type Household } from '@wedding/contracts';
 import { useState } from 'react';
 import { apiClient } from '@/api';
 import { TextField } from '@/components/fields';
@@ -8,7 +8,7 @@ import { QueryState } from '@/components/query-state';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table';
-import { countGuests, guestName, searchHouseholds, isSolo, soloNotes } from '@/lib/guest-list';
+import { countGuests, guestName, searchHouseholds, soloNotes } from '@/lib/guest-list';
 import { GuestDialogs, type GuestDialog } from '@/pages/wedding/guest-dialogs';
 import { useWedding } from '@/pages/wedding/wedding-context';
 
