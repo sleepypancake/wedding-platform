@@ -15,13 +15,16 @@ import { useState, type FormEvent } from 'react';
 import { apiClient } from '@/api';
 import { ConfirmDialog } from '@/components/dialogs';
 import { TextField } from '@/components/fields';
+import { PageHeader } from '@/components/page-header';
 import { QueryState } from '@/components/query-state';
+import { StatusBadge } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { errorMessage } from '@/lib/error-message';
 import { formatDateTime, instantToWallTime, wallTimeToInstant } from '@/lib/event-date';
 import { formatLanguages, parseLanguages } from '@/lib/languages';
 import { STATUS_NAMES } from '@/lib/labels';
+import { WEDDING_STATUS_TONES } from '@/lib/status-tones';
 import { formValues, useValidation } from '@/lib/use-validation';
 import { EventDateFields, readEventDate } from '@/pages/event-date-fields';
 import { useWedding } from '@/pages/wedding/wedding-context';
@@ -35,29 +38,25 @@ export function SettingsPage() {
     <QueryState query={query}>
       {(data) => (
         <>
+          <PageHeader as="h2" title="Настройки свадьбы" />
           <Card>
-            <CardHeader>
-              <h2 className="text-base font-medium">Настройки свадьбы</h2>
-              <p className="text-muted-foreground">
+            <CardHeader className="gap-1.5 text-muted-foreground">
+              <p>
                 {data.eventDate
                   ? `${formatDateTime(data.eventDate, data.timezone)} (${data.timezone})`
                   : 'Дата не назначена'}
               </p>
-              <p className="text-muted-foreground">
+              <p>
                 Срок ответа гостей:{' '}
                 {data.rsvpDeadline
                   ? formatDateTime(data.rsvpDeadline, data.timezone)
                   : 'не ограничен'}
               </p>
-              <p className="text-muted-foreground break-words">
-                Адрес сайта: {data.siteUrl ?? 'не задан'}
-              </p>
-              <p className="text-muted-foreground">
-                Языки сайта: {formatLanguages(data.languages)}
-              </p>
+              <p className="break-words">Адрес сайта: {data.siteUrl ?? 'не задан'}</p>
+              <p>Языки сайта: {formatLanguages(data.languages)}</p>
             </CardHeader>
             {can('settings.edit') && (
-              <CardContent>
+              <CardContent className="border-t border-border/60 pt-5">
                 <SettingsForm key={data.id} wedding={data} />
               </CardContent>
             )}
@@ -232,7 +231,7 @@ function Management({ wedding }: { wedding: Wedding }) {
   return (
     <Card>
       <CardHeader>
-        <h2 className="text-base font-medium">Управление</h2>
+        <h2 className="font-heading text-xl font-semibold">Управление</h2>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         <form noValidate onSubmit={submit} className="flex flex-col gap-2">
@@ -288,7 +287,12 @@ function Management({ wedding }: { wedding: Wedding }) {
           </Button>
         </form>
         <div className="flex flex-col gap-2">
-          <p>Статус: {STATUS_NAMES[wedding.status]}</p>
+          <p className="flex items-center gap-2">
+            Статус:{' '}
+            <StatusBadge tone={WEDDING_STATUS_TONES[wedding.status]}>
+              {STATUS_NAMES[wedding.status]}
+            </StatusBadge>
+          </p>
           <div className="flex flex-wrap gap-2">
             {STATUS_ACTIONS[wedding.status].map(({ status, label }) => (
               <Button

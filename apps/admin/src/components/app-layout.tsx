@@ -21,11 +21,11 @@ export function AppLayout() {
   });
 
   return (
-    <div className="mx-auto flex min-h-svh w-full max-w-3xl flex-col gap-8 px-4 pt-4 pb-12 sm:px-6">
+    <div className="mx-auto flex min-h-svh w-full max-w-[75rem] flex-col gap-8 px-4 pt-4 pb-12 sm:px-6">
       <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border/70 pb-3">
         <Link
           to="/"
-          className="flex items-center gap-2 rounded-md font-heading text-2xl font-semibold tracking-wide outline-none focus-visible:ring-3 focus-visible:ring-ring/60"
+          className="flex items-center gap-2 rounded-md font-heading text-2xl font-semibold tracking-wide outline-none focus-visible:ring-3 focus-visible:ring-ring"
         >
           <Ornament className="hidden w-16 sm:block" />
           Wedding Platform

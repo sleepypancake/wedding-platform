@@ -21,6 +21,8 @@ import { Link } from 'react-router';
 import { apiClient } from '@/api';
 import { ConfirmDialog, FormDialog } from '@/components/dialogs';
 import { NativeSelectField, TextField } from '@/components/fields';
+import { EmptyState } from '@/components/empty-state';
+import { PageHeader } from '@/components/page-header';
 import { QueryState } from '@/components/query-state';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -71,14 +73,16 @@ function Gallery() {
 
   return (
     <section aria-labelledby="gallery-title" className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="gallery-title" className="text-lg font-medium">
-          Фото
-        </h2>
-        {albums.data && (
-          <Button onClick={() => setDialog({ kind: 'create' })}>Создать альбом</Button>
-        )}
-      </div>
+      <PageHeader
+        as="h2"
+        id="gallery-title"
+        title="Фото"
+        actions={
+          albums.data && (
+            <Button onClick={() => setDialog({ kind: 'create' })}>Создать альбом</Button>
+          )
+        }
+      />
       {reorder.isError && (
         <p role="alert" className="text-destructive">
           {errorMessage(reorder.error, ERRORS)}
@@ -98,29 +102,33 @@ function Gallery() {
             <>
               <Link
                 to="queue"
-                className="inline-flex w-fit items-center gap-2 rounded-lg border px-3 py-2 underline-offset-4 hover:underline"
+                className="inline-flex min-h-11 w-fit items-center gap-2 rounded-lg border border-input/70 bg-card px-4 font-medium outline-none hover:bg-secondary/60 focus-visible:ring-3 focus-visible:ring-ring"
               >
                 Очередь проверки
                 <span
                   aria-label={`ждут проверки: ${pending}`}
-                  className={pending > 0 ? 'font-semibold' : 'text-muted-foreground'}
+                  className={
+                    pending > 0
+                      ? 'rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-foreground'
+                      : 'text-muted-foreground'
+                  }
                 >
                   {pending}
                 </span>
               </Link>
               <Modules weddingId={weddingId} albums={list} canToggle={can('wedding.manage')} />
               {list.length === 0 ? (
-                <p>Альбомов пока нет</p>
+                <EmptyState title="Альбомов пока нет" />
               ) : (
                 <ol className="flex flex-col gap-4">
                   {list.map((album, index) => (
                     <li key={album.id}>
                       <Card>
                         <CardHeader>
-                          <h3 className="text-base font-medium break-words">
+                          <h3 className="text-xl font-semibold break-words">
                             <Link
                               to={`albums/${album.id}`}
-                              className="underline-offset-4 hover:underline"
+                              className="rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring"
                             >
                               {album.name}
                             </Link>
@@ -254,7 +262,7 @@ function Modules({
   return (
     <Card size="sm">
       <CardHeader>
-        <h3 className="text-base font-medium">Что включено</h3>
+        <h3 className="text-lg font-semibold">Что включено</h3>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         <QueryState query={gallery}>

@@ -1,12 +1,12 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { acceptLinkMutation, logoutMutation } from '@wedding/api-client/react-query';
 import { newPasswordSchema, PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '@wedding/contracts';
-import type { FormEvent, ReactNode } from 'react';
+import type { FormEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { apiClient, ApiError } from '@/api';
+import { AuthScreen } from '@/components/auth-screen';
 import { TextField } from '@/components/fields';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { errorMessage } from '@/lib/error-message';
 import { formValues, useValidation } from '@/lib/use-validation';
 
@@ -15,25 +15,12 @@ const MESSAGES = {
   repeat: 'Пароли не совпадают',
 };
 
-function Screen({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <main className="flex min-h-svh flex-col items-center justify-center p-4">
-      <Card className="w-full max-w-sm">
-        <CardHeader>
-          <h1 className="text-xl font-semibold">{title}</h1>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">{children}</CardContent>
-      </Card>
-    </main>
-  );
-}
-
 const Invalid = () => (
-  <Screen title="Ссылка не действует">
+  <AuthScreen title="Ссылка не действует">
     <p role="alert">
       Она уже использована, заменена новой или истекла. Попросите прислать новую ссылку.
     </p>
-  </Screen>
+  </AuthScreen>
 );
 
 // Открытая страница: вход не нужен, всё решает токен из ссылки
@@ -66,7 +53,7 @@ function SetPassword({ token }: { token: string }) {
 
   if (accept.isSuccess) {
     return (
-      <Screen title="Пароль задан">
+      <AuthScreen title="Пароль задан">
         <p role="status">
           Войдите с почтой <span className="font-medium break-all">{accept.data.email}</span> и
           новым паролем.
@@ -76,10 +63,10 @@ function SetPassword({ token }: { token: string }) {
             Не удалось выйти: API недоступен
           </p>
         )}
-        <Button onClick={() => logout.mutate({})} disabled={logout.isPending}>
+        <Button size="lg" onClick={() => logout.mutate({})} disabled={logout.isPending}>
           Перейти ко входу
         </Button>
-      </Screen>
+      </AuthScreen>
     );
   }
 
@@ -96,7 +83,7 @@ function SetPassword({ token }: { token: string }) {
   };
 
   return (
-    <Screen title="Задайте пароль">
+    <AuthScreen title="Задайте пароль">
       <form noValidate onSubmit={submit} className="flex flex-col gap-4">
         <TextField
           type="password"
@@ -120,10 +107,10 @@ function SetPassword({ token }: { token: string }) {
             {errorMessage(accept.error)}
           </p>
         )}
-        <Button type="submit" disabled={accept.isPending}>
+        <Button type="submit" size="lg" className="mt-1" disabled={accept.isPending}>
           {accept.isPending ? 'Сохраняем…' : 'Задать пароль'}
         </Button>
       </form>
-    </Screen>
+    </AuthScreen>
   );
 }

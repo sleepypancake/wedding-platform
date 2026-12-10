@@ -130,7 +130,7 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
   }
   body {
     @apply bg-background text-foreground;
@@ -145,6 +145,31 @@
   }
 }
 
+/* Переходы — только тем, кто не просил их убрать (ADR-01 плана admin-design → «Движение») */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Зона нажатия не меньше 44 px, даже если сам элемент меньше: невидимое поле вокруг.
+   Элементу нужен relative (или другой не static) — его даёт сам компонент */
+@utility touch-target {
+  &::after {
+    content: '';
+    position: absolute;
+    top: min(0px, calc((100% - 2.75rem) / 2));
+    bottom: min(0px, calc((100% - 2.75rem) / 2));
+    left: min(0px, calc((100% - 2.75rem) / 2));
+    right: min(0px, calc((100% - 2.75rem) / 2));
+  }
+}
+
 /* Вход и задание пароля: лёгкая «акварель» градиентами вместо картинки — ничего не скачивается */
 @utility paper-wash {
   background-color: var(--background);
@@ -153,4 +178,18 @@
     radial-gradient(ellipse 55% 40% at 92% 18%, rgb(194 168 120 / 0.16), transparent 70%),
     radial-gradient(ellipse 70% 50% at 80% 96%, rgb(92 107 74 / 0.08), transparent 70%),
     radial-gradient(ellipse 50% 40% at 6% 88%, rgb(194 168 120 / 0.12), transparent 70%);
+}
+
+/* Прокручиваемая полоса: края затухают там, где есть продолжение (--fade-* ставит компонент) */
+@utility edge-fade {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--fade-start, 0px),
+    #000 calc(100% - var(--fade-end, 0px)),
+    transparent
+  );
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }

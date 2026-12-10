@@ -12,6 +12,8 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { apiClient } from '@/api';
 import { ConfirmDialog } from '@/components/dialogs';
+import { EmptyState } from '@/components/empty-state';
+import { PageHeader } from '@/components/page-header';
 import { QueryState } from '@/components/query-state';
 import { Button } from '@/components/ui/button';
 import { errorMessage } from '@/lib/error-message';
@@ -61,15 +63,16 @@ function Album() {
 
   return (
     <section aria-labelledby="album-title" className="flex flex-col gap-4">
-      <Link to={`/weddings/${weddingId}/gallery`} className="w-fit underline underline-offset-4">
+      <Link
+        to={`/weddings/${weddingId}/gallery`}
+        className="inline-flex min-h-11 w-fit items-center rounded-sm text-sm font-medium text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-3 focus-visible:ring-ring"
+      >
         ← Все альбомы
       </Link>
       <QueryState query={albums}>
         {(list) =>
           list.some(({ id }) => id === albumId) ? (
-            <h2 id="album-title" className="text-lg font-medium break-words">
-              {album?.name}
-            </h2>
+            <PageHeader as="h2" id="album-title" title={album?.name} />
           ) : (
             <p role="alert">Альбом не найден</p>
           )
@@ -96,9 +99,9 @@ function Album() {
           <QueryState query={photos}>
             {(list) =>
               list.length === 0 ? (
-                <p>В этом альбоме пока нет фото</p>
+                <EmptyState title="В этом альбоме пока нет фото" />
               ) : (
-                <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
                   {list.map((photo, index) => (
                     <li key={photo.id}>
                       <PhotoCard
@@ -191,7 +194,7 @@ function Uploader({
   const working = visible.some((item) => item.state === 'uploading' || item.state === 'waiting');
 
   return (
-    <div className="flex flex-col gap-2 rounded-xl border p-4">
+    <div className="flex flex-col gap-2 rounded-xl border border-dashed border-border bg-card/70 p-4">
       <label htmlFor="album-upload" className="font-medium">
         Загрузить фото
       </label>
