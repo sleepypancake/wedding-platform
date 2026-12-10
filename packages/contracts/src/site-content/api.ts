@@ -25,7 +25,11 @@ export const SITE_PAGE_KEY = 'home';
 export const PREVIEW_KEY_TTL_MS = 15 * 60 * 1000;
 // заголовок, в котором сервер сайта передаёт ключ предпросмотра
 export const PREVIEW_KEY_HEADER = 'x-preview-key';
-export const PREVIEW_KEY_PATTERN = /^[A-Za-z0-9_-]{1,200}\.[A-Za-z0-9_-]{43}$/;
+// <срок в секундах>.<подпись>: свадьба входит в подпись, в самом ключе её нет
+export const PREVIEW_KEY_PATTERN = /^\d{1,12}\.[A-Za-z0-9_-]{43}$/;
+
+// фото наполнения на свадьбу: черновики, снимки и брошенные загрузки вместе
+export const CONTENT_MEDIA_PER_WEDDING_LIMIT = 300;
 
 // варианты фото наполнения, которые сайт может показать (оригинал — никогда)
 export const CONTENT_MEDIA_VARIANTS = ['thumb', 'display'] as const;

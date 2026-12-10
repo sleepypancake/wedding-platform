@@ -2,7 +2,7 @@
 
 import { client } from './client.gen.js';
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client/index.js';
-import type { AcceptLinkData, AcceptLinkErrors, AcceptLinkResponses, AddMemberData, AddMemberErrors, AddMemberResponses, ApplyGuestImportData, ApplyGuestImportErrors, ApplyGuestImportResponses, CreateAlbumData, CreateAlbumErrors, CreateAlbumResponses, CreateGuestData, CreateGuestErrors, CreateGuestResponses, CreateHouseholdData, CreateHouseholdErrors, CreateHouseholdResponses, CreateInvitationsData, CreateInvitationsErrors, CreateInvitationsResponses, CreateMemberLinkData, CreateMemberLinkErrors, CreateMemberLinkResponses, CreateQuestionData, CreateQuestionErrors, CreateQuestionResponses, CreateWeddingData, CreateWeddingErrors, CreateWeddingResponses, DeleteAlbumData, DeleteAlbumErrors, DeleteAlbumResponses, DeleteGuestData, DeleteGuestErrors, DeleteGuestResponses, DeleteGuestUploadData, DeleteGuestUploadErrors, DeleteGuestUploadResponses, DeleteHouseholdData, DeleteHouseholdErrors, DeleteHouseholdResponses, DeletePhotoData, DeletePhotoErrors, DeletePhotoResponses, DeleteQuestionData, DeleteQuestionErrors, DeleteQuestionResponses, DownloadPhotoOriginalData, DownloadPhotoOriginalErrors, DownloadPhotoOriginalResponses, GetAlbumPhotosData, GetAlbumPhotosErrors, GetAlbumPhotosResponses, GetGuestGalleryData, GetGuestGalleryErrors, GetGuestGalleryResponses, GetGuestInvitationData, GetGuestInvitationErrors, GetGuestInvitationResponses, GetHealthData, GetHealthResponses, GetInvitationLinkData, GetInvitationLinkErrors, GetInvitationLinkResponses, GetMeData, GetMeErrors, GetMeResponses, GetPublicGalleryData, GetPublicGalleryErrors, GetPublicGalleryResponses, GetResponsesData, GetResponsesErrors, GetResponsesResponses, GetWeddingData, GetWeddingErrors, GetWeddingModuleData, GetWeddingModuleErrors, GetWeddingModuleResponses, GetWeddingResponses, ListAlbumPhotosData, ListAlbumPhotosErrors, ListAlbumPhotosResponses, ListAlbumsData, ListAlbumsErrors, ListAlbumsResponses, ListGuestUploadsData, ListGuestUploadsErrors, ListGuestUploadsResponses, ListHouseholdsData, ListHouseholdsErrors, ListHouseholdsResponses, ListInvitationLinksData, ListInvitationLinksErrors, ListInvitationLinksResponses, ListInvitationsData, ListInvitationsErrors, ListInvitationsResponses, ListMembersData, ListMembersErrors, ListMembersResponses, ListPhotosData, ListPhotosErrors, ListPhotosResponses, ListQuestionsData, ListQuestionsErrors, ListQuestionsResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, MarkInvitationSentData, MarkInvitationSentErrors, MarkInvitationSentResponses, PreviewGuestImportData, PreviewGuestImportErrors, PreviewGuestImportResponses, RemoveMemberData, RemoveMemberErrors, RemoveMemberResponses, ReorderAlbumsData, ReorderAlbumsErrors, ReorderAlbumsResponses, ReorderQuestionsData, ReorderQuestionsErrors, ReorderQuestionsResponses, RestoreInvitationData, RestoreInvitationErrors, RestoreInvitationResponses, RevokeInvitationData, RevokeInvitationErrors, RevokeInvitationResponses, RotateInvitationData, RotateInvitationErrors, RotateInvitationResponses, SubmitGuestRsvpData, SubmitGuestRsvpErrors, SubmitGuestRsvpResponses, UnlockAlbumData, UnlockAlbumErrors, UnlockAlbumResponses, UpdateAlbumData, UpdateAlbumErrors, UpdateAlbumResponses, UpdateGuestData, UpdateGuestErrors, UpdateGuestResponses, UpdateHouseholdData, UpdateHouseholdErrors, UpdateHouseholdResponses, UpdateInvitationData, UpdateInvitationErrors, UpdateInvitationResponses, UpdateMemberData, UpdateMemberErrors, UpdateMemberResponses, UpdatePhotoData, UpdatePhotoErrors, UpdatePhotoResponses, UpdateQuestionData, UpdateQuestionErrors, UpdateQuestionResponses, UpdateWeddingData, UpdateWeddingErrors, UpdateWeddingManagementData, UpdateWeddingManagementErrors, UpdateWeddingManagementResponses, UpdateWeddingModuleData, UpdateWeddingModuleErrors, UpdateWeddingModuleResponses, UpdateWeddingResponses, UploadGuestPhotoData, UploadGuestPhotoErrors, UploadGuestPhotoResponses, UploadPhotoData, UploadPhotoErrors, UploadPhotoResponses } from './types.gen.js';
+import type { AcceptLinkData, AcceptLinkErrors, AcceptLinkResponses, AddMemberData, AddMemberErrors, AddMemberResponses, ApplyGuestImportData, ApplyGuestImportErrors, ApplyGuestImportResponses, CreateAlbumData, CreateAlbumErrors, CreateAlbumResponses, CreateGuestData, CreateGuestErrors, CreateGuestResponses, CreateHouseholdData, CreateHouseholdErrors, CreateHouseholdResponses, CreateInvitationsData, CreateInvitationsErrors, CreateInvitationsResponses, CreateMemberLinkData, CreateMemberLinkErrors, CreateMemberLinkResponses, CreateQuestionData, CreateQuestionErrors, CreateQuestionResponses, CreateWebsiteData, CreateWebsiteErrors, CreateWebsitePreviewKeyData, CreateWebsitePreviewKeyErrors, CreateWebsitePreviewKeyResponses, CreateWebsiteResponses, CreateWeddingData, CreateWeddingErrors, CreateWeddingResponses, DeleteAlbumData, DeleteAlbumErrors, DeleteAlbumResponses, DeleteGuestData, DeleteGuestErrors, DeleteGuestResponses, DeleteGuestUploadData, DeleteGuestUploadErrors, DeleteGuestUploadResponses, DeleteHouseholdData, DeleteHouseholdErrors, DeleteHouseholdResponses, DeletePhotoData, DeletePhotoErrors, DeletePhotoResponses, DeleteQuestionData, DeleteQuestionErrors, DeleteQuestionResponses, DownloadPhotoOriginalData, DownloadPhotoOriginalErrors, DownloadPhotoOriginalResponses, GetAlbumPhotosData, GetAlbumPhotosErrors, GetAlbumPhotosResponses, GetGuestGalleryData, GetGuestGalleryErrors, GetGuestGalleryResponses, GetGuestInvitationData, GetGuestInvitationErrors, GetGuestInvitationResponses, GetHealthData, GetHealthResponses, GetInvitationLinkData, GetInvitationLinkErrors, GetInvitationLinkResponses, GetMeData, GetMeErrors, GetMeResponses, GetPublicGalleryData, GetPublicGalleryErrors, GetPublicGalleryResponses, GetResponsesData, GetResponsesErrors, GetResponsesResponses, GetSiteContentData, GetSiteContentErrors, GetSiteContentResponses, GetSiteMediaData, GetSiteMediaErrors, GetSiteMediaResponses, GetSitePreviewData, GetSitePreviewErrors, GetSitePreviewResponses, GetWebsiteData, GetWebsiteErrors, GetWebsiteMediaData, GetWebsiteMediaErrors, GetWebsiteMediaResponses, GetWebsiteResponses, GetWeddingData, GetWeddingErrors, GetWeddingModuleData, GetWeddingModuleErrors, GetWeddingModuleResponses, GetWeddingResponses, ListAlbumPhotosData, ListAlbumPhotosErrors, ListAlbumPhotosResponses, ListAlbumsData, ListAlbumsErrors, ListAlbumsResponses, ListGuestUploadsData, ListGuestUploadsErrors, ListGuestUploadsResponses, ListHouseholdsData, ListHouseholdsErrors, ListHouseholdsResponses, ListInvitationLinksData, ListInvitationLinksErrors, ListInvitationLinksResponses, ListInvitationsData, ListInvitationsErrors, ListInvitationsResponses, ListMembersData, ListMembersErrors, ListMembersResponses, ListPhotosData, ListPhotosErrors, ListPhotosResponses, ListQuestionsData, ListQuestionsErrors, ListQuestionsResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutErrors, LogoutResponses, MarkInvitationSentData, MarkInvitationSentErrors, MarkInvitationSentResponses, PreviewGuestImportData, PreviewGuestImportErrors, PreviewGuestImportResponses, PublishWebsiteData, PublishWebsiteErrors, PublishWebsiteResponses, RemoveMemberData, RemoveMemberErrors, RemoveMemberResponses, ReorderAlbumsData, ReorderAlbumsErrors, ReorderAlbumsResponses, ReorderQuestionsData, ReorderQuestionsErrors, ReorderQuestionsResponses, RestoreInvitationData, RestoreInvitationErrors, RestoreInvitationResponses, RevokeInvitationData, RevokeInvitationErrors, RevokeInvitationResponses, RotateInvitationData, RotateInvitationErrors, RotateInvitationResponses, SaveWebsiteSectionData, SaveWebsiteSectionErrors, SaveWebsiteSectionResponses, SubmitGuestRsvpData, SubmitGuestRsvpErrors, SubmitGuestRsvpResponses, UnlockAlbumData, UnlockAlbumErrors, UnlockAlbumResponses, UnpublishWebsiteData, UnpublishWebsiteErrors, UnpublishWebsiteResponses, UpdateAlbumData, UpdateAlbumErrors, UpdateAlbumResponses, UpdateGuestData, UpdateGuestErrors, UpdateGuestResponses, UpdateHouseholdData, UpdateHouseholdErrors, UpdateHouseholdResponses, UpdateInvitationData, UpdateInvitationErrors, UpdateInvitationResponses, UpdateMemberData, UpdateMemberErrors, UpdateMemberResponses, UpdatePhotoData, UpdatePhotoErrors, UpdatePhotoResponses, UpdateQuestionData, UpdateQuestionErrors, UpdateQuestionResponses, UpdateWeddingData, UpdateWeddingErrors, UpdateWeddingManagementData, UpdateWeddingManagementErrors, UpdateWeddingManagementResponses, UpdateWeddingModuleData, UpdateWeddingModuleErrors, UpdateWeddingModuleResponses, UpdateWeddingResponses, UploadGuestPhotoData, UploadGuestPhotoErrors, UploadGuestPhotoResponses, UploadPhotoData, UploadPhotoErrors, UploadPhotoResponses, UploadWebsiteMediaData, UploadWebsiteMediaErrors, UploadWebsiteMediaResponses } from './types.gen.js';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -508,3 +508,80 @@ export const updateQuestion = <ThrowOnError extends boolean = false>(options: Op
  * Сводка и ответы гостей по семьям
  */
 export const getResponses = <ThrowOnError extends boolean = false>(options: Options<GetResponsesData, ThrowOnError>): RequestResult<GetResponsesResponses, GetResponsesErrors, ThrowOnError> => (options.client ?? client).get<GetResponsesResponses, GetResponsesErrors, ThrowOnError>({ url: '/weddings/{weddingId}/responses', ...options });
+
+/**
+ * Черновик сайта и состояние публикации
+ */
+export const getWebsite = <ThrowOnError extends boolean = false>(options: Options<GetWebsiteData, ThrowOnError>): RequestResult<GetWebsiteResponses, GetWebsiteErrors, ThrowOnError> => (options.client ?? client).get<GetWebsiteResponses, GetWebsiteErrors, ThrowOnError>({ url: '/weddings/{weddingId}/website', ...options });
+
+/**
+ * Создать сайт свадьбы с выбранным дизайном
+ */
+export const createWebsite = <ThrowOnError extends boolean = false>(options: Options<CreateWebsiteData, ThrowOnError>): RequestResult<CreateWebsiteResponses, CreateWebsiteErrors, ThrowOnError> => (options.client ?? client).post<CreateWebsiteResponses, CreateWebsiteErrors, ThrowOnError>({
+    url: '/weddings/{weddingId}/website',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Сохранить раздел: части без языка и тексты всех языков
+ */
+export const saveWebsiteSection = <ThrowOnError extends boolean = false>(options: Options<SaveWebsiteSectionData, ThrowOnError>): RequestResult<SaveWebsiteSectionResponses, SaveWebsiteSectionErrors, ThrowOnError> => (options.client ?? client).put<SaveWebsiteSectionResponses, SaveWebsiteSectionErrors, ThrowOnError>({
+    url: '/weddings/{weddingId}/website/sections/{sectionKey}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Загрузить фото наполнения: тело запроса — сам файл
+ */
+export const uploadWebsiteMedia = <ThrowOnError extends boolean = false>(options: Options<UploadWebsiteMediaData, ThrowOnError>): RequestResult<UploadWebsiteMediaResponses, UploadWebsiteMediaErrors, ThrowOnError> => (options.client ?? client).post<UploadWebsiteMediaResponses, UploadWebsiteMediaErrors, ThrowOnError>({
+    bodySerializer: null,
+    url: '/weddings/{weddingId}/website/media',
+    ...options,
+    headers: {
+        'Content-Type': 'image/jpeg',
+        ...options.headers
+    }
+});
+
+/**
+ * Превью фото наполнения
+ */
+export const getWebsiteMedia = <ThrowOnError extends boolean = false>(options: Options<GetWebsiteMediaData, ThrowOnError>): RequestResult<GetWebsiteMediaResponses, GetWebsiteMediaErrors, ThrowOnError> => (options.client ?? client).get<GetWebsiteMediaResponses, GetWebsiteMediaErrors, ThrowOnError>({ url: '/weddings/{weddingId}/website/media/{assetId}/{variant}', ...options });
+
+/**
+ * Ключ предпросмотра черновика на сайте, на 15 минут
+ */
+export const createWebsitePreviewKey = <ThrowOnError extends boolean = false>(options: Options<CreateWebsitePreviewKeyData, ThrowOnError>): RequestResult<CreateWebsitePreviewKeyResponses, CreateWebsitePreviewKeyErrors, ThrowOnError> => (options.client ?? client).post<CreateWebsitePreviewKeyResponses, CreateWebsitePreviewKeyErrors, ThrowOnError>({ url: '/weddings/{weddingId}/website/preview-key', ...options });
+
+/**
+ * Опубликовать черновик снимком
+ */
+export const publishWebsite = <ThrowOnError extends boolean = false>(options: Options<PublishWebsiteData, ThrowOnError>): RequestResult<PublishWebsiteResponses, PublishWebsiteErrors, ThrowOnError> => (options.client ?? client).post<PublishWebsiteResponses, PublishWebsiteErrors, ThrowOnError>({ url: '/weddings/{weddingId}/website/publish', ...options });
+
+/**
+ * Снять с публикации: сайт покажет «скоро откроется»
+ */
+export const unpublishWebsite = <ThrowOnError extends boolean = false>(options: Options<UnpublishWebsiteData, ThrowOnError>): RequestResult<UnpublishWebsiteResponses, UnpublishWebsiteErrors, ThrowOnError> => (options.client ?? client).post<UnpublishWebsiteResponses, UnpublishWebsiteErrors, ThrowOnError>({ url: '/weddings/{weddingId}/website/unpublish', ...options });
+
+/**
+ * Опубликованное наполнение сайта и дата свадьбы
+ */
+export const getSiteContent = <ThrowOnError extends boolean = false>(options: Options<GetSiteContentData, ThrowOnError>): RequestResult<GetSiteContentResponses, GetSiteContentErrors, ThrowOnError> => (options.client ?? client).get<GetSiteContentResponses, GetSiteContentErrors, ThrowOnError>({ url: '/site/{siteWeddingId}/content', ...options });
+
+/**
+ * Черновик наполнения по ключу
+ */
+export const getSitePreview = <ThrowOnError extends boolean = false>(options: Options<GetSitePreviewData, ThrowOnError>): RequestResult<GetSitePreviewResponses, GetSitePreviewErrors, ThrowOnError> => (options.client ?? client).get<GetSitePreviewResponses, GetSitePreviewErrors, ThrowOnError>({ url: '/site/{siteWeddingId}/preview', ...options });
+
+/**
+ * Фото наполнения: только из опубликованного (или черновика по ключу)
+ */
+export const getSiteMedia = <ThrowOnError extends boolean = false>(options: Options<GetSiteMediaData, ThrowOnError>): RequestResult<GetSiteMediaResponses, GetSiteMediaErrors, ThrowOnError> => (options.client ?? client).get<GetSiteMediaResponses, GetSiteMediaErrors, ThrowOnError>({ url: '/site/{siteWeddingId}/media/{assetId}/{variant}', ...options });

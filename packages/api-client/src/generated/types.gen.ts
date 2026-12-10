@@ -2894,3 +2894,558 @@ export type GetResponsesResponses = {
 };
 
 export type GetResponsesResponse = GetResponsesResponses[keyof GetResponsesResponses];
+
+export type GetWebsiteData = {
+    body?: never;
+    path: {
+        weddingId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/website';
+};
+
+export type GetWebsiteErrors = {
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы или сайта нет
+     */
+    404: unknown;
+    /**
+     * Дизайн сайта больше не поддерживается
+     */
+    409: unknown;
+};
+
+export type GetWebsiteResponses = {
+    /**
+     * Сайт
+     */
+    200: {
+        id: string;
+        frontendKey: string;
+        status: 'DRAFT' | 'PUBLISHED' | 'UNPUBLISHED';
+        languages: Array<string>;
+        siteUrl: string | null;
+        lastPublishedAt: string | null;
+        publicationCount: number;
+        hasUnpublishedChanges: boolean;
+        sections: Array<{
+            key: string;
+            version: number;
+            content: {
+                [key: string]: unknown;
+            };
+            translations: {
+                [key: string]: {
+                    [key: string]: unknown;
+                };
+            };
+            updatedAt: string | null;
+        }>;
+    };
+};
+
+export type GetWebsiteResponse = GetWebsiteResponses[keyof GetWebsiteResponses];
+
+export type CreateWebsiteData = {
+    body: {
+        frontendKey: 'dolce-vita';
+    };
+    path: {
+        weddingId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/website';
+};
+
+export type CreateWebsiteErrors = {
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы или сайта нет
+     */
+    404: unknown;
+    /**
+     * Сайт у свадьбы уже есть
+     */
+    409: unknown;
+};
+
+export type CreateWebsiteResponses = {
+    /**
+     * Сайт создан
+     */
+    201: {
+        id: string;
+        frontendKey: string;
+        status: 'DRAFT' | 'PUBLISHED' | 'UNPUBLISHED';
+        languages: Array<string>;
+        siteUrl: string | null;
+        lastPublishedAt: string | null;
+        publicationCount: number;
+        hasUnpublishedChanges: boolean;
+        sections: Array<{
+            key: string;
+            version: number;
+            content: {
+                [key: string]: unknown;
+            };
+            translations: {
+                [key: string]: {
+                    [key: string]: unknown;
+                };
+            };
+            updatedAt: string | null;
+        }>;
+    };
+};
+
+export type CreateWebsiteResponse = CreateWebsiteResponses[keyof CreateWebsiteResponses];
+
+export type SaveWebsiteSectionData = {
+    body: {
+        version: number;
+        content: {
+            [key: string]: unknown;
+        };
+        translations: {
+            [key: string]: {
+                [key: string]: unknown;
+            };
+        };
+    };
+    path: {
+        weddingId: string;
+        sectionKey: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/website/sections/{sectionKey}';
+};
+
+export type SaveWebsiteSectionErrors = {
+    /**
+     * Не по схеме дизайна: лишние поля, лимиты, форматы
+     */
+    400: unknown;
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы или сайта нет
+     */
+    404: unknown;
+    /**
+     * Раздел только что изменил другой участник
+     */
+    409: unknown;
+};
+
+export type SaveWebsiteSectionResponses = {
+    /**
+     * Сохранено
+     */
+    200: {
+        key: string;
+        version: number;
+        content: {
+            [key: string]: unknown;
+        };
+        translations: {
+            [key: string]: {
+                [key: string]: unknown;
+            };
+        };
+        updatedAt: string | null;
+    };
+};
+
+export type SaveWebsiteSectionResponse = SaveWebsiteSectionResponses[keyof SaveWebsiteSectionResponses];
+
+export type UploadWebsiteMediaData = {
+    body: Blob | File;
+    path: {
+        weddingId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/website/media';
+};
+
+export type UploadWebsiteMediaErrors = {
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы или сайта нет
+     */
+    404: unknown;
+    /**
+     * Достигнут предел фото или места
+     */
+    409: unknown;
+    /**
+     * Файл больше 20 МиБ
+     */
+    413: unknown;
+    /**
+     * Не JPEG, PNG или WebP, либо слишком большое
+     */
+    422: unknown;
+};
+
+export type UploadWebsiteMediaResponses = {
+    /**
+     * Фото загружено
+     */
+    201: {
+        id: string;
+        width: number;
+        height: number;
+    };
+};
+
+export type UploadWebsiteMediaResponse = UploadWebsiteMediaResponses[keyof UploadWebsiteMediaResponses];
+
+export type GetWebsiteMediaData = {
+    body?: never;
+    path: {
+        weddingId: string;
+        assetId: string;
+        variant: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/website/media/{assetId}/{variant}';
+};
+
+export type GetWebsiteMediaErrors = {
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы или сайта нет
+     */
+    404: unknown;
+};
+
+export type GetWebsiteMediaResponses = {
+    /**
+     * Файл WebP
+     */
+    200: unknown;
+};
+
+export type CreateWebsitePreviewKeyData = {
+    body?: never;
+    path: {
+        weddingId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/website/preview-key';
+};
+
+export type CreateWebsitePreviewKeyErrors = {
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы или сайта нет
+     */
+    404: unknown;
+};
+
+export type CreateWebsitePreviewKeyResponses = {
+    /**
+     * Ключ и адрес предпросмотра
+     */
+    200: {
+        key: string;
+        expiresAt: string;
+        url: string | null;
+    };
+};
+
+export type CreateWebsitePreviewKeyResponse = CreateWebsitePreviewKeyResponses[keyof CreateWebsitePreviewKeyResponses];
+
+export type PublishWebsiteData = {
+    body?: never;
+    path: {
+        weddingId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/website/publish';
+};
+
+export type PublishWebsiteErrors = {
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы или сайта нет
+     */
+    404: unknown;
+    /**
+     * Не всё заполнено: список «раздел · блок · поле · язык»
+     */
+    422: {
+        message: string;
+        issues: Array<{
+            section: string;
+            sectionLabel: string;
+            item?: number;
+            itemId?: string;
+            field?: string;
+            fieldLabel: string;
+            locale?: string;
+        }>;
+    };
+};
+
+export type PublishWebsiteError = PublishWebsiteErrors[keyof PublishWebsiteErrors];
+
+export type PublishWebsiteResponses = {
+    /**
+     * Опубликовано
+     */
+    200: {
+        id: string;
+        frontendKey: string;
+        status: 'DRAFT' | 'PUBLISHED' | 'UNPUBLISHED';
+        languages: Array<string>;
+        siteUrl: string | null;
+        lastPublishedAt: string | null;
+        publicationCount: number;
+        hasUnpublishedChanges: boolean;
+        sections: Array<{
+            key: string;
+            version: number;
+            content: {
+                [key: string]: unknown;
+            };
+            translations: {
+                [key: string]: {
+                    [key: string]: unknown;
+                };
+            };
+            updatedAt: string | null;
+        }>;
+    };
+};
+
+export type PublishWebsiteResponse = PublishWebsiteResponses[keyof PublishWebsiteResponses];
+
+export type UnpublishWebsiteData = {
+    body?: never;
+    path: {
+        weddingId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/website/unpublish';
+};
+
+export type UnpublishWebsiteErrors = {
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы или сайта нет
+     */
+    404: unknown;
+};
+
+export type UnpublishWebsiteResponses = {
+    /**
+     * Снято с публикации
+     */
+    200: {
+        id: string;
+        frontendKey: string;
+        status: 'DRAFT' | 'PUBLISHED' | 'UNPUBLISHED';
+        languages: Array<string>;
+        siteUrl: string | null;
+        lastPublishedAt: string | null;
+        publicationCount: number;
+        hasUnpublishedChanges: boolean;
+        sections: Array<{
+            key: string;
+            version: number;
+            content: {
+                [key: string]: unknown;
+            };
+            translations: {
+                [key: string]: {
+                    [key: string]: unknown;
+                };
+            };
+            updatedAt: string | null;
+        }>;
+    };
+};
+
+export type UnpublishWebsiteResponse = UnpublishWebsiteResponses[keyof UnpublishWebsiteResponses];
+
+export type GetSiteContentData = {
+    body?: never;
+    path: {
+        siteWeddingId: string;
+    };
+    query?: never;
+    url: '/site/{siteWeddingId}/content';
+};
+
+export type GetSiteContentErrors = {
+    /**
+     * Нет, не опубликовано или ключ не подошёл: ответ одинаковый
+     */
+    404: unknown;
+    /**
+     * Слишком много запросов
+     */
+    429: unknown;
+};
+
+export type GetSiteContentResponses = {
+    /**
+     * Наполнение по языкам
+     */
+    200: {
+        frontendKey: string;
+        locales: Array<string>;
+        eventDate: string | null;
+        timezone: string;
+        publishedAt: string | null;
+        content: {
+            [key: string]: {
+                [key: string]: {
+                    [key: string]: unknown;
+                };
+            };
+        };
+    };
+};
+
+export type GetSiteContentResponse = GetSiteContentResponses[keyof GetSiteContentResponses];
+
+export type GetSitePreviewData = {
+    body?: never;
+    headers: {
+        /**
+         * Ключ предпросмотра из админки (15 минут)
+         */
+        'x-preview-key': string;
+    };
+    path: {
+        siteWeddingId: string;
+    };
+    query?: never;
+    url: '/site/{siteWeddingId}/preview';
+};
+
+export type GetSitePreviewErrors = {
+    /**
+     * Нет, не опубликовано или ключ не подошёл: ответ одинаковый
+     */
+    404: unknown;
+    /**
+     * Слишком много запросов
+     */
+    429: unknown;
+};
+
+export type GetSitePreviewResponses = {
+    /**
+     * Черновик по языкам
+     */
+    200: {
+        frontendKey: string;
+        locales: Array<string>;
+        eventDate: string | null;
+        timezone: string;
+        publishedAt: string | null;
+        content: {
+            [key: string]: {
+                [key: string]: {
+                    [key: string]: unknown;
+                };
+            };
+        };
+    };
+};
+
+export type GetSitePreviewResponse = GetSitePreviewResponses[keyof GetSitePreviewResponses];
+
+export type GetSiteMediaData = {
+    body?: never;
+    headers?: {
+        /**
+         * Ключ предпросмотра из админки (15 минут)
+         */
+        'x-preview-key'?: string;
+    };
+    path: {
+        siteWeddingId: string;
+        assetId: string;
+        variant: string;
+    };
+    query?: never;
+    url: '/site/{siteWeddingId}/media/{assetId}/{variant}';
+};
+
+export type GetSiteMediaErrors = {
+    /**
+     * Нет, не опубликовано или ключ не подошёл: ответ одинаковый
+     */
+    404: unknown;
+    /**
+     * Слишком много запросов
+     */
+    429: unknown;
+};
+
+export type GetSiteMediaResponses = {
+    /**
+     * Файл WebP
+     */
+    200: unknown;
+};

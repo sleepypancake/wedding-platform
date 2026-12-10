@@ -14,8 +14,9 @@ class ProbeWeddingController {
     return { weddingId };
   }
 
+  // право, которого у организатора нет (site.publish у него есть с плана site-content)
   @Post('publish')
-  @RequirePermission('site.publish')
+  @RequirePermission('members.manage')
   publish() {
     return {};
   }
@@ -194,7 +195,8 @@ describe('Доступ к свадьбе', () => {
     expect(couple?.permissions).toContain('site.publish');
     const [planner] = await list('planner');
     expect(planner).toMatchObject({ id: ours, role: 'PLANNER' });
-    expect(planner?.permissions).not.toContain('site.publish');
+    expect(planner?.permissions).toContain('site.publish');
+    expect(planner?.permissions).not.toContain('members.manage');
     expect(await list('stranger')).toHaveLength(1);
     expect((await list('admin')).map(({ role }) => role)).toEqual([
       'PLATFORM_ADMIN',

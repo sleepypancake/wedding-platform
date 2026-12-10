@@ -178,6 +178,64 @@ describe('media:cleanup', () => {
     expect(await storage.list('weddings')).toEqual([]);
   });
 
+  it('фото сайта без ссылок из черновика и снимков старше суток удаляет; со ссылкой — оставляет', async () => {
+    const [inDraft, inSnapshot, unused, fresh] = [
+      randomUUID(),
+      randomUUID(),
+      randomUUID(),
+      randomUUID(),
+    ];
+    for (const id of [inDraft, inSnapshot, unused, fresh]) {
+      await record(id);
+      await putAsset(id);
+    }
+    const dayAgo = new Date(Date.now() - ORPHAN_MIN_AGE_MS - 1000);
+    await prisma.mediaAsset.updateMany({
+      where: { id: { in: [inDraft, inSnapshot, unused] } },
+      data: { createdAt: dayAgo },
+    });
+    await prisma.weddingWebsite.deleteMany({ where: { weddingId } });
+    await prisma.weddingWebsite.create({
+      data: {
+        weddingId,
+        frontendKey: 'dolce-vita',
+        pages: {
+          create: {
+            pageKey: 'home',
+            sections: {
+              create: { sectionKey: 'dressCode', type: 'dressCode', content: { palette: inDraft } },
+            },
+          },
+        },
+        publications: {
+          create: {
+            number: 1,
+            snapshot: {
+              sections: { dressCode: { content: { forHer: [inSnapshot.toUpperCase()] } } },
+            },
+          },
+        },
+      },
+    });
+
+    const dry = await cleanupMedia({ prisma, storage, apply: false });
+    const mine = dry.unusedContent.filter((item) => item.weddingId === weddingId);
+    expect(mine).toEqual(
+      expect.arrayContaining([
+        { assetId: unused, weddingId, old: true },
+        { assetId: fresh, weddingId, old: false },
+      ]),
+    );
+    expect(mine).toHaveLength(2);
+
+    const applied = await cleanupMedia({ prisma, storage, apply: true });
+    expect(applied.deletedContent).toBeGreaterThanOrEqual(1);
+    const left = await prisma.mediaAsset.findMany({ where: { weddingId }, select: { id: true } });
+    expect(left.map((asset) => asset.id).sort()).toEqual([inDraft, inSnapshot, fresh].sort());
+    expect(await storage.list(`weddings/${weddingId}/${unused}`)).toEqual([]);
+    await prisma.weddingWebsite.deleteMany({ where: { weddingId } });
+  });
+
   it('команда не запускается без хранилища и с лишними аргументами', async () => {
     const deps = { prisma, readPassword: () => Promise.reject(new Error('no')) };
 
