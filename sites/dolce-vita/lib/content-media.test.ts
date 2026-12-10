@@ -25,7 +25,7 @@ describe('proxyContentMedia', () => {
 
     expect(response.status).toBe(200);
     expect(response.headers.get('content-type')).toBe('image/webp');
-    expect(response.headers.get('cache-control')).toContain('max-age=2592000');
+    expect(response.headers.get('cache-control')).toBe('public, max-age=86400');
     expect(response.headers.get('x-content-type-options')).toBe('nosniff');
     const [url, init] = fetchApi.mock.calls[0]!;
     expect(url).toBe(`${API}/site/${WEDDING}/media/${ASSET}/display`);

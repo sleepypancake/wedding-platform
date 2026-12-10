@@ -14,7 +14,7 @@ themes: [light]
 tokens:
   web: "apps/admin/src/index.css"
 owner: "PLATFORM_ADMIN"
-updated: "2026-12-10"
+updated: "2026-12-11"
 ---
 
 # Дизайн-слой проекта
@@ -95,11 +95,16 @@ Noto Sans Armenian вторым в обоих стеках; пакеты `@fonts
 | `site-gallery` | screen | web | draft | `screens/site-gallery.md` |
 | `site-dolce-vita` | screen | web | draft | `screens/site-dolce-vita.md` |
 | `admin-accept-link` | screen | web | draft | `screens/admin-accept-link.md` |
+| `admin-site-content` | screen | web | draft | `screens/admin-site-content.md` |
+| `site-publish` | flow | web | draft | `flows/site-publish.md` |
 | `page-header` | component | web | draft | `components/page-header.md` |
 | `ornament` | component | web | draft | `components/ornament.md` |
 | `empty-state` | component | web | draft | `components/empty-state.md` |
 | `status-badge` | component | web | draft | `components/status-badge.md` |
 | `wedding-nav` | component | web | draft | `components/wedding-nav.md` |
+| `block-card` | component | web | draft | `components/block-card.md` |
+| `photo-upload` | component | web | draft | `components/photo-upload.md` |
+| `picture-picker` | component | web | draft | `components/picture-picker.md` |
 
 Индекс ведёт проект; ревью проверяет, что новый артефакт здесь есть.
 

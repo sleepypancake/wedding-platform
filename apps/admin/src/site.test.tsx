@@ -134,6 +134,26 @@ describe('Сайт: правка раздела', () => {
     expect(api.requests.some((request) => request.method === 'PUT')).toBe(false);
   });
 
+  it('обновление данных посреди правки не меняет версию: чужое сохранение даст 409', async () => {
+    const api = stubApi({
+      [ME]: json(meAs('PLANNER')),
+      [GET]: json(website()),
+      [`PUT ${API}/sections/welcome`]: failure(409),
+    });
+    const client = renderAt(PAGE);
+    fireEvent.change(await screen.findByLabelText(/^Первое имя/), { target: { value: 'Анна' } });
+    // другой участник сохранил раздел, данные перезапросились (например, при возврате в окно)
+    api.handlers[GET] = json(
+      website({}, { welcome: { version: 3, translations: { ru: { nameSecond: 'Пётр' } } } }),
+    );
+    await client.refetchQueries();
+    fireEvent.click(await button('Сохранить раздел'));
+    expect(
+      await screen.findByText(/Раздел только что изменил другой участник/),
+    ).toBeInTheDocument();
+    expect(await api.sent(`PUT ${API}/sections/welcome`)).toMatchObject({ version: 0 });
+  });
+
   it('409 — «Загрузить свежую версию» берёт раздел с сервера', async () => {
     const api = open({ extra: { [`PUT ${API}/sections/welcome`]: failure(409) } });
     fireEvent.change(await screen.findByLabelText(/^Первое имя/), { target: { value: 'Анна' } });

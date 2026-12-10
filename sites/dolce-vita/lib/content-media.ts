@@ -4,8 +4,9 @@ import { isPreviewKey } from './content-source';
 import { isId } from './gallery-proxy';
 
 const TIMEOUT_MS = 15_000;
-// файл по id не меняется: опубликованное фото браузер и CDN держат долго
-const PUBLISHED_CACHE = 'public, max-age=2592000, immutable';
+// фото — личные данные: после снятия с публикации или замены фото кэш браузера и CDN держит его
+// не дольше суток, как ответ API
+const PUBLISHED_CACHE = 'public, max-age=86400';
 
 const reply = (status: number) =>
   new Response(null, { status, headers: { 'cache-control': 'no-store' } });

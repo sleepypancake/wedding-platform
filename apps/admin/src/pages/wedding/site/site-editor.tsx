@@ -40,6 +40,8 @@ const subscribeWide = (notify: () => void) => {
 const isWide = () => typeof window.matchMedia === 'function' && window.matchMedia(WIDE).matches;
 const useWide = () => useSyncExternalStore(subscribeWide, isWide, () => false);
 
+type Edit = { draft: SectionDraft; version: number };
+
 type SaveState =
   { kind: 'idle' } | { kind: 'saved' } | { kind: 'conflict' } | { kind: 'error'; message: string };
 
@@ -86,26 +88,35 @@ export function SiteEditor({ website, schema }: { website: Website; schema: Site
   // на телефоне раздел можно и свернуть
   const [collapsed, setCollapsed] = useState(false);
 
-  // правки по разделам поверх сохранённого; нет правки — показывается сохранённое
-  const [edits, setEdits] = useState<Record<string, SectionDraft>>({});
+  // правки по разделам поверх сохранённого; нет правки — показывается сохранённое. Версия —
+  // та, на которой правку начали: обновление данных с сервера её не меняет, поэтому чужое
+  // сохранение того же раздела даёт 409, а не перезапись
+  const [edits, setEdits] = useState<Record<string, Edit>>({});
   const [saveStates, setSaveStates] = useState<Record<string, SaveState>>({});
   const [showErrors, setShowErrors] = useState<Record<string, boolean>>({});
 
   const serverSection = (key: string): WebsiteSection | undefined =>
     website.sections.find((section) => section.key === key);
-  const draftOf = (key: string) => edits[key] ?? sectionDraftOf(serverSection(key));
+  const draftOf = (key: string) => edits[key]?.draft ?? sectionDraftOf(serverSection(key));
   const isDirty = (key: string) =>
-    edits[key] !== undefined && !isSameDraft(edits[key], sectionDraftOf(serverSection(key)));
+    edits[key] !== undefined && !isSameDraft(edits[key].draft, sectionDraftOf(serverSection(key)));
   const dirtyKeys = schema.sections.map(({ key }) => key).filter(isDirty);
   useLeaveGuard(dirtyKeys.length > 0);
 
   const change =
     (key: string): ChangeDraft =>
     (update) => {
-      setEdits((all) => ({
-        ...all,
-        [key]: update(all[key] ?? sectionDraftOf(serverSection(key))),
-      }));
+      setEdits((all) => {
+        const current = all[key];
+        const server = serverSection(key);
+        return {
+          ...all,
+          [key]: {
+            draft: update(current?.draft ?? sectionDraftOf(server)),
+            version: current?.version ?? server?.version ?? 0,
+          },
+        };
+      });
       setSaveStates((all) => ({ ...all, [key]: { kind: 'idle' } }));
     };
 
@@ -126,7 +137,7 @@ export function SiteEditor({ website, schema }: { website: Website; schema: Site
       {
         path: { weddingId, sectionKey: section.key },
         body: {
-          version: serverSection(section.key)?.version ?? 0,
+          version: edits[section.key]?.version ?? serverSection(section.key)?.version ?? 0,
           content: draft.content,
           translations: draft.translations as Record<string, Record<string, unknown>>,
         },
@@ -145,11 +156,14 @@ export function SiteEditor({ website, schema }: { website: Website; schema: Site
           );
           // «есть неопубликованные изменения» считает API
           void queryClient.invalidateQueries({ queryKey });
-          // если за время сохранения правок не было — черновик совпал с сохранённым
+          // если за время сохранения правок не было — черновик совпал с сохранённым;
+          // иначе новые правки продолжаются от сохранённой версии
           setEdits((all) => {
-            if (!all[section.key] || !isSameDraft(all[section.key]!, draft)) return all;
+            const current = all[section.key];
+            if (!current) return all;
             const next = { ...all };
-            delete next[section.key];
+            if (isSameDraft(current.draft, draft)) delete next[section.key];
+            else next[section.key] = { ...current, version: saved.version };
             return next;
           });
           setShowErrors((all) => ({ ...all, [section.key]: false }));

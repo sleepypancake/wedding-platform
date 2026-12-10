@@ -211,7 +211,7 @@
 }
 
 /* Лепестки после первой публикации сайта (ADR-05 плана site-content): 1–2 секунды, один раз.
-   При prefers-reduced-motion правило выше сводит анимацию к конечному кадру — лепестков нет */
+   При prefers-reduced-motion лепестков нет совсем: задержка анимации иначе показала бы первый кадр */
 @keyframes petal-fall {
   from {
     opacity: 0.9;
@@ -226,4 +226,10 @@
 .petal {
   opacity: 0;
   animation: petal-fall 1.6s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .petal {
+    display: none;
+  }
 }

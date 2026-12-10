@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import {
   CONTENT_MEDIA_PER_WEDDING_LIMIT,
+  collectMediaIds,
   DEFAULT_LANGUAGES,
   findPublishIssues,
   SITE_PAGE_KEY,
@@ -159,6 +160,20 @@ export class WebsiteService {
         throw new BadRequestException(
           parsed.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`),
         );
+      }
+
+      // в наполнении — только фото наполнения этой свадьбы: id фото галереи (закрытый альбом,
+      // непроверенная загрузка гостя) иначе стал бы публичным через сайт
+      const mediaIds = [
+        ...collectMediaIds(schema, { [sectionKey]: { content: parsed.data.content } }),
+      ];
+      if (mediaIds.length > 0) {
+        const known = await tx.mediaAsset.count({
+          where: { id: { in: mediaIds }, weddingId, photos: { none: {} } },
+        });
+        if (known !== mediaIds.length) {
+          throw new BadRequestException('Фото не найдено среди фото сайта этой свадьбы');
+        }
       }
 
       const page = website.pages[0];

@@ -10,7 +10,7 @@ import {
 } from '@wedding/contracts';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PreviewKeys } from '../src/modules/site-content/preview-key.js';
-import { SiteNotifier } from '../src/modules/site-content/site-notifier.js';
+import { isSafeTarget, SiteNotifier } from '../src/modules/site-content/site-notifier.js';
 import { call, login, sessionCookie, startTestApp, testData } from './helpers/test-app.js';
 import { jpegBytes, uploadFile } from './helpers/photos.js';
 import { TEST_SITE_REVALIDATE_SECRET } from './test-key.js';
@@ -425,6 +425,16 @@ describe('публикация', () => {
     );
   });
 
+  it('секрет сброса уходит только на https или на свою машину', async () => {
+    expect(isSafeTarget('https://site.example.test')).toBe(true);
+    expect(isSafeTarget('http://localhost:3103')).toBe(true);
+    expect(isSafeTarget('http://127.0.0.1:3103')).toBe(true);
+    expect(isSafeTarget('http://site.example.test')).toBe(false);
+    expect(isSafeTarget('http://localhost.example.test')).toBe(false);
+    expect(await notifier.notify('http://site.example.test')).toBe(false);
+    expect(notifier.send).not.toHaveBeenCalled();
+  });
+
   it('сбой сайта при просьбе обновиться не отменяет публикацию', async () => {
     vi.mocked(notifier.send).mockRejectedValue(new Error('сайт недоступен'));
     await fillRequired();
@@ -558,6 +568,25 @@ describe('фото наполнения', () => {
     expect(preview.status).toBe(200);
     expect(preview.headers.get('cache-control')).toBe('private, no-store');
     expect((await siteMedia(draftOnly, 'thumb', 'bad')).status).toBe(404);
+  });
+
+  it('в раздел попадает только фото сайта этой свадьбы: чужое и несуществующее — 400', async () => {
+    const foreign = await ctx.prisma.mediaAsset.create({
+      data: {
+        weddingId: theirs,
+        storageKey: `weddings/${theirs}/media/test`,
+        mimeType: 'image/jpeg',
+        sizeBytes: 1n,
+        width: 10,
+        height: 10,
+      },
+    });
+    for (const id of [foreign.id, randomUUID()]) {
+      const response = await save('dressCode', { content: { palette: id } });
+      expect(response.status).toBe(400);
+    }
+    const own = (await uploadMedia()).body.id;
+    expect((await save('dressCode', { content: { palette: own } })).status).toBe(200);
   });
 
   it('после снятия с публикации фото снимка сайту не отдаются', async () => {

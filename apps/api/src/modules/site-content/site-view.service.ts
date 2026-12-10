@@ -74,6 +74,12 @@ export class SiteViewService {
       allowed = schema ? collectMediaIds(schema, snapshot.sections).has(id) : false;
     }
     if (!allowed) throw notFound();
+    // и только фото наполнения: фото галереи сайт не отдаёт, даже если id попал в снимок
+    const asset = await this.prisma.mediaAsset.findFirst({
+      where: { id, weddingId, photos: { none: {} } },
+      select: { id: true },
+    });
+    if (!asset) throw notFound();
 
     const file = await this.storage.get(variantKey(weddingId, id, variant));
     if (!file) throw notFound();

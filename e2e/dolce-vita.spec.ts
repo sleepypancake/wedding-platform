@@ -212,3 +212,24 @@ test.describe('линия расписания', () => {
     });
   });
 });
+
+// Образец текстов (CONTENT_SOURCE=fixtures): плашка «Образец» и варианты наполнения для вёрстки
+test('образец помечен плашкой; вариант с 12 событиями и 6 пожеланиями', async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto(`${DOLCE_URL}/ru/samples/e12-p3-dgrid-w6`);
+  await expect(page.getByRole('note')).toHaveText(/Образец текстов/);
+  await expect(page.locator('.sched-list ol > li')).toHaveCount(12);
+  await expect(page.locator('ul.points > li')).toHaveCount(3);
+  await expect(page.locator('.wishes-list > li')).toHaveCount(6);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+  expect(errors).toEqual([]);
+});
+
+test('вариант без дресс-кода и пожеланий: разделов и пунктов меню нет', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(`${DOLCE_URL}/ru/samples/e1-p1-dempty-w0`);
+  await expect(page.locator('.sched-list ol > li')).toHaveCount(1);
+  await expect(page.locator('#dress-code')).toHaveCount(0);
+  await expect(page.locator('#wishes')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Дресс-код' })).toHaveCount(0);
+});
