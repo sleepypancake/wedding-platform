@@ -9,11 +9,13 @@ const PLANNER: readonly Permission[] = [
   'guests.edit',
   'invitations.manage',
   'gallery.manage',
+  // публикует и организатор (решение владелицы 2026-12-10, ADR-03 плана site-content)
+  'site.publish',
 ];
 
 const ROLE_PERMISSIONS: Record<AccessRole, readonly Permission[]> = {
   PLANNER,
-  COUPLE: [...PLANNER, 'site.publish', 'members.manage'],
+  COUPLE: [...PLANNER, 'members.manage'],
   PLATFORM_ADMIN: PERMISSIONS,
 };
 

@@ -1,9 +1,9 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
 // Подписи на ключе MEDIA_URL_KEY (ADR-01, ADR-03): ссылки на файлы драйвера local и отметки
-// доступа к альбому с паролем. У каждого назначения своя приставка: подпись одного
-// не подходит к другому.
-export type SignaturePurpose = 'media' | 'album';
+// доступа к альбому с паролем, ключи предпросмотра сайта. У каждого назначения своя
+// приставка: подпись одного не подходит к другому.
+export type SignaturePurpose = 'media' | 'album' | 'preview';
 
 export function keyBytes(base64Key: string): Buffer {
   return Buffer.from(base64Key, 'base64url');

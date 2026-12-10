@@ -1,7 +1,11 @@
 import { act, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DrawnLine } from './drawn-line';
-import { LINE_BOX, LINE_BOX_WIDE, LINE_PATH, LINE_PATH_WIDE } from './line-paths';
+import { buildLinePath, WIDE_SCALE } from './line-paths';
+
+// линия на восемь событий — исходный рисунок макета
+const { d: LINE_PATH, box: LINE_BOX } = buildLinePath(8);
+const { d: LINE_PATH_WIDE, box: LINE_BOX_WIDE } = buildLinePath(8, WIDE_SCALE);
 
 // jsdom не считает геометрию SVG и кадры анимации: подменяем их, чтобы пройти цикл лодки
 const LENGTH = 1000;
@@ -74,7 +78,7 @@ describe('DrawnLine', () => {
 
   it('движение разрешено: два слоя (узкий и широкий) с путями из макета, скрытые от программ чтения', () => {
     mockReducedMotion(false);
-    const { container } = render(<DrawnLine />);
+    const { container } = render(<DrawnLine rows={8} />);
 
     expect(container.querySelector('.draw')).toHaveAttribute('aria-hidden', 'true');
     const trails = Array.from(container.querySelectorAll('path.boat-trail'));
@@ -97,7 +101,7 @@ describe('DrawnLine', () => {
 
   it('до первого кадра лодка скрыта (CSS), след линии не нарисован', () => {
     mockReducedMotion(false);
-    const { container } = render(<DrawnLine />);
+    const { container } = render(<DrawnLine rows={8} />);
     // стили `.boat` и `.boat-trail` лежат в site.css; здесь проверяем, что у лодки нет
     // своего «показать» до запуска цикла
     expect(container.querySelector<SVGGElement>('.boat')!.style.visibility).toBe('');
@@ -105,7 +109,7 @@ describe('DrawnLine', () => {
 
   it('кадр: лодка стоит на линии (в пикселях слоя), след нарисован до неё', () => {
     mockReducedMotion(false);
-    const { container } = render(<DrawnLine />);
+    const { container } = render(<DrawnLine rows={8} />);
 
     runFrame(100);
 
@@ -124,7 +128,7 @@ describe('DrawnLine', () => {
 
   it('прокрутка вниз: лодка плывёт вперёд, за кормой появляются пузырьки, потом тают', () => {
     mockReducedMotion(false);
-    const { container } = render(<DrawnLine />);
+    const { container } = render(<DrawnLine rows={8} />);
     runFrame(100);
 
     rectTop = -300; // страница прокручена: цель 0,82
@@ -143,7 +147,7 @@ describe('DrawnLine', () => {
   it('скрытый слой (другая ширина экрана) не двигает лодку', () => {
     mockReducedMotion(false);
     rectHeight = 0;
-    const { container } = render(<DrawnLine />);
+    const { container } = render(<DrawnLine rows={8} />);
     runFrame(100);
     expect(container.querySelector<SVGGElement>('.boat')!.style.visibility).toBe('');
   });
@@ -161,7 +165,7 @@ describe('DrawnLine', () => {
         disconnect() {}
       },
     );
-    const { container } = render(<DrawnLine />);
+    const { container } = render(<DrawnLine rows={8} />);
     runFrame(100);
 
     rectTop = -300; // прокрутили вниз, и блок исчез с экрана
@@ -183,7 +187,7 @@ describe('DrawnLine', () => {
 
   it('при размонтировании кадры и пузырьки убираются', () => {
     mockReducedMotion(false);
-    const { container, unmount } = render(<DrawnLine />);
+    const { container, unmount } = render(<DrawnLine rows={8} />);
     runFrame(100);
     expect(frames.size).toBeGreaterThan(0);
     unmount();
@@ -193,7 +197,7 @@ describe('DrawnLine', () => {
 
   it('«уменьшить движение»: только линия, без лодки и без циклов кадров', () => {
     mockReducedMotion(true);
-    const { container } = render(<DrawnLine />);
+    const { container } = render(<DrawnLine rows={8} />);
 
     expect(container.querySelector('.boat, .boat-layer, .boat-trail')).toBeNull();
     const paths = Array.from(container.querySelectorAll('path'));
@@ -203,7 +207,7 @@ describe('DrawnLine', () => {
 
   it('настройка меняется на лету: лодка уходит и возвращается', () => {
     const media = mockReducedMotion(false);
-    const { container } = render(<DrawnLine />);
+    const { container } = render(<DrawnLine rows={8} />);
     expect(container.querySelector('.boat')).not.toBeNull();
 
     act(() => media.change(true));
@@ -217,7 +221,7 @@ describe('DrawnLine', () => {
   it('без matchMedia (старые браузеры) линия рисуется как при разрешённом движении', () => {
     // @ts-expect-error — окружение без matchMedia
     window.matchMedia = undefined;
-    const { container } = render(<DrawnLine />);
+    const { container } = render(<DrawnLine rows={8} />);
     expect(container.querySelector('.boat')).not.toBeNull();
   });
 });

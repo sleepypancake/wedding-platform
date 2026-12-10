@@ -6,8 +6,12 @@ export function collectErrors(page: Page): string[] {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => {
-    // 401 — ожидаемый ответ без сессии, браузер всё равно пишет о нём в консоль
-    if (message.type() === 'error' && !message.text().includes('status of 401')) {
+    // 401 — ожидаемый ответ без сессии, 404 на `/website` — «сайт ещё не подключён»;
+    // браузер всё равно пишет о них в консоль
+    const expected =
+      message.text().includes('status of 401') ||
+      (message.text().includes('status of 404') && message.location().url.endsWith('/website'));
+    if (message.type() === 'error' && !expected) {
       errors.push(message.text());
     }
   });

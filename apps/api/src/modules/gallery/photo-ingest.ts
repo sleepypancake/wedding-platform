@@ -55,13 +55,51 @@ export class PhotoIngest {
   ) {}
 
   async ingest(input: IngestInput): Promise<PhotoRow> {
-    const image = await this.process(input.bytes);
+    return this.ingestAsset(input.weddingId, input.bytes, async (tx, assetId) => {
+      const album = await tx.galleryAlbum.findFirst({
+        where: { id: input.albumId, weddingId: input.weddingId },
+        select: { id: true },
+      });
+      if (!album) throw new NotFoundException('Альбома нет в этой свадьбе');
+      const count = await tx.galleryPhoto.count({ where: { weddingId: input.weddingId } });
+      if (count >= PHOTOS_PER_WEDDING_LIMIT) {
+        throw new ConflictException(
+          `Достигнут предел: ${PHOTOS_PER_WEDDING_LIMIT} фото на свадьбу`,
+        );
+      }
+      await input.checkLimits?.(tx);
+
+      return tx.galleryPhoto.create({
+        data: {
+          weddingId: input.weddingId,
+          albumId: input.albumId,
+          mediaAssetId: assetId,
+          moderationStatus: input.status,
+          uploadedByInvitationId: input.invitationId,
+        },
+        select: photoSelect,
+      });
+    });
+  }
+
+  // Файл фото без привязки к галерее: обработка, хранилище и запись MediaAsset. `attach` под
+  // блокировкой свадьбы проверяет свои пределы и создаёт свою запись; общий объём свадьбы
+  // проверяется здесь (ADR-05 галереи, ADR-07 плана site-content).
+  async ingestAsset<T>(
+    weddingId: string,
+    bytes: Buffer,
+    attach: (
+      tx: Prisma.TransactionClient,
+      assetId: string,
+      image: { width: number; height: number },
+    ) => Promise<T>,
+  ): Promise<T> {
+    const image = await this.process(bytes);
     const assetId = randomUUID();
-    const { weddingId } = input;
     const files = [
       ['thumb', image.thumb, 'image/webp'],
       ['display', image.display, 'image/webp'],
-      ['original', input.bytes, image.type],
+      ['original', bytes, image.type],
     ] as const;
 
     // ждём все записи, даже если одна уже не удалась: иначе уборка пройдёт раньше недописанных файлов
@@ -80,15 +118,9 @@ export class PhotoIngest {
     try {
       return await this.prisma.$transaction(async (tx) => {
         await lockWedding(tx, weddingId);
-        const album = await tx.galleryAlbum.findFirst({
-          where: { id: input.albumId, weddingId },
-          select: { id: true },
-        });
-        if (!album) throw new NotFoundException('Альбома нет в этой свадьбе');
-        await this.checkWeddingLimits(tx, weddingId, sizeBytes);
-        await input.checkLimits?.(tx);
+        await this.checkWeddingBytes(tx, weddingId, sizeBytes);
 
-        const asset = await tx.mediaAsset.create({
+        await tx.mediaAsset.create({
           data: {
             id: assetId,
             weddingId,
@@ -102,16 +134,7 @@ export class PhotoIngest {
           select: { id: true },
         });
 
-        return tx.galleryPhoto.create({
-          data: {
-            weddingId,
-            albumId: input.albumId,
-            mediaAssetId: asset.id,
-            moderationStatus: input.status,
-            uploadedByInvitationId: input.invitationId,
-          },
-          select: photoSelect,
-        });
+        return attach(tx, assetId, { width: image.width, height: image.height });
       });
     } catch (error) {
       await this.removeFiles(weddingId, assetId);
@@ -145,16 +168,12 @@ export class PhotoIngest {
     }
   }
 
-  // Пределы на свадьбу: число фото и занятое место (ADR-05)
-  private async checkWeddingLimits(
+  // Предел места на свадьбу: галерея и фото наполнения сайта вместе (ADR-05)
+  private async checkWeddingBytes(
     tx: Prisma.TransactionClient,
     weddingId: string,
     addedBytes: number,
   ): Promise<void> {
-    const count = await tx.galleryPhoto.count({ where: { weddingId } });
-    if (count >= PHOTOS_PER_WEDDING_LIMIT) {
-      throw new ConflictException(`Достигнут предел: ${PHOTOS_PER_WEDDING_LIMIT} фото на свадьбу`);
-    }
     const { _sum } = await tx.mediaAsset.aggregate({
       where: { weddingId },
       _sum: { sizeBytes: true },

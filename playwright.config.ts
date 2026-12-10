@@ -1,16 +1,22 @@
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
-import { GALLERY_WEDDING } from './e2e/accounts';
+import { GALLERY_WEDDING, SITE_WEDDING } from './e2e/accounts';
 import { testDatabaseUrl } from './apps/api/test/db/test-database-url.js';
-import { TEST_INVITATION_TOKEN_KEY, TEST_MEDIA_URL_KEY } from './apps/api/test/test-key.js';
+import {
+  TEST_INVITATION_TOKEN_KEY,
+  TEST_MEDIA_URL_KEY,
+  TEST_SITE_REVALIDATE_SECRET,
+} from './apps/api/test/test-key.js';
 
 // Свои порты, чтобы прогон не пересекался с запущенным `pnpm dev`.
 export const API_URL = 'http://localhost:3100';
 export const ADMIN_URL = 'http://localhost:5174';
 export const SITE_URL = 'http://localhost:3101';
-// Сайт dolce-vita: RSVP и галерея выключены, API и WEDDING_ID ему не нужны
+// Сайт dolce-vita на образце текстов: RSVP и галерея выключены, API и WEDDING_ID ему не нужны
 export const DOLCE_URL = 'http://localhost:3102';
+// Тот же сайт на живом API: наполнение свадьбы SITE_WEDDING из админки (план site-content)
+export const DOLCE_LIVE_URL = 'http://localhost:3103';
 // Закрытый порт: если сайт всё же обратится к API, запрос упадёт, а тест это заметит
 const CLOSED_API_URL = 'http://localhost:3199';
 
@@ -37,6 +43,8 @@ export default defineConfig({
         MEDIA_URL_KEY: TEST_MEDIA_URL_KEY,
         STORAGE_DRIVER: 'local',
         STORAGE_DIR: E2E_STORAGE_DIR,
+        // после публикации API сбрасывает кэш сайта dolce-vita на живом API
+        SITE_REVALIDATE_SECRET: TEST_SITE_REVALIDATE_SECRET,
       },
     },
     {
@@ -52,7 +60,18 @@ export default defineConfig({
     {
       command: `pnpm --filter @wedding/site-dolce-vita exec next start --port ${new URL(DOLCE_URL).port}`,
       url: DOLCE_URL,
-      env: { API_URL: CLOSED_API_URL, __NEXT_PROCESSED_ENV: 'true' },
+      // образец текстов (ADR-04 site-content): живое наполнение проверяет отдельный сайт ниже
+      env: { API_URL: CLOSED_API_URL, CONTENT_SOURCE: 'fixtures', __NEXT_PROCESSED_ENV: 'true' },
+    },
+    {
+      command: `pnpm --filter @wedding/site-dolce-vita exec next start --port ${new URL(DOLCE_LIVE_URL).port}`,
+      url: DOLCE_LIVE_URL,
+      env: {
+        API_URL,
+        WEDDING_ID: SITE_WEDDING.id,
+        SITE_REVALIDATE_SECRET: TEST_SITE_REVALIDATE_SECRET,
+        __NEXT_PROCESSED_ENV: 'true',
+      },
     },
   ],
 });

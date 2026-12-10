@@ -119,6 +119,7 @@ model User {
   memberships   WeddingMember[]
   sessions      Session[]
   accountLink   AccountLink?
+  publications  WebsitePublication[]
 }
 
 // Одноразовая ссылка для задания пароля. userId уникален: новая отменяет прежнюю
@@ -232,10 +233,30 @@ model WeddingWebsite {
   createdAt   DateTime      @default(now()) @db.Timestamptz(3)
   updatedAt   DateTime      @updatedAt @db.Timestamptz(3)
 
-  wedding Wedding         @relation(fields: [weddingId], references: [id], onDelete: Cascade)
-  pages   WebsitePage[]
-  locales WebsiteLocale[]
-  domains Domain[]
+  wedding      Wedding              @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+  pages        WebsitePage[]
+  locales      WebsiteLocale[]
+  domains      Domain[]
+  publications WebsitePublication[]
+}
+
+// Снимок опубликованного наполнения (ADR-03 плана site-content): сайт показывает последний.
+// Снимки не удаляются при снятии с публикации — это история.
+model WebsitePublication {
+  id            String   @id @default(uuid()) @db.Uuid
+  websiteId     String   @db.Uuid
+  // номер по порядку внутри сайта, с 1
+  number        Int
+  // { locales, sections: { <ключ раздела>: { content, translations } } }
+  snapshot      Json
+  publishedAt   DateTime @default(now()) @db.Timestamptz(3)
+  // кто опубликовал; удаление учётной записи историю не стирает
+  publishedById String?  @db.Uuid
+
+  website     WeddingWebsite @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  publishedBy User?          @relation(fields: [publishedById], references: [id], onDelete: SetNull)
+
+  @@unique([websiteId, number])
 }
 
 model WebsitePage {
@@ -252,13 +273,17 @@ model WebsitePage {
 }
 
 model WebsiteSection {
-  id         String  @id @default(uuid()) @db.Uuid
-  pageId     String  @db.Uuid
+  id         String   @id @default(uuid()) @db.Uuid
+  pageId     String   @db.Uuid
   sectionKey String
   type       String
-  content    Json    @default("{}")
-  sortOrder  Int     @default(0)
-  isVisible  Boolean @default(true)
+  content    Json     @default("{}")
+  sortOrder  Int      @default(0)
+  isVisible  Boolean  @default(true)
+  // растёт при каждом сохранении: правка по устаревшей версии — 409 (ADR-03 плана site-content)
+  version    Int      @default(0)
+  // время последнего сохранения: «есть неопубликованные изменения»
+  updatedAt  DateTime @default(now()) @updatedAt @db.Timestamptz(3)
 
   page         WebsitePage          @relation(fields: [pageId], references: [id], onDelete: Cascade)
   translations WebsiteTranslation[]

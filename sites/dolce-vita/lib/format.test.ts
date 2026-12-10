@@ -1,27 +1,39 @@
 import { describe, expect, it } from 'vitest';
-import type { PluralForms } from '@/content/types';
+import type { PluralForms } from '@/content/ui';
 import { formatCount, formatEventDate, timeLeft } from './format';
 
 const ruHours: PluralForms = { one: 'час', few: 'часа', many: 'часов', other: 'часа' };
 
 describe('formatEventDate', () => {
+  const yerevan = { timezone: 'Asia/Yerevan' };
+
   it('одинаково «день  /  месяц  /  год» (с двойными пробелами, как в макете) на всех языках сайта', () => {
     for (const locale of ['ru', 'en', 'hy']) {
-      expect(formatEventDate('2027-06-12T16:00:00+04:00', locale)).toBe('12  /  06  /  2027');
+      expect(formatEventDate('2027-06-12T12:00:00.000Z', locale, yerevan)).toBe(
+        '12  /  06  /  2027',
+      );
     }
   });
 
-  it('берёт числа записи как есть, независимо от часового пояса компьютера', () => {
-    expect(formatEventDate('2027-01-02T00:30:00+04:00', 'en')).toBe('02  /  01  /  2027');
-    expect(formatEventDate('2027-12-31T23:30:00-08:00', 'ru')).toBe('31  /  12  /  2027');
+  it('число — в часовом поясе места праздника, а не компьютера', () => {
+    // 22:30 по UTC 1 января — уже 2 января в Ереване (+4)
+    expect(formatEventDate('2027-01-01T22:30:00.000Z', 'en', yerevan)).toBe('02  /  01  /  2027');
+    expect(formatEventDate('2027-01-01T22:30:00.000Z', 'en', { timezone: 'UTC' })).toBe(
+      '01  /  01  /  2027',
+    );
   });
 
   it('разделитель задаётся', () => {
-    expect(formatEventDate('2027-06-12T16:00:00+04:00', 'ru', '.')).toBe('12.06.2027');
+    expect(formatEventDate('2027-06-12T12:00:00.000Z', 'ru', { ...yerevan, separator: '.' })).toBe(
+      '12.06.2027',
+    );
   });
 
-  it('непонятная запись даёт пустую строку', () => {
-    expect(formatEventDate('скоро', 'ru')).toBe('');
+  it('непонятная запись — пустая строка; неизвестный пояс — дата по UTC', () => {
+    expect(formatEventDate('скоро', 'ru', yerevan)).toBe('');
+    expect(formatEventDate('2027-06-12T12:00:00.000Z', 'ru', { timezone: 'Mars/Base' })).toBe(
+      '12  /  06  /  2027',
+    );
   });
 });
 

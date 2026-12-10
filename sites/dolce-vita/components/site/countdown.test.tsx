@@ -1,11 +1,11 @@
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { contentFor } from '@/content';
+import { uiFor } from '@/content';
 import { Countdown } from './countdown';
 
 const STARTS_AT = '2027-06-12T16:00:00+04:00';
 const target = Date.parse(STARTS_AT);
-const { days, hours } = contentFor('ru').countdown;
+const { days, hours } = uiFor('ru').countdown;
 
 const view = () => <Countdown startsAt={STARTS_AT} locale="ru" days={days} hours={hours} />;
 

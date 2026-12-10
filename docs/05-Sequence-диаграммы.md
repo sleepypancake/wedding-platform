@@ -62,6 +62,12 @@ category: diagrams
 
 ![[gallery-guest-uploads#Sequence-диаграмма]]
 
+### site-content
+
+Сохранение раздела → публикация → сброс кэша сайта → гость открывает сайт.
+
+![[site-content#Sequence-диаграмма]]
+
 ### health
 
 ![[health#Sequence-диаграмма]]

@@ -10,5 +10,6 @@ export * from './members.js';
 export * from './permissions.js';
 export * from './questions.js';
 export * from './rsvp.js';
+export * from './site-content/index.js';
 export * from './wedding.js';
 export * from './yes-no.js';

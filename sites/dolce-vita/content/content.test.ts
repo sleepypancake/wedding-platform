@@ -1,11 +1,19 @@
+import {
+  dolceVitaSchema,
+  findPublishIssues,
+  resolveContent,
+  resolvedContentSchema,
+  sectionDraftSchema,
+} from '@wedding/contracts';
 import { describe, expect, it } from 'vitest';
 import { siteConfig } from '@/site.config';
-import { contentFor, isSiteLocale, LOCALE_LABELS } from './index';
+import { DEFAULT_SAMPLE, fixtureSections, parseSample } from './fixtures';
+import { isSiteLocale, LOCALE_LABELS, uiFor } from './index';
 
-// Все пути к строкам в тексте: «schedule.items.0.title»
+// Все пути к значениям: «nav.schedule»; функции подписей вызываются с образцом
 function paths(value: unknown, prefix = ''): string[] {
   if (typeof value === 'string') return [prefix];
-  if (Array.isArray(value)) return value.flatMap((item, i) => paths(item, `${prefix}.${i}`));
+  if (typeof value === 'function') return [`${prefix}()`];
   if (value && typeof value === 'object') {
     return Object.entries(value).flatMap(([key, item]) =>
       paths(item, prefix ? `${prefix}.${key}` : key),
@@ -14,12 +22,19 @@ function paths(value: unknown, prefix = ''): string[] {
   return [`${prefix}:не строка`];
 }
 
-const valueAt = (root: unknown, path: string) =>
-  path.split('.').reduce<unknown>((node, key) => (node as Record<string, unknown>)[key], root);
+function valueAt(root: unknown, path: string): string {
+  const call = path.endsWith('()');
+  const node = path
+    .replace(/\(\)$/, '')
+    .split('.')
+    .reduce<unknown>((item, key) => (item as Record<string, unknown>)[key], root);
+  return call ? String((node as (arg: never) => unknown)('Анна и Михаил' as never)) : String(node);
+}
 
-describe('тексты сайта', () => {
-  const locales = siteConfig.locales;
-  const reference = paths(contentFor('ru'));
+const locales = siteConfig.locales;
+
+describe('тексты интерфейса', () => {
+  const reference = paths(uiFor('ru'));
 
   it('языки сайта известны и подписаны на своём языке', () => {
     for (const locale of locales) {
@@ -30,37 +45,94 @@ describe('тексты сайта', () => {
     expect(locales).toContain(siteConfig.mainLocale);
   });
 
-  it.each(locales)('%s: те же поля и те же длины списков, что в основном языке', (locale) => {
-    expect(paths(contentFor(locale))).toEqual(reference);
+  it.each(locales)('%s: те же поля, что в основном языке', (locale) => {
+    expect(paths(uiFor(locale))).toEqual(reference);
   });
 
   it.each(locales)('%s: нет пустых строк и нет "undefined"', (locale) => {
-    const content = contentFor(locale);
-    for (const path of paths(content)) {
-      const value = valueAt(content, path);
-      expect(typeof value === 'string' && value.trim() !== '', path).toBe(true);
-      expect(String(value)).not.toMatch(/undefined|\[object/);
+    const ui = uiFor(locale);
+    for (const path of paths(ui)) {
+      const value = valueAt(ui, path);
+      expect(value.trim(), path).not.toBe('');
+      expect(value, path).not.toMatch(/undefined|\[object/);
     }
   });
 
-  it.each(locales)('%s: восемь событий со временем по возрастанию', (locale) => {
-    const items = contentFor(locale).schedule.items;
-    expect(items).toHaveLength(8);
-    const times = items.map((item) => item.time);
-    for (const time of times) expect(time).toMatch(/^([01]\d|2[0-3]):[0-5]\d$/);
+  it('армянские подписи написаны армянскими буквами', () => {
+    const hy = uiFor('hy');
+    expect(hy.schedule.title).toMatch(/[Ա-և]/);
+    expect(hy.location.title).toMatch(/[Ա-և]/);
+    expect(hy.wishes.title).toMatch(/[Ա-և]/);
+  });
+
+  it('в подписях нет адресов и почты', () => {
+    for (const locale of locales) {
+      const ui = uiFor(locale);
+      const text = paths(ui)
+        .map((path) => valueAt(ui, path))
+        .join('\n');
+      expect(text).not.toMatch(/https?:|@|\.com|\.ru\b/);
+    }
+  });
+});
+
+describe('образец наполнения (фикстуры)', () => {
+  it('обычный образец проходит проверку публикации на всех языках', () => {
+    expect(findPublishIssues(dolceVitaSchema, fixtureSections(), locales)).toEqual([]);
+  });
+
+  it.each([
+    'e1-p1-dempty-w0',
+    'e8-p2-dfull-w2',
+    'e12-p3-dgrid-w6',
+    'e15-p4-dtext-w1',
+    'e4-p1-dfull-w6',
+  ])('%s: черновик в пределах схемы и готов к публикации', (value) => {
+    const sections = fixtureSections(parseSample(value)!);
+    for (const section of dolceVitaSchema.sections) {
+      const draft = sections[section.key];
+      expect(sectionDraftSchema(section, locales).safeParse(draft).success, section.key).toBe(true);
+    }
+    expect(findPublishIssues(dolceVitaSchema, sections, locales)).toEqual([]);
+  });
+
+  it.each(locales)('%s: наполнение языка собирается и проходит схему сайта', (locale) => {
+    const content = resolveContent(dolceVitaSchema, fixtureSections(DEFAULT_SAMPLE), locale);
+    expect(resolvedContentSchema(dolceVitaSchema).safeParse(content).success).toBe(true);
+  });
+
+  it('обычный образец — как в макете: восемь событий со временем по возрастанию', () => {
+    const content = resolveContent(dolceVitaSchema, fixtureSections(), 'ru') as {
+      schedule: { events: { time: string }[] };
+    };
+    const times = content.schedule.events.map((event) => event.time);
+    expect(times).toHaveLength(8);
     expect([...times].sort()).toEqual(times);
   });
 
-  it('армянский текст написан армянскими буквами', () => {
-    const hy = contentFor('hy');
-    expect(hy.meta.title).toMatch(/[Ա-և]/);
-    expect(hy.schedule.title).toMatch(/[Ա-և]/);
-    expect(hy.dressCode.title).toMatch(/[Ա-և]/);
+  it('варианты образца разбираются только в пределах схемы', () => {
+    expect(parseSample('e12-p3-dgrid-w6')).toEqual({
+      events: 12,
+      points: 3,
+      dress: 'grid',
+      wishes: 6,
+    });
+    for (const bad of [
+      'e0-p1-dfull-w0',
+      'e16-p1-dfull-w0',
+      'e8-p5-dfull-w0',
+      'e8-p1-dfull-w7',
+      'x',
+    ]) {
+      expect(parseSample(bad), bad).toBeNull();
+    }
   });
 
-  it('в текстах нет настоящих адресов и почты', () => {
-    for (const locale of locales) {
-      expect(JSON.stringify(contentFor(locale))).not.toMatch(/https?:|@|\.com|\.ru\b/);
+  it('ссылки в образце — только вымышленные или на карту площадки из макета', () => {
+    const json = JSON.stringify(fixtureSections(parseSample('e15-p4-dfull-w6')!));
+    for (const url of json.match(/https?:\/\/[^"]+/g) ?? []) {
+      expect(url).toMatch(/^https:\/\/(example\.test\/|yandex\.com\/maps\/)/);
     }
+    expect(json).not.toMatch(/@/);
   });
 });

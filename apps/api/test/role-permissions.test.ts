@@ -16,7 +16,8 @@ const ADR_03: Record<Permission, [boolean, boolean, boolean]> = {
   'guests.edit': [true, true, true],
   'invitations.manage': [true, true, true],
   'gallery.manage': [true, true, true],
-  'site.publish': [false, true, true],
+  // организатор публикует с плана site-content (ADR-03)
+  'site.publish': [true, true, true],
   'members.manage': [false, true, true],
   'members.invite': [false, false, true],
   'wedding.manage': [false, false, true],

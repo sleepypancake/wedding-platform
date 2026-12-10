@@ -18,17 +18,5 @@ export const ART = {
 
 export type ArtName = keyof typeof ART;
 
-// Картинки строк расписания по порядку: номер строки = номер картинки
-export const SCHEDULE_ART = [
-  'coupe',
-  'rings',
-  'flutes',
-  'lemons',
-  'hydrangea',
-  'bow',
-  'cake',
-  'bouquet',
-] as const satisfies readonly ArtName[];
-
-export const scheduleArt = (index: number): ArtName =>
-  SCHEDULE_ART[index % SCHEDULE_ART.length] ?? 'coupe';
+// Ширина пустого места под картинку в строке без картинки: как у средней картинки набора
+export const EMPTY_ART_WIDTH = 150;

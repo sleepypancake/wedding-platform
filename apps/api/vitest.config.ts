@@ -4,7 +4,11 @@ import { join } from 'node:path';
 import swc from 'unplugin-swc';
 import { defineConfig } from 'vitest/config';
 import { testDatabaseUrl } from './test/db/test-database-url.js';
-import { TEST_INVITATION_TOKEN_KEY, TEST_MEDIA_URL_KEY } from './test/test-key.js';
+import {
+  TEST_INVITATION_TOKEN_KEY,
+  TEST_MEDIA_URL_KEY,
+  TEST_SITE_REVALIDATE_SECRET,
+} from './test/test-key.js';
 
 // Файлы тестов лежат во временной папке; global-setup убирает её по окончании прогона
 const storageDir = mkdtempSync(join(tmpdir(), 'wedding-api-test-'));
@@ -26,6 +30,7 @@ export default defineConfig({
       DATABASE_URL: testDatabaseUrl(),
       INVITATION_TOKEN_KEY: TEST_INVITATION_TOKEN_KEY,
       MEDIA_URL_KEY: TEST_MEDIA_URL_KEY,
+      SITE_REVALIDATE_SECRET: TEST_SITE_REVALIDATE_SECRET,
       STORAGE_DRIVER: 'local',
       STORAGE_DIR: storageDir,
     },

@@ -10,13 +10,16 @@ import { AppRoutes } from '@/routes';
 
 export const WEDDING_ID = '00000000-0000-4000-8000-000000000001';
 
+// как в API (apps/api/src/modules/access/role-permissions.ts)
 const PLANNER: Permission[] = [
   'wedding.view',
   'settings.edit',
+  'content.edit',
   'guests.view',
   'guests.edit',
   'invitations.manage',
   'gallery.manage',
+  'site.publish',
 ];
 const COUPLE: Permission[] = [...PLANNER, 'members.manage'];
 const ADMIN: Permission[] = [...COUPLE, 'members.invite', 'wedding.manage'];

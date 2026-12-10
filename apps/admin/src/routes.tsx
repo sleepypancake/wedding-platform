@@ -14,6 +14,7 @@ import { QuestionsPage } from '@/pages/wedding/questions-page';
 import { ResponsesPage } from '@/pages/wedding/responses-page';
 import { SettingsPage } from '@/pages/wedding/settings-page';
 import { WeddingLayout } from '@/pages/wedding/wedding-layout';
+import { SitePage } from '@/pages/wedding/site/site-page';
 import { RequireSession } from '@/require-session';
 
 // Витрина стиля — только в режиме разработки: в сборке условие ложно и модуль не попадает в бандл
@@ -45,6 +46,7 @@ export function AppRoutes() {
             <Route path="invitations" element={<InvitationsPage />} />
             <Route path="responses" element={<ResponsesPage />} />
             <Route path="questions" element={<QuestionsPage />} />
+            <Route path="site" element={<SitePage />} />
             <Route path="gallery" element={<GalleryPage />} />
             <Route path="gallery/albums/:albumId" element={<AlbumPage />} />
             <Route path="gallery/queue" element={<ModerationPage />} />

@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { rmSync } from 'node:fs';
 import { testDatabaseUrl } from '../apps/api/test/db/test-database-url.js';
-import { E2E_STORAGE_DIR } from '../playwright.config';
+import { DOLCE_LIVE_URL, E2E_STORAGE_DIR } from '../playwright.config';
 import {
   ADMIN_EMAIL,
   COUPLE_EMAIL,
@@ -14,6 +14,7 @@ import {
   NEW_WEDDING,
   PASSWORD,
   PLANNER_EMAIL,
+  SITE_WEDDING,
   WEDDING,
 } from './accounts';
 
@@ -32,7 +33,7 @@ export default function prepareAccounts(): void {
     'pnpm',
     ['exec', 'prisma', 'db', 'execute', '--stdin'],
     `DELETE FROM "User" WHERE "email" IN (${emails.map((email) => `'${email}'`).join(', ')});
-     DELETE FROM "Wedding" WHERE "slug" IN ('${WEDDING.slug}', '${NEW_WEDDING.slug}', '${INVITE_WEDDING.slug}', '${GALLERY_WEDDING.slug}', '${IMPORT_WEDDING.slug}', '${IMPORT_TARGET_WEDDING.slug}');`,
+     DELETE FROM "Wedding" WHERE "slug" IN ('${WEDDING.slug}', '${NEW_WEDDING.slug}', '${INVITE_WEDDING.slug}', '${GALLERY_WEDDING.slug}', '${IMPORT_WEDDING.slug}', '${IMPORT_TARGET_WEDDING.slug}', '${SITE_WEDDING.slug}');`,
   );
   cli(['user:create', '--email', COUPLE_EMAIL], `${PASSWORD}\n`);
   cli(['user:create', '--email', ADMIN_EMAIL, '--platform-admin'], `${PASSWORD}\n`);
@@ -66,6 +67,18 @@ export default function prepareAccounts(): void {
     '--role',
     'COUPLE',
   ]);
+  // сайт свадьбы — второй запуск dolce-vita на живом API: адрес, дата и пояс заданы заранее
+  cli(['wedding:create', '--name', SITE_WEDDING.name, '--slug', SITE_WEDDING.slug]);
+  run(
+    'pnpm',
+    ['exec', 'prisma', 'db', 'execute', '--stdin'],
+    `UPDATE "Wedding" SET "id" = '${SITE_WEDDING.id}' WHERE "slug" = '${SITE_WEDDING.slug}';
+     INSERT INTO "WeddingSettings" ("weddingId", "siteUrl", "eventDate", "timezone", "updatedAt")
+     VALUES ('${SITE_WEDDING.id}', '${DOLCE_LIVE_URL}', '2027-06-02T12:00:00Z', 'Asia/Yerevan', now())
+     ON CONFLICT ("weddingId") DO UPDATE SET "siteUrl" = EXCLUDED."siteUrl",
+       "eventDate" = EXCLUDED."eventDate", "timezone" = EXCLUDED."timezone";`,
+  );
+  cli(['member:add', '--email', COUPLE_EMAIL, '--wedding', SITE_WEDDING.slug, '--role', 'COUPLE']);
   for (const { name, slug } of [IMPORT_WEDDING, IMPORT_TARGET_WEDDING]) {
     cli(['wedding:create', '--name', name, '--slug', slug]);
     cli(['member:add', '--email', COUPLE_EMAIL, '--wedding', slug, '--role', 'COUPLE']);

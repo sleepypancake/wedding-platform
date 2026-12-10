@@ -1,14 +1,14 @@
 /* eslint-disable @next/next/no-img-element -- готовые статичные файлы в public/art (ADR-05) */
 
-import type { SiteContent } from '@/content';
-import { event } from '@/content';
+import type { SiteUi } from '@/content/ui';
 import { formatEventDate } from '@/lib/format';
-import type { SiteLocale } from '@/site.config';
+import type { SiteData } from '@/lib/site-data';
 import { Countdown } from './countdown';
 
-// 01 · Welcome: фон у озера, герб, имена, дата и девиз
-export function Welcome({ locale, content }: { locale: SiteLocale; content: SiteContent }) {
-  const { welcome } = content;
+// 01 · Welcome: фон у озера, герб, имена, дата и девиз. Дата — из свадьбы (ADR-01 site-content)
+export function Welcome({ data, ui }: { data: SiteData; ui: SiteUi }) {
+  const { welcome } = data.content;
+  const tagline = [welcome.taglineFirst, welcome.taglineSecond].filter((line) => line !== '');
   return (
     <section id="start" className="welcome" aria-labelledby="names">
       <div className="welcome-frame">
@@ -44,28 +44,42 @@ export function Welcome({ locale, content }: { locale: SiteLocale; content: Site
         />
         <div className="welcome-copy">
           <div className="inner">
-            <p className="eyebrow">{welcome.eyebrow}</p>
+            <p className="eyebrow">{ui.welcome.eyebrow}</p>
             <h1 id="names" className="welcome-names">
-              <span>{welcome.nameFirst}</span> <span>{welcome.nameSecond}</span>
+              <span>{welcome.nameFirst}</span>{' '}
+              <span>
+                {ui.and} {welcome.nameSecond}
+              </span>
             </h1>
-            <p className="welcome-date">
-              <time dateTime={event.startsAt}>{formatEventDate(event.startsAt, locale)}</time>
-              <Countdown
-                startsAt={event.startsAt}
-                locale={locale}
-                days={content.countdown.days}
-                hours={content.countdown.hours}
-              />
-            </p>
+            {data.eventDate ? (
+              <p className="welcome-date">
+                <time dateTime={data.eventDate}>
+                  {formatEventDate(data.eventDate, data.locale, { timezone: data.timezone })}
+                </time>
+                <Countdown
+                  startsAt={data.eventDate}
+                  locale={data.locale}
+                  days={ui.countdown.days}
+                  hours={ui.countdown.hours}
+                />
+              </p>
+            ) : null}
           </div>
         </div>
-        <div className="welcome-tagline">
-          <div className="inner">
-            <p>
-              <span>{welcome.taglineFirst}</span> <span>{welcome.taglineSecond}</span>
-            </p>
+        {tagline.length > 0 ? (
+          <div className="welcome-tagline">
+            <div className="inner">
+              <p>
+                {tagline.map((line, index) => (
+                  <span key={index}>
+                    {index > 0 ? ' ' : null}
+                    {line}
+                  </span>
+                ))}
+              </p>
+            </div>
           </div>
-        </div>
+        ) : null}
       </div>
     </section>
   );

@@ -21,3 +21,10 @@ export const GALLERY_WEDDING = {
 // две свадьбы для сценария импорта и выгрузки гостей: из первой выгружают, во вторую загружают
 export const IMPORT_WEDDING = { name: 'E2E импорт гостей', slug: 'e2e-guests-import' };
 export const IMPORT_TARGET_WEDDING = { name: 'E2E импорт во вторую', slug: 'e2e-guests-import-2' };
+// свадьба для сценария наполнения сайта: идентификатор задан заранее — сайт dolce-vita на живом
+// API получает его в WEDDING_ID при запуске (как и галерея)
+export const SITE_WEDDING = {
+  id: '5a1e0000-0000-4000-8000-000000000002',
+  name: 'E2E сайт',
+  slug: 'e2e-site',
+};

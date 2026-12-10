@@ -16,7 +16,7 @@ tags:
 
 Проверка права пользователя на действие в конкретной свадьбе. Эндпоинту достаточно параметра `:weddingId` и нужного права.
 
-Им пользуются [[weddings]], [[wedding-members]], [[guests]], [[invitations]], [[rsvp-questions]], раздел «Ответы» ([[rsvp]]) и галерея ([[gallery]]).
+Им пользуются [[weddings]], [[wedding-members]], [[guests]], [[invitations]], [[rsvp-questions]], раздел «Ответы» ([[rsvp]]), галерея ([[gallery]]) и наполнение сайта ([[site-content]]).
 
 ## Использование
 
@@ -48,7 +48,7 @@ class GuestsController {
 > [!warning] Новые эндпоинты
 > Guard узнаёт свадьбу только по параметру с именем `weddingId`. Он проверяет доступ, но не фильтрует данные: запросы всё равно ограничиваются `weddingId`.
 
-Права, которыми закрыты приглашения, ответы и галерея:
+Права, которыми закрыты приглашения, ответы, галерея и сайт:
 
 | Что | Право |
 |---|---|
@@ -61,10 +61,13 @@ class GuestsController {
 | Альбомы, фото, очередь проверки, оригиналы, выбор альбома для фото гостей ([[gallery]], [[gallery-guest-uploads]]) | `gallery.manage` |
 | Чтение модулей свадьбы `GALLERY` и `GUEST_UPLOADS` (`GET …/modules/:moduleKey`) | `wedding.view` |
 | Включение и выключение модулей (поле `enabled` в `PUT …/modules/:moduleKey`) | `gallery.manage` на маршруте, поле принимается только при `wedding.manage` — администратор платформы |
+| Наполнение сайта: черновик, сохранение раздела, фото, предпросмотр (`…/website`, [[site-content]]) | `content.edit` |
+| Публикация и снятие с публикации (`…/website/publish`, `…/website/unpublish`) | `site.publish` — пара, организатор и администратор платформы |
+| Создание сайта свадьбы с выбором дизайна (`POST …/website`) | `wedding.manage` — только администратор платформы |
 
 Адрес сайта меняет только администратор платформы: он входит в ссылку с токеном, и подмена увела бы токен на чужой сайт ([[plans/invitations-rsvp/adr/adr-02|ADR-02]]); языки — потому что список должен совпадать с тем, что умеет сайт ([[plans/invitations-rsvp/adr/adr-05|ADR-05]]). Пара и организатор видят и то и другое в настройках.
 
-Гость учётной записи не имеет и этим guard не проходит: маршруты `GET /guest/invitation` и `PUT /guest/rsvp` не содержат `:weddingId`, помечены `@Public()`, а доступ определяется токеном приглашения — [[rsvp]]. Так же устроены маршруты галереи для гостя (`/public/…`, `/guest/gallery`, `/gallery/albums/:albumId/photos`, `/guest/uploads`): свадьба в открытом адресе называется `siteWeddingId`, а не `weddingId`, иначе guard принял бы маршрут за маршрут свадьбы ([[gallery]], [[gallery-guest-uploads]]).
+Гость учётной записи не имеет и этим guard не проходит: маршруты `GET /guest/invitation` и `PUT /guest/rsvp` не содержат `:weddingId`, помечены `@Public()`, а доступ определяется токеном приглашения — [[rsvp]]. Так же устроены маршруты галереи для гостя (`/public/…`, `/guest/gallery`, `/gallery/albums/:albumId/photos`, `/guest/uploads`) и маршруты сервера сайта `/site/:siteWeddingId/…` ([[site-content]]): свадьба в открытом адресе называется `siteWeddingId`, а не `weddingId`, иначе guard принял бы маршрут за маршрут свадьбы ([[gallery]], [[gallery-guest-uploads]]).
 
 `GET /auth/me` отдаёт по каждой доступной свадьбе роль и список прав; админка матрицу не повторяет.
 

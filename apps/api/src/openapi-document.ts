@@ -4,7 +4,7 @@ import { DocumentBuilder, SwaggerModule, type OpenAPIObject } from '@nestjs/swag
 export function createOpenApiDocument(app: INestApplication): OpenAPIObject {
   const options = new DocumentBuilder()
     .setTitle('Wedding Platform API')
-    .setVersion('0.10.0')
+    .setVersion('0.11.0')
     .build();
 
   return SwaggerModule.createDocument(app, options);

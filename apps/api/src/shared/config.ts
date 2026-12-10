@@ -68,6 +68,9 @@ const configSchema = z
     INVITATION_TOKEN_KEY: z.string().regex(KEY_FORMAT, KEY_PROBLEM),
     // ключ подписи ссылок на файлы и отметок доступа к альбомам (ADR-01, ADR-03)
     MEDIA_URL_KEY: z.string().regex(KEY_FORMAT, KEY_PROBLEM),
+    // общий секрет с сайтами свадеб: после публикации API просит сайт обновиться (ADR-04 плана
+    // site-content). Нет — просьба не отправляется, сайт обновится по таймеру
+    SITE_REVALIDATE_SECRET: z.string().min(32, 'Не короче 32 символов').max(256).optional(),
     ...storageFields,
   })
   .superRefine(requireS3Variables)
