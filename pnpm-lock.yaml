@@ -50,7 +50,13 @@ importers:
       '@base-ui/react':
         specifier: 1.9.0
         version: 1.9.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@fontsource-variable/geist':
+      '@fontsource-variable/cormorant-garamond':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource-variable/manrope':
+        specifier: 5.3.2
+        version: 5.3.2
+      '@fontsource-variable/noto-sans-armenian':
         specifier: 5.3.1
         version: 5.3.1
       '@tanstack/react-query':
@@ -755,8 +761,14 @@ packages:
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
 
-  '@fontsource-variable/geist@5.3.1':
-    resolution: {integrity: sha512-s87HOQJ5W0CjbcUleorSPFCZHs/P8i/a3Pl/OWU6U0LAKJAY01HuwVe2JRshu0agZCQnuf8SYDZDp0RuBWN38w==}
+  '@fontsource-variable/cormorant-garamond@5.3.1':
+    resolution: {integrity: sha512-mcwrbdrss8zp9pRnunmOWJfzKG5ePN2HCkpe+TWYXT5vGx036wfUskaZn/DNQbqzU/9JLWC2J/3xNSsZNGUFeQ==}
+
+  '@fontsource-variable/manrope@5.3.2':
+    resolution: {integrity: sha512-j5bkPIJfdCdwLbeqxTn+/eCWEA5MYDC47nQTQI55OaXT6JfjjeHZpSkFpVsEVHaZC9DU63RITWnw0UDoro6raw==}
+
+  '@fontsource-variable/noto-sans-armenian@5.3.1':
+    resolution: {integrity: sha512-M+d9gu0mYWzWd+S1MD70x94z4o3E8pavN1Mq/XLpwCfPeR6pQTuJfZSSsjNQG4e19ATk2NZ7DkpJ65mL2TOFlQ==}
 
   '@gsap/react@2.1.2':
     resolution: {integrity: sha512-JqliybO1837UcgH2hVOM4VO+38APk3ECNrsuSM4MuXp+rbf+/2IG2K1YJiqfTcXQHH7XlA0m3ykniFYstfq0Iw==}
@@ -5331,7 +5343,11 @@ snapshots:
 
   '@floating-ui/utils@0.2.12': {}
 
-  '@fontsource-variable/geist@5.3.1': {}
+  '@fontsource-variable/cormorant-garamond@5.3.1': {}
+
+  '@fontsource-variable/manrope@5.3.2': {}
+
+  '@fontsource-variable/noto-sans-armenian@5.3.1': {}
 
   '@gsap/react@2.1.2(gsap@3.15.1)(react@19.3.1)':
     dependencies:

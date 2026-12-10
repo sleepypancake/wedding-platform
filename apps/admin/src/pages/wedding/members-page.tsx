@@ -11,6 +11,8 @@ import { useState } from 'react';
 import { apiClient } from '@/api';
 import { ConfirmDialog, FormDialog } from '@/components/dialogs';
 import { SelectField, TextField } from '@/components/fields';
+import { EmptyState } from '@/components/empty-state';
+import { PageHeader } from '@/components/page-header';
 import { QueryState } from '@/components/query-state';
 import { Button } from '@/components/ui/button';
 import {
@@ -62,77 +64,82 @@ function Members() {
 
   return (
     <section aria-labelledby="members-title" className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="members-title" className="text-lg font-medium">
-          Участники
-        </h2>
-        {canInvite && <Button onClick={() => open({ kind: 'add' })}>Добавить участника</Button>}
-      </div>
+      <PageHeader
+        as="h2"
+        id="members-title"
+        title="Участники"
+        actions={
+          canInvite && <Button onClick={() => open({ kind: 'add' })}>Добавить участника</Button>
+        }
+      />
       {notice && <p role="status">{notice}</p>}
       <QueryState query={query}>
         {(members) =>
           members.length === 0 ? (
-            <p>Участников пока нет</p>
+            <EmptyState title="Участников пока нет" />
           ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Email</TableHead>
-                  <TableHead className="hidden sm:table-cell">Роль</TableHead>
-                  <TableHead className="text-right">Действия</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {members.map((member) => (
-                  <TableRow key={member.id}>
-                    <TableCell className="break-all whitespace-normal">
-                      {member.email}
-                      <span className="block text-muted-foreground">
-                        <span className="sm:hidden">{ROLE_NAMES[member.role]} · </span>
-                        {passwordState(member)}
-                      </span>
-                    </TableCell>
-                    <TableCell className="hidden sm:table-cell">
-                      {ROLE_NAMES[member.role]}
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex flex-col items-end gap-1 sm:flex-row sm:justify-end">
-                        {canInvite && (
-                          <>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              aria-label={`Сменить роль: ${member.email}`}
-                              onClick={() => open({ kind: 'role', member })}
-                            >
-                              Роль
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              aria-label={`Ссылка для пароля: ${member.email}`}
-                              onClick={() => open({ kind: 'link', member })}
-                            >
-                              Ссылка
-                            </Button>
-                          </>
-                        )}
-                        {canRemove(member) && (
-                          <Button
-                            size="sm"
-                            variant="destructive"
-                            aria-label={`Удалить: ${member.email}`}
-                            onClick={() => open({ kind: 'remove', member })}
-                          >
-                            Удалить
-                          </Button>
-                        )}
-                      </div>
-                    </TableCell>
+            <div className="overflow-hidden rounded-xl bg-card shadow-card ring-1 ring-border/50">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Email</TableHead>
+                    <TableHead className="hidden sm:table-cell">Роль</TableHead>
+                    <TableHead className="text-right">Действия</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHeader>
+                <TableBody>
+                  {members.map((member) => (
+                    <TableRow key={member.id}>
+                      <TableCell className="break-all whitespace-normal">
+                        {member.email}
+                        <span className="block text-muted-foreground">
+                          <span className="sm:hidden">{ROLE_NAMES[member.role]} · </span>
+                          {passwordState(member)}
+                        </span>
+                      </TableCell>
+                      <TableCell className="hidden sm:table-cell">
+                        {ROLE_NAMES[member.role]}
+                      </TableCell>
+                      <TableCell>
+                        {/* между кнопками столбиком — 12 px: зоны нажатия по 44 px не наезжают */}
+                        <div className="flex flex-col items-end gap-3 sm:flex-row sm:justify-end sm:gap-2">
+                          {canInvite && (
+                            <>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                aria-label={`Сменить роль: ${member.email}`}
+                                onClick={() => open({ kind: 'role', member })}
+                              >
+                                Роль
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                aria-label={`Ссылка для пароля: ${member.email}`}
+                                onClick={() => open({ kind: 'link', member })}
+                              >
+                                Ссылка
+                              </Button>
+                            </>
+                          )}
+                          {canRemove(member) && (
+                            <Button
+                              size="sm"
+                              variant="destructive"
+                              aria-label={`Удалить: ${member.email}`}
+                              onClick={() => open({ kind: 'remove', member })}
+                            >
+                              Удалить
+                            </Button>
+                          )}
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
           )
         }
       </QueryState>

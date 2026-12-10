@@ -5,9 +5,9 @@ status: draft
 platforms: [web]
 code:
   web: "apps/admin/src/pages/wedding/album-page.tsx, apps/admin/src/pages/wedding/photo-card.tsx, apps/admin/src/lib/gallery.ts"
-tokens: [background, foreground, card, card-foreground, primary, primary-foreground, muted, muted-foreground, destructive, popover, popover-foreground, border, input, ring, radius]
+tokens: [background, foreground, card, card-foreground, primary, primary-foreground, muted, muted-foreground, destructive, popover, popover-foreground, secondary, secondary-foreground, ornament, card-shadow, border, input, ring, radius]
 a11y: not verified
-updated: "2026-12-09"
+updated: "2026-12-10"
 ---
 
 # Фото: альбом
@@ -69,7 +69,7 @@ updated: "2026-12-09"
 - Требования — [[design/platforms/web|профиль web]].
 - Подписи действий включают номер фото: «Одобрить: Фото 2»; у каждой миниатюры есть `alt` («Фото 2»); поле выбора файлов подписано, подсказка о форматах связана с ним.
 - Ход загрузки — `progress` с именем файла; итог и ошибки озвучиваются через `role="status"` и `role="alert"`.
-- Статус: `not verified`. Тесты проверяют подписи и ошибки; e2e (агент, 2026-12-09) проходит сценарий мышью: создание альбома, загрузка, одобрение; клавиатура, узкий экран, скринридер и контраст не проверялись.
+- Статус: `not verified`. Тесты проверяют подписи и ошибки; e2e (агент, 2026-12-09) проходит сценарий мышью: создание альбома, загрузка, одобрение; e2e `admin-layout.spec.ts`: 320/375/1280 px без боковой прокрутки (агент, 2026-12-10); клавиатура и скринридер не проверялись, контраст — тестом по значениям `:root`, инструментом в браузере не проверялся.
 
 ## Критерии приёмки
 

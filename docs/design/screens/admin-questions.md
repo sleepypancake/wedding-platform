@@ -5,9 +5,9 @@ status: draft
 platforms: [web]
 code:
   web: "apps/admin/src/pages/wedding/questions-page.tsx, apps/admin/src/lib/responses.ts"
-tokens: [background, foreground, card, card-foreground, primary, primary-foreground, muted, muted-foreground, destructive, popover, popover-foreground, border, input, ring, radius]
+tokens: [background, foreground, card, card-foreground, primary, primary-foreground, muted, muted-foreground, destructive, popover, popover-foreground, secondary, secondary-foreground, ornament, card-shadow, border, input, ring, radius]
 a11y: not verified
-updated: "2026-12-09"
+updated: "2026-12-10"
 ---
 
 # Анкета
@@ -20,8 +20,8 @@ updated: "2026-12-09"
 
 | Тип | Откуда/куда | Условие |
 |---|---|---|
-| Вход | вкладка «Анкета», `/weddings/:weddingId/questions` | право `settings.edit` |
-| Выход | вкладка «Ответы» | — |
+| Вход | раздел «Анкета», `/weddings/:weddingId/questions` | право `settings.edit` |
+| Выход | раздел «Ответы» | — |
 
 ## Сетка и адаптивность
 
@@ -33,7 +33,7 @@ updated: "2026-12-09"
 |---|---|---|
 | Loading | да | «Загружаем…» |
 | Ошибка загрузки | да | «API недоступен», «Повторить» |
-| Нет права `settings.edit` | да | «Нет доступа», вкладки нет |
+| Нет права `settings.edit` | да | «Нет доступа», раздела в навигации нет |
 | Вопросов нет | да | «Вопросов пока нет» |
 | Вопрос | да | текст, тип, «один ответ от семьи» / «за каждого гостя», обязательный или нет |
 | Выключен | да | «выключен: гости его не видят» |
@@ -72,7 +72,7 @@ updated: "2026-12-09"
 - Требования — [[design/platforms/web|профиль web]].
 - Кнопки названы вместе с вопросом: «Выше: Что вы пьёте?»; поля вариантов — «Вариант 1, Русский (ru)».
 - Статус: `not verified`. Тесты проверяют подписи и ошибки, e2e — создание вопроса мышью (агент, 2026-12-09);
-  клавиатура, узкий экран, скринридер и контраст не проверялись.
+  e2e `admin-layout.spec.ts`: 320/375/1280 px без боковой прокрутки (агент, 2026-12-10); клавиатура и скринридер не проверялись, контраст — тестом по значениям `:root`, инструментом в браузере не проверялся.
 
 ## Критерии приёмки
 

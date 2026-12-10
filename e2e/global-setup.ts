@@ -9,6 +9,7 @@ import {
   IMPORT_TARGET_WEDDING,
   IMPORT_WEDDING,
   INVITE_WEDDING,
+  LAYOUT_EMAIL,
   MEMBER_EMAIL,
   NEW_WEDDING,
   PASSWORD,
@@ -25,7 +26,7 @@ export default function prepareAccounts(): void {
   const cli = (args: string[], input?: string) => run('node', ['dist/cli/main.js', ...args], input);
   // файлы прошлого прогона не нужны: записи о них удаляются вместе со свадьбами ниже
   rmSync(E2E_STORAGE_DIR, { recursive: true, force: true });
-  const emails = [ADMIN_EMAIL, COUPLE_EMAIL, MEMBER_EMAIL, PLANNER_EMAIL];
+  const emails = [ADMIN_EMAIL, COUPLE_EMAIL, LAYOUT_EMAIL, MEMBER_EMAIL, PLANNER_EMAIL];
 
   run(
     'pnpm',
@@ -37,6 +38,8 @@ export default function prepareAccounts(): void {
   cli(['user:create', '--email', ADMIN_EMAIL, '--platform-admin'], `${PASSWORD}\n`);
   cli(['wedding:create', '--name', WEDDING.name, '--slug', WEDDING.slug]);
   cli(['member:add', '--email', COUPLE_EMAIL, '--wedding', WEDDING.slug, '--role', 'COUPLE']);
+  cli(['user:create', '--email', LAYOUT_EMAIL], `${PASSWORD}\n`);
+  cli(['member:add', '--email', LAYOUT_EMAIL, '--wedding', WEDDING.slug, '--role', 'COUPLE']);
   cli(['wedding:create', '--name', INVITE_WEDDING.name, '--slug', INVITE_WEDDING.slug]);
   cli([
     'member:add',

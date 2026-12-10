@@ -5,9 +5,9 @@ status: draft
 platforms: [web]
 code:
   web: "apps/admin/src/pages/wedding/responses-page.tsx, apps/admin/src/lib/responses.ts, apps/admin/src/components/export-dialog.tsx"
-tokens: [background, foreground, card, card-foreground, primary, primary-foreground, muted, muted-foreground, destructive, popover, popover-foreground, border, input, ring, radius]
+tokens: [background, foreground, card, card-foreground, primary, primary-foreground, muted, muted-foreground, destructive, popover, popover-foreground, secondary, secondary-foreground, ornament, card-shadow, border, input, ring, radius]
 a11y: not verified
-updated: "2026-12-09"
+updated: "2026-12-10"
 ---
 
 # Ответы гостей
@@ -20,8 +20,8 @@ updated: "2026-12-09"
 
 | Тип | Откуда/куда | Условие |
 |---|---|---|
-| Вход | вкладка «Ответы», `/weddings/:weddingId/responses` | право `guests.view` |
-| Выход | вкладка «Приглашения» | состав семьи изменился |
+| Вход | раздел «Ответы», `/weddings/:weddingId/responses` | право `guests.view` |
+| Выход | раздел «Приглашения» | состав семьи изменился |
 
 ## Сетка и адаптивность
 
@@ -34,14 +34,14 @@ updated: "2026-12-09"
 |---|---|---|
 | Loading | да | «Загружаем…» |
 | Ошибка загрузки | да | «API недоступен», «Повторить»; «Нет доступа» |
-| Нет права `guests.view` | да | «Нет доступа», вкладки нет |
+| Нет права `guests.view` | да | «Нет доступа», раздела в навигации нет |
 | Приглашений нет | да | «Приглашений пока нет…» |
 | Сводка | да | приглашено, придут, не придут, не ответили, с «+1» |
 | Фильтр | да | все, ответили, не ответили, придёт хотя бы один, никто не придёт |
 | Фильтр без результата | да | «Таких семей нет» |
 | Выгрузка | да | окно с форматом файла, напоминание о личных данных |
 | Гость не ответил | да | «не ответил» |
-| Состав изменился | да | пояснение со ссылкой на вкладку «Приглашения» |
+| Состав изменился | да | пояснение со ссылкой в раздел «Приглашения» |
 | Вопрос выключен | да | ответ виден с пометкой «(вопрос выключен)» |
 
 ## Действия
@@ -73,7 +73,7 @@ updated: "2026-12-09"
 - Требования — [[design/platforms/web|профиль web]].
 - Сводка — список определений с именем «Сводка»; `h2` — страница, `h3` — семья.
 - Статус: `not verified`. Тесты проверяют состояния и тексты, e2e — отображение ответа (агент, 2026-12-09);
-  скринридер и контраст не проверялись.
+  скринридер не проверялся, контраст — тестом по значениям `:root`, инструментом в браузере не проверялся.
 
 ## Критерии приёмки
 

@@ -5,9 +5,9 @@ status: draft
 platforms: [web]
 code:
   web: "apps/admin/src/pages/wedding/import-dialog.tsx, apps/admin/src/lib/guest-import/"
-tokens: [background, foreground, card, card-foreground, primary, primary-foreground, muted, muted-foreground, destructive, popover, popover-foreground, border, input, ring, radius]
+tokens: [background, foreground, card, card-foreground, primary, primary-foreground, muted, muted-foreground, destructive, popover, popover-foreground, secondary, secondary-foreground, ornament, card-shadow, border, input, ring, radius]
 a11y: not verified
-updated: "2026-12-09"
+updated: "2026-12-10"
 ---
 
 # Импорт гостей
@@ -21,9 +21,9 @@ updated: "2026-12-09"
 
 | Тип | Откуда/куда | Условие |
 |---|---|---|
-| Вход | кнопка «Импорт» на вкладке [[admin-guests\|«Гости»]] | право `guests.edit` |
+| Вход | кнопка «Импорт» в разделе [[admin-guests\|«Гости»]] | право `guests.edit` |
 | Выход | закрытие окна: список гостей обновляется | — |
-| Выход | вкладка «Приглашения» | в существующую семью с приглашением добавлены люди: «состав изменился» |
+| Выход | раздел «Приглашения» | в существующую семью с приглашением добавлены люди: «состав изменился» |
 
 ## Сетка и адаптивность
 
@@ -86,7 +86,7 @@ updated: "2026-12-09"
 - Итог проверки — список определений с именем «Итог проверки»; списки строк — области с названиями.
 - Ошибки и состояния — `role="alert"` / `role="status"`.
 - Статус: `not verified`. e2e проверяет проход с клавиатуры, фокус на заголовке шага, ширину 375 px и ошибку неверного файла
-  (агент, 2026-12-09); скринридер и контраст не проверялись.
+  (агент, 2026-12-09); скринридер не проверялся, контраст — тестом по значениям `:root`, инструментом в браузере не проверялся.
 
 ## Критерии приёмки
 

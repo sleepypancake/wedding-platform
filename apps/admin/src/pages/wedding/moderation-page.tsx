@@ -10,6 +10,8 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { apiClient } from '@/api';
 import { ConfirmDialog } from '@/components/dialogs';
+import { EmptyState } from '@/components/empty-state';
+import { PageHeader } from '@/components/page-header';
 import { QueryState } from '@/components/query-state';
 import { errorMessage } from '@/lib/error-message';
 import { PhotoCard } from '@/pages/wedding/photo-card';
@@ -50,15 +52,18 @@ function Moderation() {
 
   return (
     <section aria-labelledby="queue-title" className="flex flex-col gap-4">
-      <Link to={`/weddings/${weddingId}/gallery`} className="w-fit underline underline-offset-4">
+      <Link
+        to={`/weddings/${weddingId}/gallery`}
+        className="inline-flex min-h-11 w-fit items-center rounded-sm text-sm font-medium text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-3 focus-visible:ring-ring"
+      >
         ← Все альбомы
       </Link>
-      <h2 id="queue-title" className="text-lg font-medium">
-        Очередь проверки
-      </h2>
-      <p className="text-muted-foreground">
-        Фото от гостей показываются на сайте только после вашего одобрения.
-      </p>
+      <PageHeader
+        as="h2"
+        id="queue-title"
+        title="Очередь проверки"
+        description="Фото от гостей показываются на сайте только после вашего одобрения."
+      />
       {update.isError && (
         <p role="alert" className="text-destructive">
           {errorMessage(update.error)}
@@ -67,11 +72,11 @@ function Moderation() {
       <QueryState query={queue}>
         {(list) =>
           list.length === 0 ? (
-            <p>Новых фото на проверке нет</p>
+            <EmptyState title="Новых фото на проверке нет" />
           ) : (
             <>
               <p role="status">Ждут проверки: {list.length}</p>
-              <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 {list.map((photo, index) => (
                   <li key={photo.id} className="flex flex-col gap-1">
                     <span className="text-muted-foreground">

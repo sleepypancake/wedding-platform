@@ -16,7 +16,10 @@ import type { Household, Invitation } from '@wedding/contracts';
 import { useState } from 'react';
 import { apiClient } from '@/api';
 import { ConfirmDialog } from '@/components/dialogs';
+import { EmptyState } from '@/components/empty-state';
+import { PageHeader } from '@/components/page-header';
 import { QueryState } from '@/components/query-state';
+import { StatusBadge } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { errorMessage } from '@/lib/error-message';
@@ -24,6 +27,7 @@ import { formatDateTime } from '@/lib/event-date';
 import { householdTitle } from '@/lib/guest-list';
 import { languageName } from '@/lib/languages';
 import { INVITATION_STATUS_NAMES, copyToClipboard, invitationOf } from '@/lib/invitations';
+import { INVITATION_STATUS_TONES } from '@/lib/status-tones';
 import { FamilyLanguageField } from '@/pages/wedding/family-language';
 import { useWedding } from '@/pages/wedding/wedding-context';
 
@@ -145,9 +149,7 @@ function Invitations() {
 
   return (
     <section aria-labelledby="invitations-title" className="flex flex-col gap-4">
-      <h2 id="invitations-title" className="text-lg font-medium">
-        Приглашения
-      </h2>
+      <PageHeader as="h2" id="invitations-title" title="Приглашения" />
       <QueryState query={settings}>
         {(site) => (
           <QueryState query={households}>
@@ -169,13 +171,13 @@ function Invitations() {
                   const noSite = site.siteUrl === null;
 
                   if (allHouseholds.length === 0) {
-                    return <p>Сначала добавьте гостей на вкладке «Гости»</p>;
+                    return <EmptyState title="Сначала добавьте гостей на вкладке «Гости»" />;
                   }
 
                   return (
                     <>
                       {noSite && (
-                        <p role="status" className="rounded-lg border p-3">
+                        <p role="status" className="rounded-lg border border-border bg-card p-3">
                           Адрес сайта свадьбы не задан, поэтому ссылки собрать нельзя. Его указывает
                           администратор платформы в настройках свадьбы.
                         </p>
@@ -345,16 +347,23 @@ function FamilyCard({
   return (
     <Card>
       <CardHeader>
-        <h3 className="text-base font-medium break-words">{title}</h3>
-        <p className="text-muted-foreground">
-          Гостей: {household.guests.length} ·{' '}
-          {invitation ? INVITATION_STATUS_NAMES[invitation.status] : 'Приглашения нет'}
-          {when && !revoked ? ` · ${formatDateTime(when)}` : ''}
+        <h3 className="text-xl font-semibold break-words">{title}</h3>
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground">
+          <StatusBadge tone={invitation ? INVITATION_STATUS_TONES[invitation.status] : 'muted'}>
+            {invitation ? INVITATION_STATUS_NAMES[invitation.status] : 'Приглашения нет'}
+          </StatusBadge>
+          <span>
+            Гостей: {household.guests.length}
+            {when && !revoked ? ` · ${formatDateTime(when)}` : ''}
+          </span>
         </p>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         {invitation?.membersChanged && !revoked && (
-          <div role="status" className="flex flex-col items-start gap-2 rounded-lg border p-3">
+          <div
+            role="status"
+            className="flex flex-col items-start gap-2 rounded-lg border border-ornament/60 bg-secondary/50 p-3"
+          >
             <p>
               После приглашения в семье изменился состав гостей. Проверьте, кого вы приглашаете, и
               подтвердите состав — отметка пропадёт. Новые гости уже могут ответить.

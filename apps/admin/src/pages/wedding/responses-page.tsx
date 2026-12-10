@@ -3,9 +3,12 @@ import { getResponsesOptions, getWeddingOptions } from '@wedding/api-client/reac
 import type { HouseholdResponse, ResponsesOverview } from '@wedding/contracts';
 import { useState } from 'react';
 import { apiClient } from '@/api';
+import { EmptyState } from '@/components/empty-state';
 import { ExportDialog } from '@/components/export-dialog';
 import { NativeSelectField } from '@/components/fields';
+import { PageHeader } from '@/components/page-header';
 import { QueryState } from '@/components/query-state';
+import { StatusBadge } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { formatDateTime } from '@/lib/event-date';
@@ -19,6 +22,7 @@ import {
   textOf,
   type ResponseFilter,
 } from '@/lib/responses';
+import { INVITATION_STATUS_TONES } from '@/lib/status-tones';
 import { useWedding } from '@/pages/wedding/wedding-context';
 
 export function ResponsesPage() {
@@ -36,15 +40,16 @@ function Responses() {
 
   return (
     <section aria-labelledby="responses-title" className="flex flex-col gap-4">
-      <h2 id="responses-title" className="text-lg font-medium">
-        Ответы гостей
-      </h2>
+      <PageHeader as="h2" id="responses-title" title="Ответы гостей" />
       <QueryState query={settings}>
         {({ languages }) => (
           <QueryState query={responses}>
             {(overview) =>
               overview.households.length === 0 ? (
-                <p>Приглашений пока нет. Создайте их на вкладке «Приглашения»</p>
+                <EmptyState
+                  title="Приглашений пока нет"
+                  hint="Создайте их на вкладке «Приглашения»"
+                />
               ) : (
                 <>
                   <ExportButton overview={overview} languages={languages} />
@@ -108,9 +113,9 @@ function Summary({ summary }: { summary: ResponsesOverview['summary'] }) {
   return (
     <dl aria-label="Сводка" className="grid grid-cols-2 gap-3 sm:grid-cols-5">
       {items.map(([label, value]) => (
-        <div key={label} className="rounded-lg border p-3">
-          <dt className="text-muted-foreground">{label}</dt>
-          <dd className="text-2xl font-semibold">{value}</dd>
+        <div key={label} className="rounded-xl bg-card p-3 shadow-card ring-1 ring-border/50">
+          <dt className="text-sm text-muted-foreground">{label}</dt>
+          <dd className="font-heading text-3xl font-semibold lining-nums">{value}</dd>
         </div>
       ))}
     </dl>
@@ -157,15 +162,17 @@ function HouseholdCard({
   return (
     <Card>
       <CardHeader>
-        <h3 className="text-base font-medium break-words">{household.householdName}</h3>
-        <p className="text-muted-foreground">
-          {INVITATION_STATUS_NAMES[household.status]}
-          {household.submittedAt ? ` · ответ от ${formatDateTime(household.submittedAt)}` : ''}
+        <h3 className="text-xl font-semibold break-words">{household.householdName}</h3>
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground">
+          <StatusBadge tone={INVITATION_STATUS_TONES[household.status]}>
+            {INVITATION_STATUS_NAMES[household.status]}
+          </StatusBadge>
+          {household.submittedAt && <span>ответ от {formatDateTime(household.submittedAt)}</span>}
         </p>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         {household.membersChanged && (
-          <p role="status" className="rounded-lg border p-3">
+          <p role="status" className="rounded-lg border border-ornament/60 bg-secondary/50 p-3">
             После приглашения состав семьи изменился. Подтвердите его на вкладке «Приглашения».
           </p>
         )}

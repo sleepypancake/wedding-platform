@@ -5,9 +5,9 @@ status: draft
 platforms: [web]
 code:
   web: "apps/admin/src/pages/wedding/members-page.tsx, apps/admin/src/pages/wedding/link-dialog.tsx"
-tokens: [background, foreground, primary, primary-foreground, muted, muted-foreground, destructive, popover, popover-foreground, accent, accent-foreground, border, input, ring, radius]
+tokens: [background, foreground, primary, primary-foreground, muted, muted-foreground, destructive, popover, popover-foreground, accent, accent-foreground, secondary, secondary-foreground, ornament, card-shadow, border, input, ring, radius]
 a11y: not verified
-updated: "2026-12-09"
+updated: "2026-12-10"
 ---
 
 # Участники свадьбы
@@ -21,8 +21,8 @@ updated: "2026-12-09"
 
 | Тип | Откуда/куда | Условие |
 |---|---|---|
-| Вход | вкладка «Участники», `/weddings/:weddingId/members` | право `members.manage` |
-| Выход | другие вкладки свадьбы | — |
+| Вход | раздел «Участники», `/weddings/:weddingId/members` | право `members.manage` |
+| Выход | другие разделы свадьбы | — |
 
 ## Сетка и адаптивность
 
@@ -85,7 +85,7 @@ updated: "2026-12-09"
 - Диалог удерживает фокус, `Escape` закрывает; после отмены фокус возвращается на открывшую кнопку.
   После подтверждённого удаления и после окна со ссылкой, открытого из другого диалога, место фокуса не проверялось.
 - Статус: `not verified`. Диалоги с клавиатуры проверены e2e на экране гостей (общие компоненты);
-  этот экран с клавиатуры, скринридер и контраст не проверялись.
+  этот экран с клавиатуры, скринридер не проверялся, контраст — тестом по значениям `:root`, инструментом в браузере не проверялся.
 
 ## Критерии приёмки
 

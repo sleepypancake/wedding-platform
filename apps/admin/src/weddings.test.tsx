@@ -107,7 +107,8 @@ describe('Настройки свадьбы', () => {
     api.handlers[GET] = json(changed);
     api.handlers[`PATCH ${API}`] = json(changed);
     await queryClient.invalidateQueries();
-    await screen.findByText(/1 сентября 2027/);
+    // строка «Настроек» с поясом: дата есть ещё и в карточке свадьбы над разделами
+    await screen.findByText(/1 сентября 2027.*\(UTC\)/);
 
     for (const name of ['Первое название', 'Второе название']) {
       type('Название', name);

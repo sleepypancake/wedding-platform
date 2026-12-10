@@ -4,8 +4,8 @@ import { loginRequestSchema } from '@wedding/contracts';
 import { useState, type FormEvent } from 'react';
 import { Navigate } from 'react-router';
 import { apiClient, ApiError } from '@/api';
+import { AuthScreen } from '@/components/auth-screen';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { sessionQuery } from '@/session';
@@ -71,34 +71,27 @@ export function LoginPage() {
     );
 
   return (
-    <main className="flex min-h-svh flex-col items-center justify-center p-4">
-      <Card className="w-full max-w-sm">
-        <CardHeader>
-          <h1 className="text-xl font-semibold">Вход в админку</h1>
-        </CardHeader>
-        <CardContent>
-          <form noValidate onSubmit={submit} className="flex flex-col gap-4">
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="email">Email</Label>
-              <Input {...field('email')} type="email" autoComplete="username" />
-              {fieldError('email')}
-            </div>
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="password">Пароль</Label>
-              <Input {...field('password')} type="password" autoComplete="current-password" />
-              {fieldError('password')}
-            </div>
-            {login.isError && (
-              <p role="alert" className="text-destructive">
-                {failureMessage(login.error)}
-              </p>
-            )}
-            <Button type="submit" disabled={login.isPending}>
-              {login.isPending ? 'Входим…' : 'Войти'}
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
-    </main>
+    <AuthScreen title="Вход в админку">
+      <form noValidate onSubmit={submit} className="flex flex-col gap-4">
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="email">Email</Label>
+          <Input {...field('email')} type="email" autoComplete="username" />
+          {fieldError('email')}
+        </div>
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="password">Пароль</Label>
+          <Input {...field('password')} type="password" autoComplete="current-password" />
+          {fieldError('password')}
+        </div>
+        {login.isError && (
+          <p role="alert" className="text-destructive">
+            {failureMessage(login.error)}
+          </p>
+        )}
+        <Button type="submit" size="lg" className="mt-1" disabled={login.isPending}>
+          {login.isPending ? 'Входим…' : 'Войти'}
+        </Button>
+      </form>
+    </AuthScreen>
   );
 }

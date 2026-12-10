@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router';
 import { AppLayout } from '@/components/app-layout';
 import { AcceptLinkPage } from '@/pages/accept-link-page';
@@ -15,11 +16,26 @@ import { SettingsPage } from '@/pages/wedding/settings-page';
 import { WeddingLayout } from '@/pages/wedding/wedding-layout';
 import { RequireSession } from '@/require-session';
 
+// Витрина стиля — только в режиме разработки: в сборке условие ложно и модуль не попадает в бандл
+const StylePage = import.meta.env.DEV
+  ? lazy(() => import('@/pages/style-page').then(({ StylePage }) => ({ default: StylePage })))
+  : null;
+
 export function AppRoutes() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/accept-link" element={<AcceptLinkPage />} />
+      {StylePage && (
+        <Route
+          path="/style"
+          element={
+            <Suspense>
+              <StylePage />
+            </Suspense>
+          }
+        />
+      )}
       <Route element={<RequireSession />}>
         <Route element={<AppLayout />}>
           <Route index element={<HomePage />} />

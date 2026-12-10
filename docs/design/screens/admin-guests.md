@@ -5,9 +5,9 @@ status: draft
 platforms: [web]
 code:
   web: "apps/admin/src/pages/wedding/guests-page.tsx, apps/admin/src/pages/wedding/guest-dialogs.tsx, apps/admin/src/pages/wedding/import-dialog.tsx, apps/admin/src/components/export-dialog.tsx"
-tokens: [background, foreground, card, card-foreground, primary, primary-foreground, muted, muted-foreground, destructive, popover, popover-foreground, accent, accent-foreground, border, input, ring, radius]
+tokens: [background, foreground, card, card-foreground, primary, primary-foreground, muted, muted-foreground, destructive, popover, popover-foreground, accent, accent-foreground, secondary, secondary-foreground, ornament, card-shadow, border, input, ring, radius]
 a11y: not verified
-updated: "2026-12-09"
+updated: "2026-12-10"
 ---
 
 # Гости
@@ -20,8 +20,8 @@ updated: "2026-12-09"
 
 | Тип | Откуда/куда | Условие |
 |---|---|---|
-| Вход | вкладка «Гости», `/weddings/:weddingId/guests` | право `guests.view` |
-| Выход | другие вкладки свадьбы | — |
+| Вход | раздел «Гости», `/weddings/:weddingId/guests` | право `guests.view` |
+| Выход | другие разделы свадьбы | — |
 
 ## Сетка и адаптивность
 
@@ -53,7 +53,7 @@ updated: "2026-12-09"
 - «Добавить гостя» — один человек; семья с его именем заводится сама.
 - «Добавить семью» — сначала люди (два пустых места, «Ещё человек» и «Убрать»), затем название,
   телефон, email, заметка. Пустые места пропускаются; без названия оно составляется из имён.
-- В окне семьи — «Язык приглашения» (если у свадьбы больше одного языка); у одиночного гостя язык задаётся на вкладке [[admin-invitations|«Приглашения»]] (семья там появляется, когда в ней есть гости).
+- В окне семьи — «Язык приглашения» (если у свадьбы больше одного языка); у одиночного гостя язык задаётся в разделе [[admin-invitations|«Приглашения»]] (семья там появляется, когда в ней есть гости).
 - «Может прийти с +1» — галочка в окне гостя, который в семье один; в списке — «· можно +1».
 - «Изменить» у гостя — в том числе перенос в другую семью; «Удалить» — с подтверждением.
 - У семьи — «Добавить в семью», «Изменить семью», «Удалить семью».
@@ -89,7 +89,7 @@ updated: "2026-12-09"
 - Поля каждого человека новой семьи — группа «Гость N»; после «Убрать» фокус переходит на «Ещё человек».
 - Кнопки имеют имя с гостем или семьёй. Диалог удерживает фокус и возвращает его после отмены.
 - Статус: `not verified`. e2e проверяет клавиатуру (добавление гостя, отмену удаления) и ширину 375 px
-  (агент, 2026-12-09); скринридер и контраст не проверялись.
+  (агент, 2026-12-09); скринридер не проверялся, контраст — тестом по значениям `:root`, инструментом в браузере не проверялся.
 
 ## Критерии приёмки
 

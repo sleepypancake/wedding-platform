@@ -5,9 +5,9 @@ status: draft
 platforms: [web]
 code:
   web: "apps/admin/src/pages/wedding/invitations-page.tsx, apps/admin/src/pages/wedding/family-language.tsx"
-tokens: [background, foreground, card, card-foreground, primary, primary-foreground, muted, muted-foreground, destructive, popover, popover-foreground, border, input, ring, radius]
+tokens: [background, foreground, card, card-foreground, primary, primary-foreground, muted, muted-foreground, destructive, popover, popover-foreground, secondary, secondary-foreground, ornament, card-shadow, border, input, ring, radius]
 a11y: not verified
-updated: "2026-12-09"
+updated: "2026-12-10"
 ---
 
 # Приглашения
@@ -21,12 +21,12 @@ updated: "2026-12-09"
 
 | Тип | Откуда/куда | Условие |
 |---|---|---|
-| Вход | вкладка «Приглашения», `/weddings/:weddingId/invitations` | право `invitations.manage` |
-| Выход | вкладки «Гости», «Ответы» | — |
+| Вход | раздел «Приглашения», `/weddings/:weddingId/invitations` | право `invitations.manage` |
+| Выход | разделы «Гости», «Ответы» | — |
 
 ## Сетка и адаптивность
 
-- Сверху пояснение и общие кнопки, ниже карточка на каждую семью с гостями. Одна колонка не шире `max-w-3xl`.
+- Сверху пояснение и общие кнопки, ниже карточка на каждую семью с гостями. Колонка содержимого раздела; на телефоне — одна колонка.
 - Кнопки карточки переносятся в несколько строк; названия семей переносятся.
 
 ## Состояния
@@ -35,8 +35,8 @@ updated: "2026-12-09"
 |---|---|---|
 | Loading | да | «Загружаем…» |
 | Ошибка загрузки | да | «API недоступен», «Повторить» |
-| Нет права `invitations.manage` | да | «Нет доступа», вкладки нет |
-| Гостей нет | да | «Сначала добавьте гостей на вкладке «Гости»» |
+| Нет права `invitations.manage` | да | «Нет доступа», раздела в навигации нет |
+| Гостей нет | да | «Сначала добавьте гостей на вкладке «Гости»» ([[design/components/empty-state|EmptyState]]) |
 | Адрес сайта не задан | да | пояснение; «Скопировать ссылку» и «Скопировать все ссылки» недоступны |
 | Приглашения нет | да | «Приглашения нет», «Создать приглашение» |
 | Статус | да | «Не отправлено», «Отправлено», «Ссылку открыли», «Ответили», «Отозвано» словами, с датой |
@@ -82,7 +82,7 @@ updated: "2026-12-09"
 - `h2` — «Приглашения», `h3` — семья. Кнопки и язык названы вместе с семьёй: «Скопировать ссылку: Ивановы».
 - Итог действий — `role="status"` / `role="alert"`.
 - Статус: `not verified`. Тесты проверяют имена и сообщения, e2e — проход создания, копирования, отзыва
-  (агент, 2026-12-09); скринридер и контраст не проверялись.
+  (агент, 2026-12-09); скринридер не проверялся, контраст — тестом по значениям `:root`, инструментом в браузере не проверялся.
 
 ## Критерии приёмки
 

@@ -24,6 +24,8 @@ import { useState } from 'react';
 import { apiClient } from '@/api';
 import { ConfirmDialog, FormDialog } from '@/components/dialogs';
 import { CheckboxField, NativeSelectField, TextField } from '@/components/fields';
+import { EmptyState } from '@/components/empty-state';
+import { PageHeader } from '@/components/page-header';
 import { QueryState } from '@/components/query-state';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -77,17 +79,17 @@ function Questions() {
 
   return (
     <section aria-labelledby="questions-title" className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="questions-title" className="text-lg font-medium">
-          Анкета
-        </h2>
-        {questions.data && (
-          <Button onClick={() => setDialog({ kind: 'create' })}>Добавить вопрос</Button>
-        )}
-      </div>
-      <p className="text-muted-foreground">
-        Вопросы, которые гости увидят в приглашении вместе с «придёт / не придёт».
-      </p>
+      <PageHeader
+        as="h2"
+        id="questions-title"
+        title="Анкета"
+        description="Вопросы, которые гости увидят в приглашении вместе с «придёт / не придёт»."
+        actions={
+          questions.data && (
+            <Button onClick={() => setDialog({ kind: 'create' })}>Добавить вопрос</Button>
+          )
+        }
+      />
       {failed && (
         <p role="alert" className="text-destructive">
           {errorMessage(failed, ERRORS)}
@@ -97,7 +99,7 @@ function Questions() {
         {({ languages }) => (
           <QueryState query={questions}>
             {(list) => {
-              if (list.length === 0) return <p>Вопросов пока нет</p>;
+              if (list.length === 0) return <EmptyState title="Вопросов пока нет" />;
 
               const move = (index: number, step: -1 | 1) => {
                 const ids = list.map(({ id }) => id);
@@ -115,7 +117,7 @@ function Questions() {
                       <li key={question.id}>
                         <Card>
                           <CardHeader>
-                            <h3 className="text-base font-medium break-words">{title}</h3>
+                            <h3 className="text-xl font-semibold break-words">{title}</h3>
                             <p className="text-muted-foreground">
                               {QUESTION_TYPE_NAMES[question.type]} ·{' '}
                               {QUESTION_SCOPE_NAMES[question.scope]} ·{' '}

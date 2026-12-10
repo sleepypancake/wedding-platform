@@ -1,13 +1,9 @@
 import type { Album, Photo } from '@wedding/contracts';
+import { StatusBadge } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { formatBytes, STATUS_NAMES } from '@/lib/gallery';
-
-const STATUS_CLASS: Record<Photo['status'], string> = {
-  PENDING: 'font-semibold text-foreground',
-  APPROVED: 'text-muted-foreground',
-  REJECTED: 'text-destructive',
-};
+import { PHOTO_STATUS_TONES } from '@/lib/status-tones';
 
 // Одно фото для пары: статус проверки, кто загрузил и действия. Решает всегда API.
 export function PhotoCard({
@@ -45,7 +41,11 @@ export function PhotoCard({
         className="h-48 w-full object-cover"
       />
       <CardContent className="flex flex-col gap-2">
-        <p className={STATUS_CLASS[photo.status]}>{STATUS_NAMES[photo.status]}</p>
+        <p>
+          <StatusBadge tone={PHOTO_STATUS_TONES[photo.status]}>
+            {STATUS_NAMES[photo.status]}
+          </StatusBadge>
+        </p>
         <p className="text-muted-foreground break-words">
           {photo.uploadedBy ? `От гостей: ${photo.uploadedBy.householdName}` : 'Загрузила пара'}
           {' · '}
