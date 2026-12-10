@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/select';
 
 const CONTROL_CLASS =
-  'w-full rounded-lg border border-input bg-transparent px-2.5 py-1 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive md:text-sm';
+  'w-full rounded-lg border border-input bg-card px-3 py-2 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 aria-invalid:border-destructive md:text-sm';
 
 interface FieldProps {
   label: string;
@@ -86,7 +86,7 @@ export function NativeSelectField({
 }: FieldProps & ComponentProps<'select'>) {
   return (
     <Field label={label} error={error} hint={hint}>
-      {(control) => <select className={`h-8 ${CONTROL_CLASS}`} {...props} {...control} />}
+      {(control) => <select className={`h-10 ${CONTROL_CLASS}`} {...props} {...control} />}
     </Field>
   );
 }

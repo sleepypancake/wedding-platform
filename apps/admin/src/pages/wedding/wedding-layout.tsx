@@ -38,19 +38,21 @@ export function WeddingLayout() {
   return (
     <>
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold break-words">{wedding.name}</h1>
-        <p className="text-muted-foreground">
+        <h1 className="font-heading text-[2rem] leading-tight font-semibold break-words sm:text-[2.5rem]">
+          {wedding.name}
+        </h1>
+        <p className="text-sm text-muted-foreground">
           {ROLE_NAMES[wedding.role]} · {STATUS_NAMES[wedding.status]}
         </p>
       </div>
-      <nav aria-label="Разделы свадьбы" className="flex flex-wrap gap-1 border-b">
+      <nav aria-label="Разделы свадьбы" className="flex flex-wrap gap-1 border-b border-border/70">
         {TABS.filter((tab) => can(tab.permission)).map((tab) => (
           <NavLink
             key={tab.path}
             to={tab.path}
             // раздел остаётся выбранным и внутри альбома и очереди проверки
             end={tab.path !== 'gallery'}
-            className="-mb-px border-b-2 border-transparent px-3 py-2 text-muted-foreground aria-[current=page]:border-primary aria-[current=page]:text-foreground"
+            className="-mb-px rounded-t-md border-b-2 border-transparent px-3 py-2.5 text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/60 aria-[current=page]:border-primary aria-[current=page]:text-primary"
           >
             {tab.label}
             {tab.path === 'gallery' && <PendingBadge weddingId={wedding.id} />}

@@ -4,6 +4,8 @@ import { isSolo, type Guest, type Household } from '@wedding/contracts';
 import { useState } from 'react';
 import { apiClient } from '@/api';
 import { TextField } from '@/components/fields';
+import { EmptyState } from '@/components/empty-state';
+import { PageHeader } from '@/components/page-header';
 import { QueryState } from '@/components/query-state';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -33,35 +35,37 @@ function Guests() {
   const canEdit = can('guests.edit');
 
   return (
-    <section aria-labelledby="guests-title" className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="guests-title" className="text-lg font-medium">
-          Гости
-        </h2>
-        {query.data && (
-          <div className="flex flex-wrap gap-2">
-            {canEdit && (
-              <>
-                <Button onClick={() => setDialog({ kind: 'add-guest' })}>Добавить гостя</Button>
-                <Button variant="outline" onClick={() => setDialog({ kind: 'add-household' })}>
-                  Добавить семью
+    <section aria-labelledby="guests-title" className="flex flex-col gap-5">
+      <PageHeader
+        as="h2"
+        id="guests-title"
+        title="Гости"
+        actions={
+          query.data && (
+            <>
+              {canEdit && (
+                <>
+                  <Button onClick={() => setDialog({ kind: 'add-guest' })}>Добавить гостя</Button>
+                  <Button variant="outline" onClick={() => setDialog({ kind: 'add-household' })}>
+                    Добавить семью
+                  </Button>
+                  <Button variant="outline" onClick={() => setImporting(true)}>
+                    Импорт
+                  </Button>
+                </>
+              )}
+              {query.data.length > 0 && (
+                <Button variant="outline" onClick={() => setExporting(true)}>
+                  Выгрузить
                 </Button>
-                <Button variant="outline" onClick={() => setImporting(true)}>
-                  Импорт
-                </Button>
-              </>
-            )}
-            {query.data.length > 0 && (
-              <Button variant="outline" onClick={() => setExporting(true)}>
-                Выгрузить
-              </Button>
-            )}
-          </div>
-        )}
-      </div>
+              )}
+            </>
+          )
+        }
+      />
       <QueryState query={query}>
         {(households) => {
-          if (households.length === 0) return <p>Гостей пока нет</p>;
+          if (households.length === 0) return <EmptyState title="Гостей пока нет" />;
 
           const total = countGuests(households);
           const solo = households.filter(isSolo).length;
@@ -69,7 +73,7 @@ function Guests() {
 
           return (
             <>
-              <p>
+              <p className="text-muted-foreground">
                 Гостей: {total.guests}, из них детей: {total.children}. Семей:{' '}
                 {households.length - solo}
                 {solo > 0 && `. Отдельных гостей: ${solo}`}
@@ -83,7 +87,7 @@ function Guests() {
               {found.length === 0 ? (
                 <p role="status">Никого не нашлось</p>
               ) : (
-                <ul className="flex flex-col gap-4">
+                <ul className="flex flex-col gap-3">
                   {found.map((household) => (
                     <li key={household.id}>
                       {isSolo(household) ? (
@@ -149,7 +153,7 @@ function SoloCard({ household, canEdit, onOpen }: CardProps) {
     <Card>
       <CardHeader>
         <div className="break-words">
-          <h3 className="inline text-base font-medium">{name}</h3>
+          <h3 className="inline text-xl font-semibold">{name}</h3>
           <GuestMarks guest={guest} />
         </div>
         {contacts && <p className="break-all text-muted-foreground">{contacts}</p>}
@@ -197,7 +201,7 @@ function HouseholdCard({ household, canEdit, onOpen }: CardProps) {
   return (
     <Card>
       <CardHeader>
-        <h3 className="text-base font-medium break-words">{household.name}</h3>
+        <h3 className="text-xl font-semibold break-words">{household.name}</h3>
         {contacts && <p className="break-all text-muted-foreground">{contacts}</p>}
         {household.notes && <p className="break-words text-muted-foreground">{household.notes}</p>}
       </CardHeader>

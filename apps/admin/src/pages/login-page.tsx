@@ -4,6 +4,7 @@ import { loginRequestSchema } from '@wedding/contracts';
 import { useState, type FormEvent } from 'react';
 import { Navigate } from 'react-router';
 import { apiClient, ApiError } from '@/api';
+import { Ornament } from '@/components/ornament';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -71,10 +72,14 @@ export function LoginPage() {
     );
 
   return (
-    <main className="flex min-h-svh flex-col items-center justify-center p-4">
+    <main className="paper-wash flex min-h-svh flex-col items-center justify-center p-4">
       <Card className="w-full max-w-sm">
-        <CardHeader>
-          <h1 className="text-xl font-semibold">Вход в админку</h1>
+        <CardHeader className="justify-items-center gap-2 text-center">
+          <p className="text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">
+            Wedding Platform
+          </p>
+          <h1 className="font-heading text-[2rem] leading-tight font-semibold">Вход в админку</h1>
+          <Ornament />
         </CardHeader>
         <CardContent>
           <form noValidate onSubmit={submit} className="flex flex-col gap-4">
@@ -93,7 +98,7 @@ export function LoginPage() {
                 {failureMessage(login.error)}
               </p>
             )}
-            <Button type="submit" disabled={login.isPending}>
+            <Button type="submit" size="lg" className="mt-1" disabled={login.isPending}>
               {login.isPending ? 'Входим…' : 'Войти'}
             </Button>
           </form>
