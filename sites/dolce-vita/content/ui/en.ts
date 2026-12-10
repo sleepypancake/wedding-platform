@@ -40,4 +40,8 @@ export const en: SiteUi = {
   },
   badges: { sample: 'Sample text', preview: 'Draft preview' },
   soon: { title: 'Coming soon', text: 'We are preparing the invitation. Please check back later.' },
+  previewExpired: {
+    title: 'This link has expired',
+    text: 'A preview link works for 15 minutes. Open the preview from the admin panel again.',
+  },
 };

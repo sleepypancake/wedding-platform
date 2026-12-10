@@ -75,12 +75,37 @@ describe('LanguageSwitcher: языки наполнения', () => {
   });
 });
 
+describe('LanguageSwitcher: предпросмотр', () => {
+  it('ссылки языков ведут на тот же черновик', () => {
+    const key = `1900000000.${'k'.repeat(43)}`;
+    render(<LanguageSwitcher current="ru" locales={['ru', 'en']} label="Язык" previewKey={key} />);
+    expect(screen.getByRole('link', { name: 'EN English' })).toHaveAttribute(
+      'href',
+      `/preview?lang=en&key=${encodeURIComponent(key)}`,
+    );
+  });
+});
+
 describe('LocaleResolver', () => {
   const run = () => {
     const navigate = vi.fn();
     render(<LocaleResolver navigate={navigate} />);
     return navigate;
   };
+
+  it('язык браузера без наполнения свадьбы — остаётся на показанном языке', () => {
+    setBrowserLanguages(['en-US']);
+    const navigate = vi.fn();
+    render(<LocaleResolver navigate={navigate} locales={['ru', 'hy']} main="ru" />);
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('основной язык наполнения не «ru» — гость с русским браузером уходит на /ru', () => {
+    setBrowserLanguages(['ru-RU']);
+    const navigate = vi.fn();
+    render(<LocaleResolver navigate={navigate} locales={['hy', 'ru']} main="hy" />);
+    expect(navigate).toHaveBeenCalledWith('/ru');
+  });
 
   it('выбор гостя побеждает язык браузера', () => {
     window.localStorage.setItem(LOCALE_STORAGE_KEY, 'hy');

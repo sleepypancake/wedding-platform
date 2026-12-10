@@ -1180,3 +1180,25 @@ a.route:hover {
     z-index: 1;
   }
 }
+
+/* ---- Заглушка «Сайт скоро откроется» (план site-content) ---- */
+
+.soon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap);
+  min-height: 100svh;
+  padding: var(--pad-y) var(--pad-x);
+  text-align: center;
+}
+
+.soon-crest {
+  width: 9rem;
+  height: auto;
+}
+
+.soon .body-text {
+  max-width: 24rem;
+}

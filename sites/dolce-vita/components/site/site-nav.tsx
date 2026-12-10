@@ -18,11 +18,13 @@ export function SiteNav({
   locales,
   sections,
   ui,
+  previewKey,
 }: {
   locale: SiteLocale;
   locales: readonly SiteLocale[];
   sections: readonly SectionKey[];
   ui: SiteUi;
+  previewKey?: string;
 }) {
   const links = [
     { href: '#start', label: ui.nav.start },
@@ -43,7 +45,12 @@ export function SiteNav({
           </ul>
         </nav>
         {locales.length > 1 ? (
-          <LanguageSwitcher current={locale} locales={locales} label={ui.languageLabel} />
+          <LanguageSwitcher
+            current={locale}
+            locales={locales}
+            label={ui.languageLabel}
+            previewKey={previewKey}
+          />
         ) : null}
       </div>
     </header>

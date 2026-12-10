@@ -35,6 +35,8 @@ export interface SiteData {
   timezone: string;
   // адреса фото наполнения на этом сайте, по id
   media: Record<string, MediaUrls>;
+  // предпросмотр: ключ из админки, чтобы ссылки языков вели на тот же черновик
+  previewKey?: string;
 }
 
 const parseContent = (value: unknown): DolceVitaContent =>

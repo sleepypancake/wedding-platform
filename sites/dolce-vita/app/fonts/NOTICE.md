@@ -3,11 +3,11 @@
 Все файлы — обрезанные копии (только нужные наборы символов), формат `woff2`. Отдельно от сайта
 эти файлы не распространяются и не продаются.
 
-| Файл | Семейство в CSS | Откуда | Лицензия |
-|---|---|---|---|
-| `cormorant-garamond/*` | Cormorant Garamond (Regular, Italic) | репозиторий `google/fonts`, `ofl/cormorantgaramond` | SIL OFL 1.1 — `cormorant-garamond/OFL.txt` |
-| `manrope/*` | Manrope (Regular) | `google/fonts`, `ofl/manrope` | SIL OFL 1.1 — `manrope/OFL.txt` |
-| `noto-sans-armenian/*` | Noto Sans Armenian (Regular) | `google/fonts`, `ofl/notosansarmenian` | SIL OFL 1.1 — `noto-sans-armenian/OFL.txt` |
+| Файл                     | Семейство в CSS                        | Откуда                                                             | Лицензия                                                                         |
+| ------------------------ | -------------------------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| `cormorant-garamond/*`   | Cormorant Garamond (Regular, Italic)   | репозиторий `google/fonts`, `ofl/cormorantgaramond`                | SIL OFL 1.1 — `cormorant-garamond/OFL.txt`                                       |
+| `manrope/*`              | Manrope (Regular)                      | `google/fonts`, `ofl/manrope`                                      | SIL OFL 1.1 — `manrope/OFL.txt`                                                  |
+| `noto-sans-armenian/*`   | Noto Sans Armenian (Regular)           | `google/fonts`, `ofl/notosansarmenian`                             | SIL OFL 1.1 — `noto-sans-armenian/OFL.txt`                                       |
 | `dolce-armenian-serif/*` | Dolce Armenian Serif (Regular, Italic) | **Основан на Arian AMU Serif**, Рубен Акопян (Tarumian), 1998–2011 | собственная лицензия автора — `dolce-armenian-serif/LICENSE.txt` (без изменений) |
 
 ## Arian AMU Serif → Dolce Armenian Serif

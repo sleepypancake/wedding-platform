@@ -44,10 +44,16 @@ export function SitePage({ data }: { data: SiteData }) {
   const eyebrow = (key: Parameters<typeof eyebrowOf>[1]) => eyebrowOf(sections, key);
 
   return (
-    <div className="site">
+    <div className="site" lang={data.locale}>
       {data.mode === 'published' ? <AlternateLinks locales={data.locales} /> : null}
       <ModeBadge data={data} />
-      <SiteNav locale={data.locale} locales={data.locales} sections={sections} ui={ui} />
+      <SiteNav
+        locale={data.locale}
+        locales={data.locales}
+        sections={sections}
+        ui={ui}
+        previewKey={data.previewKey}
+      />
       <main>
         <Decor />
         <Welcome data={data} ui={ui} />

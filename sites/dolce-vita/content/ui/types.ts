@@ -47,6 +47,8 @@ export interface SiteUi {
   badges: { sample: string; preview: string };
   // страница без опубликованного наполнения (ADR-04)
   soon: { title: string; text: string };
+  // ссылка предпросмотра устарела или неверна (ключ живёт 15 минут)
+  previewExpired: { title: string; text: string };
 }
 
 // Надписи над заголовками разделов: «01 / IL PROGRAMMA» — номер ставит страница

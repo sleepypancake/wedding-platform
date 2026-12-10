@@ -2,6 +2,7 @@
 
 import { saveChosenLocale } from '@wedding/site-kit';
 import { LOCALE_LABELS } from '@/content/ui';
+import { localeHref } from '@/lib/locale-href';
 import type { SiteLocale } from '@/site.config';
 
 // Переключатель языка — обычные ссылки: работают без JavaScript и открываются в новой вкладке;
@@ -11,18 +12,20 @@ export function LanguageSwitcher({
   current,
   locales,
   label,
+  previewKey,
 }: {
   current: SiteLocale;
   // языки, на которых у свадьбы есть наполнение
   locales: readonly SiteLocale[];
   label: string;
+  previewKey?: string;
 }) {
   return (
     <nav className="langs" aria-label={label}>
       {locales.map((locale) => (
         <a
           key={locale}
-          href={`/${locale}`}
+          href={localeHref(locale, previewKey)}
           hrefLang={locale}
           lang={locale}
           aria-current={locale === current ? 'page' : undefined}
