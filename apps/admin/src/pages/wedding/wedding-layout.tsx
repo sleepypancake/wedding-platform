@@ -3,6 +3,7 @@ import { getWeddingOptions, listAlbumsOptions } from '@wedding/api-client/react-
 import type { MeResponse, MeWedding, Permission } from '@wedding/contracts';
 import {
   ClipboardList,
+  Globe,
   Images,
   Mail,
   MessageSquareText,
@@ -28,6 +29,7 @@ const TABS: { path: string; label: string; permission: Permission; icon: LucideI
   { path: 'invitations', label: 'Приглашения', permission: 'invitations.manage', icon: Mail },
   { path: 'responses', label: 'Ответы', permission: 'guests.view', icon: MessageSquareText },
   { path: 'questions', label: 'Анкета', permission: 'settings.edit', icon: ClipboardList },
+  { path: 'site', label: 'Сайт', permission: 'content.edit', icon: Globe },
   { path: 'gallery', label: 'Фото', permission: 'gallery.manage', icon: Images },
   { path: 'members', label: 'Участники', permission: 'members.manage', icon: UserCog },
 ];
