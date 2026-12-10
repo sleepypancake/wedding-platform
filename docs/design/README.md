@@ -14,7 +14,7 @@ themes: [light]
 tokens:
   web: "apps/admin/src/index.css"
 owner: "PLATFORM_ADMIN"
-updated: "2026-12-09"
+updated: "2026-12-10"
 ---
 
 # Дизайн-слой проекта
@@ -84,6 +84,7 @@ updated: "2026-12-09"
 | `admin-album` | screen | web | draft | `screens/admin-album.md` |
 | `admin-photo-queue` | screen | web | draft | `screens/admin-photo-queue.md` |
 | `site-gallery` | screen | web | draft | `screens/site-gallery.md` |
+| `site-dolce-vita` | screen | web | draft | `screens/site-dolce-vita.md` |
 | `admin-accept-link` | screen | web | draft | `screens/admin-accept-link.md` |
 
 Индекс ведёт проект; ревью проверяет, что новый артефакт здесь есть.

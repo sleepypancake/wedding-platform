@@ -9,6 +9,10 @@ import { TEST_INVITATION_TOKEN_KEY, TEST_MEDIA_URL_KEY } from './apps/api/test/t
 export const API_URL = 'http://localhost:3100';
 export const ADMIN_URL = 'http://localhost:5174';
 export const SITE_URL = 'http://localhost:3101';
+// Сайт dolce-vita: RSVP и галерея выключены, API и WEDDING_ID ему не нужны
+export const DOLCE_URL = 'http://localhost:3102';
+// Закрытый порт: если сайт всё же обратится к API, запрос упадёт, а тест это заметит
+const CLOSED_API_URL = 'http://localhost:3199';
 
 // Файлы фото в e2e лежат во временной папке; global-setup очищает её перед прогоном
 export const E2E_STORAGE_DIR = join(tmpdir(), 'wedding-e2e-storage');
@@ -44,6 +48,11 @@ export default defineConfig({
       command: `pnpm --filter @wedding/site-demo exec next start --port ${new URL(SITE_URL).port}`,
       url: SITE_URL,
       env: { API_URL, WEDDING_ID: GALLERY_WEDDING.id, __NEXT_PROCESSED_ENV: 'true' },
+    },
+    {
+      command: `pnpm --filter @wedding/site-dolce-vita exec next start --port ${new URL(DOLCE_URL).port}`,
+      url: DOLCE_URL,
+      env: { API_URL: CLOSED_API_URL, __NEXT_PROCESSED_ENV: 'true' },
     },
   ],
 });
