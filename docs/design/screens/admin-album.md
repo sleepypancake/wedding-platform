@@ -5,9 +5,9 @@ status: draft
 platforms: [web]
 code:
   web: "apps/admin/src/pages/wedding/album-page.tsx, apps/admin/src/pages/wedding/photo-card.tsx, apps/admin/src/lib/gallery.ts"
-tokens: [background, foreground, card, card-foreground, primary, primary-foreground, muted, muted-foreground, destructive, popover, popover-foreground, border, input, ring, radius]
+tokens: [background, foreground, card, card-foreground, primary, primary-foreground, muted, muted-foreground, destructive, popover, popover-foreground, secondary, secondary-foreground, ornament, card-shadow, border, input, ring, radius]
 a11y: not verified
-updated: "2026-12-09"
+updated: "2026-12-10"
 ---
 
 # Фото: альбом

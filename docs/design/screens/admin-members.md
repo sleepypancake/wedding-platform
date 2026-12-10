@@ -5,9 +5,9 @@ status: draft
 platforms: [web]
 code:
   web: "apps/admin/src/pages/wedding/members-page.tsx, apps/admin/src/pages/wedding/link-dialog.tsx"
-tokens: [background, foreground, primary, primary-foreground, muted, muted-foreground, destructive, popover, popover-foreground, accent, accent-foreground, border, input, ring, radius]
+tokens: [background, foreground, primary, primary-foreground, muted, muted-foreground, destructive, popover, popover-foreground, accent, accent-foreground, secondary, secondary-foreground, ornament, card-shadow, border, input, ring, radius]
 a11y: not verified
-updated: "2026-12-09"
+updated: "2026-12-10"
 ---
 
 # Участники свадьбы
@@ -21,8 +21,8 @@ updated: "2026-12-09"
 
 | Тип | Откуда/куда | Условие |
 |---|---|---|
-| Вход | вкладка «Участники», `/weddings/:weddingId/members` | право `members.manage` |
-| Выход | другие вкладки свадьбы | — |
+| Вход | раздел «Участники», `/weddings/:weddingId/members` | право `members.manage` |
+| Выход | другие разделы свадьбы | — |
 
 ## Сетка и адаптивность
 

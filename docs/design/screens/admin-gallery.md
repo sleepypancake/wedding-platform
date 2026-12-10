@@ -5,9 +5,9 @@ status: draft
 platforms: [web]
 code:
   web: "apps/admin/src/pages/wedding/gallery-page.tsx, apps/admin/src/lib/gallery.ts"
-tokens: [background, foreground, card, card-foreground, primary, primary-foreground, muted, muted-foreground, destructive, popover, popover-foreground, border, input, ring, radius]
+tokens: [background, foreground, card, card-foreground, primary, primary-foreground, muted, muted-foreground, destructive, popover, popover-foreground, secondary, secondary-foreground, ornament, card-shadow, border, input, ring, radius]
 a11y: not verified
-updated: "2026-12-09"
+updated: "2026-12-10"
 ---
 
 # Фото: альбомы
@@ -20,12 +20,12 @@ updated: "2026-12-09"
 
 | Тип | Откуда/куда | Условие |
 |---|---|---|
-| Вход | вкладка «Фото», `/weddings/:weddingId/gallery` | право `gallery.manage` |
+| Вход | раздел «Фото», `/weddings/:weddingId/gallery` | право `gallery.manage` |
 | Выход | страница альбома, очередь проверки | ссылка на название альбома и «Очередь проверки» |
 
 ## Сетка и адаптивность
 
-- Одна колонка в `max-w-3xl`: ссылка на очередь, блок «Что включено», нумерованный список карточек альбомов; окна прокручиваются внутри на телефоне.
+- Колонка содержимого раздела (до 1200 px со списком разделов слева на ≥ 1024 px): ссылка на очередь, блок «Что включено», нумерованный список карточек альбомов; окна прокручиваются внутри на телефоне.
 
 ## Состояния
 
@@ -33,10 +33,10 @@ updated: "2026-12-09"
 |---|---|---|
 | Loading | да | «Загружаем…» |
 | Ошибка загрузки | да | «API недоступен», «Повторить» |
-| Нет права `gallery.manage` | да | «Нет доступа», вкладки нет |
+| Нет права `gallery.manage` | да | «Нет доступа», раздела в навигации нет |
 | Альбомов нет | да | «Альбомов пока нет» |
 | Альбом | да | название-ссылка, кто видит, «с паролем», число фото, сколько ждёт проверки |
-| Есть ждущие проверки | да | число рядом со ссылкой на очередь и на вкладке «Фото» |
+| Есть ждущие проверки | да | число рядом со ссылкой на очередь и в разделе «Фото» |
 | Крайний альбом | да | «Выше» у первого и «Ниже» у последнего недоступны |
 | Модуль выключен | да | «выключено»; включает только администратор платформы, остальным — пояснение |
 | Ошибка поля | да | текст в окне, фокус на первом неверном поле |

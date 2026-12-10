@@ -36,7 +36,16 @@ updated: "2026-12-10"
 ## Источник значений
 
 Отдельных файлов токенов нет: значения — CSS-переменные shadcn/ui в
-`apps/admin/src/index.css`. В артефактах указываются их имена без значений.
+`apps/admin/src/index.css` (`:root`). В артефактах указываются их имена без значений.
+
+С версии 0.10.0 значения — направление «свадебная бумага»
+([[plans/admin-design/adr/adr-01|ADR-01 плана admin-design]]): тёплый фон `background`,
+белые `card`/`popover`, шалфейно-оливковый `primary`/`ring`, льняные `secondary`/`muted`/`accent`,
+терракотовая `destructive`, рамка поля `input`, линия `border`. Свои значения проекта сверх
+shadcn: `ornament` (золото-шампань, только декор) и `card-shadow` (мягкая тёплая тень карточек).
+Шрифты: `--font-heading` — Cormorant Garamond, `--font-sans` — Manrope, армянские буквы —
+Noto Sans Armenian вторым в обоих стеках; пакеты `@fontsource-variable/*`, без внешних запросов.
+Контраст пар значений проверяет тест `apps/admin/src/lib/contrast.test.ts`.
 Тёмная тема там объявлена, но в админке не включается.
 
 ## Что заполнить в проекте
@@ -86,6 +95,11 @@ updated: "2026-12-10"
 | `site-gallery` | screen | web | draft | `screens/site-gallery.md` |
 | `site-dolce-vita` | screen | web | draft | `screens/site-dolce-vita.md` |
 | `admin-accept-link` | screen | web | draft | `screens/admin-accept-link.md` |
+| `page-header` | component | web | draft | `components/page-header.md` |
+| `ornament` | component | web | draft | `components/ornament.md` |
+| `empty-state` | component | web | draft | `components/empty-state.md` |
+| `status-badge` | component | web | draft | `components/status-badge.md` |
+| `wedding-nav` | component | web | draft | `components/wedding-nav.md` |
 
 Индекс ведёт проект; ревью проверяет, что новый артефакт здесь есть.
 

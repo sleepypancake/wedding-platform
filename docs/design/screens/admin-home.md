@@ -5,9 +5,9 @@ status: draft
 platforms: [web]
 code:
   web: "apps/admin/src/pages/home-page.tsx, apps/admin/src/components/app-layout.tsx, apps/admin/src/require-session.tsx"
-tokens: [background, foreground, card, card-foreground, primary, primary-foreground, muted, muted-foreground, destructive, popover, popover-foreground, border, input, ring, radius]
+tokens: [background, foreground, card, card-foreground, primary, primary-foreground, muted, muted-foreground, destructive, popover, popover-foreground, secondary, secondary-foreground, ornament, card-shadow, border, input, ring, radius]
 a11y: not verified
-updated: "2026-12-09"
+updated: "2026-12-10"
 ---
 
 # Главная админки
@@ -28,8 +28,14 @@ updated: "2026-12-09"
 
 ## Сетка и адаптивность
 
-- Общий каркас после входа: шапка с email и «Выйти», колонка не шире `max-w-3xl`;
+- Общий каркас после входа: шапка («Wedding Platform» шрифтом заголовков, на ≥ 640 px с
+  веточкой [[design/components/ornament|Ornament]]; email и «Выйти»), страница не шире 1200 px;
   длинные email и названия переносятся.
+- Заголовок «Мои свадьбы» — [[design/components/page-header|PageHeader]]. Свадьбы — карточки
+  (название шрифтом заголовков, роль, у архивных — [[design/components/status-badge|StatusBadge]]
+  «В архиве»); нажимается вся карточка. Одна колонка на телефоне, две от 640 px, три от 1024 px.
+  Даты в карточке нет: `GET /auth/me` её не отдаёт.
+- Пусто — [[design/components/empty-state|EmptyState]] «Свадеб пока нет».
 
 ## Состояния
 

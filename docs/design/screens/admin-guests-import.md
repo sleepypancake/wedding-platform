@@ -5,9 +5,9 @@ status: draft
 platforms: [web]
 code:
   web: "apps/admin/src/pages/wedding/import-dialog.tsx, apps/admin/src/lib/guest-import/"
-tokens: [background, foreground, card, card-foreground, primary, primary-foreground, muted, muted-foreground, destructive, popover, popover-foreground, border, input, ring, radius]
+tokens: [background, foreground, card, card-foreground, primary, primary-foreground, muted, muted-foreground, destructive, popover, popover-foreground, secondary, secondary-foreground, ornament, card-shadow, border, input, ring, radius]
 a11y: not verified
-updated: "2026-12-09"
+updated: "2026-12-10"
 ---
 
 # Импорт гостей
@@ -21,9 +21,9 @@ updated: "2026-12-09"
 
 | Тип | Откуда/куда | Условие |
 |---|---|---|
-| Вход | кнопка «Импорт» на вкладке [[admin-guests\|«Гости»]] | право `guests.edit` |
+| Вход | кнопка «Импорт» в разделе [[admin-guests\|«Гости»]] | право `guests.edit` |
 | Выход | закрытие окна: список гостей обновляется | — |
-| Выход | вкладка «Приглашения» | в существующую семью с приглашением добавлены люди: «состав изменился» |
+| Выход | раздел «Приглашения» | в существующую семью с приглашением добавлены люди: «состав изменился» |
 
 ## Сетка и адаптивность
 

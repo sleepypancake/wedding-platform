@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/select';
 
 const CONTROL_CLASS =
-  'w-full rounded-lg border border-input bg-card px-3 py-2 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 aria-invalid:border-destructive md:text-sm';
+  'w-full rounded-lg border border-input bg-card px-3 py-2 text-base outline-none focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring aria-invalid:border-destructive md:text-sm';
 
 interface FieldProps {
   label: string;

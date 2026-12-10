@@ -45,6 +45,13 @@ export function countdownText(eventIso: string, timeZone: string, now = Date.now
   return `До свадьбы ${days} ${DAY_FORMS[plural.select(days)]}`;
 }
 
+// пояс, неизвестный браузеру (например, новый пояс в старом браузере), не роняет страницу:
+// дата показывается по часам браузера
 export function formatDate(iso: string, timeZone?: string): string {
-  return new Intl.DateTimeFormat('ru-RU', { timeZone, dateStyle: 'long' }).format(new Date(iso));
+  const date = new Date(iso);
+  try {
+    return new Intl.DateTimeFormat('ru-RU', { timeZone, dateStyle: 'long' }).format(date);
+  } catch {
+    return new Intl.DateTimeFormat('ru-RU', { dateStyle: 'long' }).format(date);
+  }
 }

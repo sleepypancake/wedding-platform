@@ -5,9 +5,9 @@ status: draft
 platforms: [web]
 code:
   web: "apps/admin/src/pages/wedding/settings-page.tsx, apps/admin/src/pages/wedding/wedding-layout.tsx, apps/admin/src/pages/create-wedding-dialog.tsx, apps/admin/src/pages/event-date-fields.tsx"
-tokens: [background, foreground, card, card-foreground, primary, primary-foreground, muted-foreground, destructive, popover, popover-foreground, muted, border, input, ring, radius]
+tokens: [background, foreground, card, card-foreground, primary, primary-foreground, muted-foreground, destructive, popover, popover-foreground, muted, secondary, secondary-foreground, ornament, card-shadow, border, input, ring, radius]
 a11y: not verified
-updated: "2026-12-09"
+updated: "2026-12-10"
 ---
 
 # Свадьба: настройки и управление
@@ -24,13 +24,18 @@ updated: "2026-12-09"
 |---|---|---|
 | Вход | `/weddings/:weddingId` из [[admin-home\|главной]] | есть сессия и свадьба доступна |
 | Вход | после диалога «Новая свадьба» | свадьба создана |
-| Выход | вкладки [[admin-guests\|«Гости»]], [[admin-invitations\|«Приглашения»]], [[admin-responses\|«Ответы»]], [[admin-questions\|«Анкета»]] и [[admin-members\|«Участники»]] | есть право на раздел |
+| Выход | разделы [[admin-guests\|«Гости»]], [[admin-invitations\|«Приглашения»]], [[admin-responses\|«Ответы»]], [[admin-questions\|«Анкета»]] и [[admin-members\|«Участники»]] | есть право на раздел |
 | Выход | `/` | название «Wedding Platform» в шапке |
 
 ## Сетка и адаптивность
 
-- Общий каркас после входа: шапка (название, email, «Выйти») и одна колонка не шире `max-w-3xl`.
-- Шапка свадьбы: название (переносится), роль и статус, вкладки разделов.
+- Общий каркас после входа: шапка (название, email, «Выйти»), страница не шире 1200 px.
+- Вверху — карточка свадьбы и разделы: [[design/components/wedding-nav|навигация свадьбы]]
+  (роль и статус значками, имя пары, веточка, дата и «до свадьбы N дней»; разделы полосой на
+  телефоне и списком слева от 1024 px).
+- «Настройки свадьбы» — [[design/components/page-header|PageHeader]]; под ним карточка: сведения
+  (дата, срок ответа, адрес и языки сайта), ниже через линию — форма. «Управление» — отдельная
+  карточка, статус в ней — [[design/components/status-badge|StatusBadge]].
 
 ## Состояния
 
@@ -81,7 +86,7 @@ updated: "2026-12-09"
 ## Доступность
 
 - Требования — [[design/platforms/web|профиль web]].
-- Заголовки: `h1` — название свадьбы, `h2` — блоки. Вкладки — `nav` «Разделы свадьбы», текущая — `aria-current`.
+- Заголовки: `h1` — название свадьбы, `h2` — блоки. Разделы — ссылки в `nav` «Разделы свадьбы», текущий — `aria-current="page"`.
 - Пробел: успех в блоке «Управление» и смена статуса не объявляются (4.1.3).
 - Статус: `not verified`. Тесты проверяют подписи и объявление ошибок (агент, 2026-12-09);
   скринридер и контраст не проверялись.

@@ -1,6 +1,6 @@
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { ADMIN_URL } from '../playwright.config';
 import { LAYOUT_EMAIL, PASSWORD, WEDDING } from './accounts';
@@ -36,6 +36,8 @@ test.beforeAll(async ({ browser }) => {
 });
 
 test.use({ storageState: SESSION_FILE });
+
+test.afterAll(() => rmSync(dirname(SESSION_FILE), { recursive: true, force: true }));
 
 // Адрес свадьбы пары из списка свадеб
 async function openWedding(page: Page): Promise<string> {

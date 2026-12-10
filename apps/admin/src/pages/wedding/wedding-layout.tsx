@@ -135,9 +135,14 @@ function SectionNav({
 
     element.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', update);
+    // полоса шире, когда позже появляется счётчик фото
+    const observer =
+      typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => update());
+    for (const link of element.children) observer?.observe(link);
     return () => {
       element.removeEventListener('scroll', update);
       window.removeEventListener('resize', update);
+      observer?.disconnect();
     };
   }, []);
 

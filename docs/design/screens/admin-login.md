@@ -4,10 +4,10 @@ category: screen
 status: draft
 platforms: [web]
 code:
-  web: "apps/admin/src/pages/login-page.tsx"
-tokens: [background, foreground, card, card-foreground, primary, primary-foreground, destructive, border, input, ring, radius]
+  web: "apps/admin/src/pages/login-page.tsx, apps/admin/src/components/auth-screen.tsx"
+tokens: [background, foreground, card, card-foreground, primary, primary-foreground, destructive, muted-foreground, ornament, card-shadow, border, input, ring, radius]
 a11y: not verified
-updated: "2026-12-08"
+updated: "2026-12-10"
 ---
 
 # Вход в админку
@@ -27,6 +27,9 @@ updated: "2026-12-08"
 ## Сетка и адаптивность
 
 - Карточка по центру, не шире `max-w-sm`; на узком экране — по ширине с отступами.
+- Общий каркас `AuthScreen`: фон «бумаги» с лёгкой акварелью (градиенты из `primary` и `ornament`,
+  без картинки), над заголовком подпись «Wedding Platform», заголовок шрифтом с засечками и
+  [[design/components/ornament|веточка]] по центру; основная кнопка крупная (`lg`).
 
 ## Состояния
 

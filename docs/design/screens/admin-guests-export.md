@@ -7,7 +7,7 @@ code:
   web: "apps/admin/src/components/export-dialog.tsx, apps/admin/src/lib/export/, apps/admin/src/lib/table-file.ts"
 tokens: [background, foreground, primary, primary-foreground, muted-foreground, destructive, border, ring, radius]
 a11y: not verified
-updated: "2026-12-09"
+updated: "2026-12-10"
 ---
 
 # Выгрузка гостей и ответов
@@ -20,8 +20,8 @@ updated: "2026-12-09"
 
 | Тип | Откуда/куда | Условие |
 |---|---|---|
-| Вход | кнопка «Выгрузить» на вкладке [[admin-guests\|«Гости»]] | право `guests.view`, список не пуст |
-| Вход | кнопка «Выгрузить» на вкладке [[admin-responses\|«Ответы»]] | право `guests.view`, есть приглашения |
+| Вход | кнопка «Выгрузить» в разделе [[admin-guests\|«Гости»]] | право `guests.view`, список не пуст |
+| Вход | кнопка «Выгрузить» в разделе [[admin-responses\|«Ответы»]] | право `guests.view`, есть приглашения |
 | Выход | файл скачивается, окно закрывается | — |
 
 ## Сетка и адаптивность

@@ -134,7 +134,7 @@ GET  /media/<ключ файла>?exp=…&sig=…                     файлы
 
 ### Админка: раздел «Фото»
 
-Вкладка «Фото» видна при `gallery.manage`; на ней счётчик фото, ждущих проверки (из списка альбомов, `pendingCount`). Экраны: [[design/screens/admin-gallery|галерея]], [[design/screens/admin-album|альбом]], [[design/screens/admin-photo-queue|очередь проверки]]. Код — `apps/admin/src/pages/wedding/gallery-page.tsx`, `album-page.tsx`, `moderation-page.tsx`.
+Раздел «Фото» виден при `gallery.manage`; на ней счётчик фото, ждущих проверки (из списка альбомов, `pendingCount`). Экраны: [[design/screens/admin-gallery|галерея]], [[design/screens/admin-album|альбом]], [[design/screens/admin-photo-queue|очередь проверки]]. Код — `apps/admin/src/pages/wedding/gallery-page.tsx`, `album-page.tsx`, `moderation-page.tsx`.
 
 - `/weddings/:weddingId/gallery` — альбомы: создание, название, видимость и пароль, порядок кнопками «Выше» / «Ниже», удаление с подтверждением; переключатели модулей «Галерея» и «Фото от гостей» (включает только администратор платформы), выбор альбома для фото гостей.
 - `/weddings/:weddingId/gallery/albums/:albumId` — сетка фото, статус, загрузка нескольких файлов сразу (по одному, с прогрессом, ошибкой по файлу и «Повторить»), перенос в другой альбом, удаление, скачивание оригинала.
