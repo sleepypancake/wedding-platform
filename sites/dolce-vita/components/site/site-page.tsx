@@ -1,7 +1,9 @@
-import { contentFor, event } from '@/content';
-import { formatEventDate } from '@/lib/format';
+import { uiFor } from '@/content/ui';
 import { isFeatureEnabled } from '@/lib/features';
-import { siteConfig, type SiteLocale } from '@/site.config';
+import { formatEventDate } from '@/lib/format';
+import { eyebrowOf, visibleSections } from '@/lib/sections';
+import type { SiteData } from '@/lib/site-data';
+import { Closing } from './closing';
 import { Decor } from './decor';
 import { DressCode } from './dress-code';
 import { Finale } from './finale';
@@ -9,12 +11,13 @@ import { Location } from './location';
 import { Schedule } from './schedule';
 import { SiteNav } from './site-nav';
 import { Welcome } from './welcome';
+import { Wishes } from './wishes';
 
-// hreflang-ссылки на все языки сайта и на основной как запасной (ADR-04)
-function AlternateLinks() {
+// hreflang-ссылки на языки с наполнением и на основной как запасной (ADR-04)
+function AlternateLinks({ locales }: { locales: readonly string[] }) {
   return (
     <>
-      {siteConfig.locales.map((locale) => (
+      {locales.map((locale) => (
         <link key={locale} rel="alternate" hrefLang={locale} href={`/${locale}`} />
       ))}
       <link rel="alternate" hrefLang="x-default" href="/" />
@@ -22,29 +25,52 @@ function AlternateLinks() {
   );
 }
 
-// Одна страница-приглашение на языке `locale`
-export function SitePage({ locale }: { locale: SiteLocale }) {
-  const content = contentFor(locale);
+// Подпись режима (ADR-04 site-content): образец — аккуратная пометка для портфолио,
+// предпросмотр — заметная плашка, чтобы черновик не спутать с сайтом для гостей
+function ModeBadge({ data }: { data: SiteData }) {
+  if (data.mode === 'published') return null;
+  const ui = uiFor(data.locale);
+  return (
+    <p className={`mode-badge mode-${data.mode}`} role="note">
+      {data.mode === 'sample' ? ui.badges.sample : ui.badges.preview}
+    </p>
+  );
+}
+
+// Одна страница-приглашение на языке data.locale
+export function SitePage({ data }: { data: SiteData }) {
+  const ui = uiFor(data.locale);
+  const sections = visibleSections(data.content);
+  const eyebrow = (key: Parameters<typeof eyebrowOf>[1]) => eyebrowOf(sections, key);
+
   return (
     <div className="site">
-      <AlternateLinks />
-      <SiteNav locale={locale} content={content} />
+      {data.mode === 'published' ? <AlternateLinks locales={data.locales} /> : null}
+      <ModeBadge data={data} />
+      <SiteNav locale={data.locale} locales={data.locales} sections={sections} ui={ui} />
       <main>
         <Decor />
-        <Welcome locale={locale} content={content} />
-        <Schedule content={content} />
-        <Location content={content} />
-        <DressCode content={content} />
-        <Finale content={content} />
+        <Welcome data={data} ui={ui} />
+        <Schedule data={data} ui={ui} eyebrow={eyebrow('schedule')} />
+        <Location data={data} ui={ui} eyebrow={eyebrow('location')} />
+        {sections.includes('dressCode') ? (
+          <DressCode data={data} ui={ui} eyebrow={eyebrow('dressCode')} />
+        ) : null}
+        {sections.includes('wishes') ? (
+          <Wishes data={data} ui={ui} eyebrow={eyebrow('wishes')} />
+        ) : null}
+        <Closing ui={ui} />
+        <Finale data={data} ui={ui} />
       </main>
       <footer className="foot">
         <p>
-          {formatEventDate(event.startsAt, locale, '.')}
-          {'   ·   '}
-          {content.finale.brand}
+          {data.eventDate
+            ? `${formatEventDate(data.eventDate, data.locale, { timezone: data.timezone, separator: '.' })}   ·   `
+            : null}
+          {ui.finale.brand}
         </p>
         {isFeatureEnabled('gallery') ? (
-          <a href={`/${locale}/gallery`}>{content.nav.photos}</a>
+          <a href={`/${data.locale}/gallery`}>{ui.nav.photos}</a>
         ) : null}
       </footer>
     </div>

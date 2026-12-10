@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import type { PluralForms } from '@/content/types';
+import type { PluralForms } from '@/content/ui';
 import { formatCount, timeLeft } from '@/lib/format';
 
 // Обратный отсчёт считается в браузере после загрузки: без JavaScript остаётся только дата.

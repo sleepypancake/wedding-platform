@@ -29,8 +29,15 @@ const files = walk(APP_DIR)
 // страница или маршрут, не внесённые сюда, сразу ломают тест.
 const OPEN = ['(site)/page.tsx', '[locale]/page.tsx'];
 
-const gated = files.filter((file) => !OPEN.includes(file));
-const isGated = (file: string) => !OPEN.includes(file);
+// Служебные маршруты наполнения сайта (план site-content): закрыты не флагом части, а своей
+// проверкой — она и записана здесь рядом с маршрутом
+const CONTENT: Record<string, string> = {
+  // варианты образца — только в режиме образца или в `next dev`
+  '[locale]/samples/[sample]/page.tsx': "process.env.CONTENT_SOURCE === 'fixtures'",
+};
+
+const isGated = (file: string) => !OPEN.includes(file) && !(file in CONTENT);
+const gated = files.filter(isGated);
 
 // Какой флаг закрывает часть; для неизвестной части падаем, а не угадываем
 function flagFor(file: string): 'rsvp' | 'gallery' {
@@ -80,6 +87,13 @@ describe('карта маршрутов: всё включаемое закры�
       expect(wrapped).toHaveLength(exported.length);
     },
   );
+});
+
+describe('служебные маршруты наполнения', () => {
+  it.each(Object.entries(CONTENT))('%s закрыт своей проверкой', (file, guard) => {
+    expect(files).toContain(file);
+    expect(readFileSync(join(APP_DIR, file), 'utf8')).toContain(guard);
+  });
 });
 
 describe('выключенные части: 404 и ни одного обращения к сети', () => {

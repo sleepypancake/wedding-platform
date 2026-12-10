@@ -1,19 +1,29 @@
-import type { PluralForms } from '@/content/types';
+import type { PluralForms } from '@/content/ui';
 
-// Дата праздника «день / месяц / год» одинаково на всех языках (ADR-04). Числа берутся из
-// записи даты как есть (это время на месте праздника), форматирует их Intl.
-export function formatEventDate(iso: string, locale: string, separator = '  /  '): string {
-  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
-  if (!match) return '';
-  const [, year, month, day] = match;
-  const date = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
-  const parts = new Intl.DateTimeFormat(locale, {
-    timeZone: 'UTC',
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    numberingSystem: 'latn',
-  }).formatToParts(date);
+// Дата праздника «день / месяц / год» одинаково на всех языках (ADR-04 тестового сайта).
+// Число берётся в часовом поясе места праздника, а не компьютера гостя.
+export function formatEventDate(
+  iso: string,
+  locale: string,
+  { timezone, separator = '  /  ' }: { timezone: string; separator?: string },
+): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  const format = (timeZone: string) =>
+    new Intl.DateTimeFormat(locale, {
+      timeZone,
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      numberingSystem: 'latn',
+    }).formatToParts(date);
+  let parts: Intl.DateTimeFormatPart[];
+  try {
+    parts = format(timezone);
+  } catch {
+    // неизвестный часовой пояс: лучше дата по UTC, чем пустое место
+    parts = format('UTC');
+  }
   const pick = (type: string) => parts.find((part) => part.type === type)?.value ?? '';
   return [pick('day'), pick('month'), pick('year')].join(separator);
 }

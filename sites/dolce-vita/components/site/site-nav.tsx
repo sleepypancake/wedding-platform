@@ -1,23 +1,39 @@
-import type { SiteContent } from '@/content';
+import type { SiteUi } from '@/content/ui';
 import { isFeatureEnabled } from '@/lib/features';
+import type { SectionKey } from '@/lib/sections';
 import type { SiteLocale } from '@/site.config';
 import { LanguageSwitcher } from './language-switcher';
 
-// Верх страницы: на телефоне только язык (в макете меню нет), от 960 px — ещё и якорные ссылки
-export function SiteNav({ locale, content }: { locale: SiteLocale; content: SiteContent }) {
-  const { nav } = content;
+const ANCHORS: Record<SectionKey, string> = {
+  schedule: '#schedule',
+  location: '#location',
+  dressCode: '#dress-code',
+  wishes: '#wishes',
+};
+
+// Верх страницы: на телефоне только язык (в макете меню нет), от 960 px — ещё и якорные ссылки.
+// Пункты — только видимых разделов (ADR-01 site-content).
+export function SiteNav({
+  locale,
+  locales,
+  sections,
+  ui,
+}: {
+  locale: SiteLocale;
+  locales: readonly SiteLocale[];
+  sections: readonly SectionKey[];
+  ui: SiteUi;
+}) {
   const links = [
-    { href: '#start', label: nav.start },
-    { href: '#schedule', label: nav.schedule },
-    { href: '#location', label: nav.location },
-    { href: '#dress-code', label: nav.dressCode },
-    ...(isFeatureEnabled('gallery') ? [{ href: `/${locale}/gallery`, label: nav.photos }] : []),
+    { href: '#start', label: ui.nav.start },
+    ...sections.map((key) => ({ href: ANCHORS[key], label: ui.nav[key] })),
+    ...(isFeatureEnabled('gallery') ? [{ href: `/${locale}/gallery`, label: ui.nav.photos }] : []),
   ];
 
   return (
     <header className="top">
       <div className="top-inner">
-        <nav className="nav" aria-label={nav.label}>
+        <nav className="nav" aria-label={ui.nav.label}>
           <ul>
             {links.map((link) => (
               <li key={link.href}>
@@ -26,7 +42,9 @@ export function SiteNav({ locale, content }: { locale: SiteLocale; content: Site
             ))}
           </ul>
         </nav>
-        <LanguageSwitcher current={locale} label={content.languageLabel} />
+        {locales.length > 1 ? (
+          <LanguageSwitcher current={locale} locales={locales} label={ui.languageLabel} />
+        ) : null}
       </div>
     </header>
   );

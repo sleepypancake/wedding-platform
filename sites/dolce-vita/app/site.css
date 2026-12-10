@@ -589,7 +589,10 @@ a.route:hover {
 }
 
 .closing-row {
+  /* блок стоит между разделами сам по себе: снизу нужен такой же воздух,
+     как у раздела, иначе текст упирается в жёлтый финал */
   margin-top: var(--gap);
+  padding-bottom: var(--pad-y);
 }
 
 .wishes {
@@ -604,6 +607,7 @@ a.route:hover {
   flex-direction: column;
   align-items: center;
   gap: var(--gap);
+  text-align: center;
 }
 
 /* ---- 08 · Con amore ---- */
@@ -970,6 +974,208 @@ a.route:hover {
 
   .section > .inner,
   .section > .sched-list {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+/* ---- гибкое наполнение (план site-content, ADR-01): блоки событий, точек, фото, пожеланий ---- */
+
+/* строка без картинки держит место той же ширины: текст стоит там же, где у соседних строк */
+.ev-art-empty {
+  display: block;
+  aspect-ratio: 1;
+}
+
+/* точка на карте */
+.point {
+  height: 100%;
+}
+
+.point .italic {
+  margin-top: -0.25rem;
+}
+
+.point-address {
+  font-size: var(--fs-12);
+  line-height: var(--lh-text);
+  color: var(--c-text-soft);
+  overflow-wrap: break-word;
+}
+
+.point-photo {
+  width: 100%;
+  aspect-ratio: 1106 / 672;
+  object-fit: cover;
+}
+
+.point-desc {
+  text-align: center;
+}
+
+.point-links {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: auto;
+}
+
+/* несколько точек: заголовок раздела над карточками */
+.location-head {
+  margin-bottom: var(--gap);
+}
+
+.points {
+  display: grid;
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* референсы дресс-кода: 1–6 фото */
+.refs-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+.refs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.refs[data-count='1'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.refs[data-count='3'],
+.refs[data-count='5'],
+.refs[data-count='6'] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.refs img {
+  width: 100%;
+  border-radius: var(--radius-art);
+}
+
+/* несколько фото — одинаковые плитки; одно — по своим пропорциям */
+.refs:not([data-count='1']) img {
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+}
+
+/* пожелания */
+.wishes-head {
+  margin-bottom: var(--gap);
+}
+
+.wishes-list {
+  display: grid;
+  gap: 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wish {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* подпись режима: образец — тихая пометка для портфолио, предпросмотр — заметная плашка */
+.mode-badge {
+  position: fixed;
+  z-index: 20;
+  bottom: 0.75rem;
+  left: 0.75rem;
+  margin: 0;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--c-border);
+  border-radius: 1rem;
+  background: rgb(255 255 255 / 0.85);
+  backdrop-filter: blur(6px);
+  font-size: var(--fs-10);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--c-text-soft);
+}
+
+.mode-preview {
+  inset: 0 0 auto 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--c-accent);
+  color: var(--c-page);
+  text-align: center;
+}
+
+@media (min-width: 60rem) {
+  .location-head {
+    align-items: center;
+    text-align: center;
+  }
+
+  .location-head .church {
+    max-width: 18rem;
+  }
+
+  .points {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: min(100%, 60rem);
+    margin-inline: auto;
+  }
+
+  .points[data-count='3'] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .point-links {
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  }
+
+  .dress-single {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(100%, 44rem);
+    text-align: center;
+  }
+
+  .dress-single .palette {
+    margin-inline: auto;
+  }
+
+  .wishes-head {
+    align-items: center;
+    text-align: center;
+  }
+
+  .wishes-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 4rem;
+    width: min(100%, 60rem);
+    margin-inline: auto;
+  }
+
+  .wishes-list[data-count='1'] {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(100%, 40rem);
+    text-align: center;
+  }
+
+  .wishes-list[data-count='3'],
+  .wishes-list[data-count='5'],
+  .wishes-list[data-count='6'] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .section > .inner + .inner {
     position: relative;
     z-index: 1;
   }

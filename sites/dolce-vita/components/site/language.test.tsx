@@ -4,6 +4,8 @@ import { LOCALE_STORAGE_KEY } from '@wedding/site-kit';
 import { LanguageSwitcher } from './language-switcher';
 import { LocaleResolver } from './locale-resolver';
 
+const LOCALES = ['ru', 'en', 'hy'] as const;
+
 function setBrowserLanguages(languages: string[]) {
   Object.defineProperty(window.navigator, 'languages', { value: languages, configurable: true });
 }
@@ -15,7 +17,7 @@ afterEach(() => {
 
 describe('LanguageSwitcher', () => {
   it('три ссылки на языках сайта, текущий помечен', () => {
-    render(<LanguageSwitcher current="en" label="Language" />);
+    render(<LanguageSwitcher current="en" locales={LOCALES} label="Language" />);
     const nav = screen.getByRole('navigation', { name: 'Language' });
     expect(nav).toBeInTheDocument();
     const links = screen.getAllByRole('link');
@@ -38,7 +40,7 @@ describe('LanguageSwitcher', () => {
   });
 
   it('на телефоне видна короткая запись RU / EN / HY, имя ссылки содержит её и название языка', () => {
-    render(<LanguageSwitcher current="ru" label="Язык" />);
+    render(<LanguageSwitcher current="ru" locales={LOCALES} label="Язык" />);
     const short = Array.from(document.querySelectorAll('.lang-short'));
     expect(short.map((node) => node.textContent)).toEqual(['RU', 'EN', 'HY']);
     // видимая подпись входит в имя ссылки (WCAG 2.5.3), рядом — название языка
@@ -47,7 +49,7 @@ describe('LanguageSwitcher', () => {
   });
 
   it('по нажатию запоминает выбор на устройстве', () => {
-    render(<LanguageSwitcher current="ru" label="Язык" />);
+    render(<LanguageSwitcher current="ru" locales={LOCALES} label="Язык" />);
     fireEvent.click(screen.getByRole('link', { name: 'HY Հայերեն' }));
     expect(window.localStorage.getItem(LOCALE_STORAGE_KEY)).toBe('hy');
   });
@@ -56,10 +58,20 @@ describe('LanguageSwitcher', () => {
     vi.spyOn(window, 'localStorage', 'get').mockImplementation(() => {
       throw new DOMException('denied', 'SecurityError');
     });
-    render(<LanguageSwitcher current="ru" label="Язык" />);
+    render(<LanguageSwitcher current="ru" locales={LOCALES} label="Язык" />);
     const link = screen.getByRole('link', { name: 'EN English' });
     expect(() => fireEvent.click(link)).not.toThrow();
     expect(link).toHaveAttribute('href', '/en');
+  });
+});
+
+describe('LanguageSwitcher: языки наполнения', () => {
+  it('показывает только языки, на которых есть наполнение', () => {
+    render(<LanguageSwitcher current="ru" locales={['ru', 'hy']} label="Язык" />);
+    expect(screen.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
+      '/ru',
+      '/hy',
+    ]);
   });
 });
 

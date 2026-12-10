@@ -1,45 +1,52 @@
 import type { CSSProperties } from 'react';
-import type { SiteContent } from '@/content';
-import { ART, scheduleArt } from './art';
+import type { SiteUi } from '@/content/ui';
+import type { SiteData } from '@/lib/site-data';
+import { ART, EMPTY_ART_WIDTH } from './art';
 import { DrawnLine } from './drawn-line';
 import { Eyebrow } from './eyebrow';
 import { Illustration } from './illustration';
 
 // 02 · Schedule: события шахматкой «картинка — текст», одна рисованная линия через весь список.
-// Строки равной высоты (CSS), поэтому линия проходит по тем же местам при любой длине текста.
-export function Schedule({ content }: { content: SiteContent }) {
-  const { schedule } = content;
+// Событий от 1 до 15 (ADR-01 site-content): строки равной высоты (CSS), линия строится по их
+// числу. Картинка — из набора дизайна; без картинки строка держит пустое место той же ширины.
+export function Schedule({ data, ui, eyebrow }: { data: SiteData; ui: SiteUi; eyebrow: string }) {
+  const { schedule } = data.content;
   return (
     <section id="schedule" className="section schedule" aria-labelledby="schedule-title">
       <div className="inner schedule-head">
-        <Eyebrow>{schedule.eyebrow}</Eyebrow>
+        <Eyebrow>{eyebrow}</Eyebrow>
         <h2 id="schedule-title" className="title">
-          {schedule.title}
+          {ui.schedule.title}
         </h2>
-        <p className="body-text">{schedule.intro}</p>
+        {schedule.intro ? <p className="body-text">{schedule.intro}</p> : null}
       </div>
       <div className="sched-list">
-        <DrawnLine />
+        <DrawnLine rows={schedule.events.length} />
         <ol>
-          {schedule.items.map((item, index) => {
-            const name = scheduleArt(index);
-            const art = ART[name];
+          {schedule.events.map((event) => {
+            const art = event.illustration ? ART[event.illustration] : null;
             return (
               <li
-                key={`${item.time}-${index}`}
-                className="ev"
-                style={{ '--art-w': `${art.width}px` } as CSSProperties}
+                key={event.id}
+                className={art ? 'ev' : 'ev ev-noart'}
+                style={{ '--art-w': `${art?.width ?? EMPTY_ART_WIDTH}px` } as CSSProperties}
               >
                 <div className="ev-text">
-                  <p className="ev-time">
-                    <time dateTime={item.time}>{item.time}</time>
-                  </p>
+                  {event.time ? (
+                    <p className="ev-time">
+                      <time dateTime={event.time}>{event.time}</time>
+                    </p>
+                  ) : null}
                   <div className="ev-body">
-                    <h3 className="ev-title">{item.title}</h3>
-                    <p className="ev-desc">{item.text}</p>
+                    <h3 className="ev-title">{event.title}</h3>
+                    {event.text ? <p className="ev-desc">{event.text}</p> : null}
                   </div>
                 </div>
-                <Illustration name={name} className="ev-art" />
+                {event.illustration ? (
+                  <Illustration name={event.illustration} className="ev-art" />
+                ) : (
+                  <span className="ev-art ev-art-empty" aria-hidden="true" />
+                )}
               </li>
             );
           })}
