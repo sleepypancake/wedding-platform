@@ -113,11 +113,21 @@ test('выбор в переключателе запоминается посл
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
 });
 
+// основной образец на всех языках и варианты наполнения: 1, 4, 12 и 15 событий, 1–4 точки,
+// пустой, текстовый, сеткой и полный дресс-код, 0 и 6 пожеланий
+const LAYOUT_PAGES = [
+  ...LOCALES,
+  'ru/samples/e1-p1-dempty-w0',
+  'ru/samples/e4-p4-dtext-w0',
+  'en/samples/e12-p2-dfull-w6',
+  'hy/samples/e15-p3-dgrid-w6',
+];
+
 for (const width of [320, 375, 430, 1280]) {
-  for (const locale of LOCALES) {
-    test(`нет боковой прокрутки: ${width} px, ${locale}`, async ({ page }) => {
+  for (const path of LAYOUT_PAGES) {
+    test(`нет боковой прокрутки: ${width} px, ${path}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
-      await page.goto(`${DOLCE_URL}/${locale}`);
+      await page.goto(`${DOLCE_URL}/${path}`);
       await scrollThrough(page);
 
       const overflow = await page.evaluate(
