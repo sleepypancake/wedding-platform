@@ -12,8 +12,10 @@ import {
   type WebsiteDomains,
 } from '@wedding/contracts';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { SiteNotifier } from '../src/modules/site-content/site-notifier.js';
 import { DomainVerifier, type DnsLookup } from '../src/modules/site-domains/domain-verifier.js';
 import { call, login, sessionCookie, startTestApp, testData } from './helpers/test-app.js';
+import { TEST_SITE_REVALIDATE_SECRET } from './test-key.js';
 
 type TestApp = Awaited<ReturnType<typeof startTestApp>>;
 type Who = 'couple' | 'planner' | 'admin' | 'stranger';
@@ -21,9 +23,12 @@ type Who = 'couple' | 'planner' | 'admin' | 'stranger';
 // домен платформы и адрес сервера — только вымышленные (example.test, 192.0.2.0/24)
 const BASE = 'sites.example.test';
 const SERVER_IP = '192.0.2.10';
+// внутренний адрес сервера сайтов: просьба забыть адреса уходит сюда, не на домен пары
+const SITES_INTERNAL = 'http://sites-internal.example.test:3002';
 
 let ctx: TestApp;
 let verifier: DomainVerifier;
+let notifier: SiteNotifier;
 const data = testData(() => ctx.prisma);
 const cookies = {} as Record<Who, string>;
 let ours: string;
@@ -43,8 +48,11 @@ beforeAll(async () => {
   // настройки читаются при запуске приложения; файл тестов идёт в своём процессе
   vi.stubEnv('SITES_BASE_DOMAIN', BASE);
   vi.stubEnv('SITES_PUBLIC_IPS', SERVER_IP);
+  vi.stubEnv('SITES_INTERNAL_URL', SITES_INTERNAL);
+  vi.stubEnv('SITE_REVALIDATE_SECRET', TEST_SITE_REVALIDATE_SECRET);
   ctx = await startTestApp();
   verifier = ctx.app.get(DomainVerifier);
+  notifier = ctx.app.get(SiteNotifier);
   verifier.dns = fakeDns;
 
   const users = {
@@ -68,6 +76,9 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   dnsRecords.clear();
+  vi.spyOn(notifier, 'send')
+    .mockClear()
+    .mockResolvedValue(new Response(null, { status: 204 }));
   for (const weddingId of [ours, theirs]) {
     await ctx.prisma.weddingWebsite.deleteMany({ where: { weddingId } });
     await ctx.prisma.household.deleteMany({ where: { weddingId } });
@@ -251,6 +262,14 @@ describe('свой домен', () => {
     const primary = await makePrimary(domain.id);
     expect(primary.status).toBe(200);
     expect(primary.body.isPrimary).toBe(true);
+    // сервер сайтов забывает адреса свадьбы; секрет уходит на его внутренний адрес
+    await vi.waitFor(() =>
+      expect(notifier.send).toHaveBeenCalledWith(
+        `${SITES_INTERNAL}/api/revalidate`,
+        TEST_SITE_REVALIDATE_SECRET,
+        { weddingId: ours },
+      ),
+    );
 
     const list = await domains();
     expect(list.body.domains.filter((item) => item.isPrimary).map((item) => item.hostname)).toEqual(
@@ -415,6 +434,14 @@ describe('адрес сайта в управлении свадьбой', () =>
     // прочие поля управления меняются как раньше
     expect((await send('admin', '/management', 'PATCH', { status: 'ACTIVE' })).status).toBe(200);
   });
+
+  it('языки и здесь — только языки дизайна сайта', async () => {
+    await createSite();
+    const patch = (languages: string[]) =>
+      send<Wedding>('admin', '/management', 'PATCH', { languages });
+    expect((await patch(['ru', 'de'])).status).toBe(400);
+    expect((await patch(['hy'])).body.languages).toEqual(['hy']);
+  });
 });
 
 describe('миграция: перенос siteUrl в адреса', () => {
@@ -468,5 +495,40 @@ describe('миграция: перенос siteUrl в адреса', () => {
     expect((seen.domain as { verifiedAt: Date | null }).verifiedAt).not.toBeNull();
     expect(seen.ours).toMatchObject({ siteUrl: null });
     expect(seen.theirs).toMatchObject({ siteUrl: `https://${withoutSite}` });
+  });
+
+  it('хост — как его ищет API: без :443; IP не переносится и остаётся в настройках', async () => {
+    const host = unique('port');
+    for (const weddingId of [ours, theirs]) {
+      await ctx.prisma.weddingWebsite.create({ data: { weddingId, frontendKey: 'dolce-vita' } });
+    }
+    await ctx.prisma.weddingSettings.update({
+      where: { weddingId: ours },
+      data: { siteUrl: `https://${host.toUpperCase()}:443/` },
+    });
+    await ctx.prisma.weddingSettings.update({
+      where: { weddingId: theirs },
+      data: { siteUrl: 'https://192.0.2.10' },
+    });
+
+    const rollback = new Error('откат: перенос проверяется без следа в базе');
+    const seen = await ctx.prisma
+      .$transaction(async (tx) => {
+        for (const statement of transfer) await tx.$executeRawUnsafe(statement);
+        const result = {
+          domain: await tx.domain.findUnique({ where: { hostname: host } }),
+          ip: await tx.domain.count({ where: { hostname: { startsWith: '192.0.2.10' } } }),
+          theirs: await tx.weddingSettings.findUnique({ where: { weddingId: theirs } }),
+        };
+        throw Object.assign(rollback, { result });
+      })
+      .catch((error: unknown) => {
+        if (error !== rollback) throw error;
+        return (rollback as Error & { result: Record<string, unknown> }).result;
+      });
+
+    expect(seen.domain).toMatchObject({ kind: 'CUSTOM', isPrimary: true });
+    expect(seen.ip).toBe(0);
+    expect(seen.theirs).toMatchObject({ siteUrl: 'https://192.0.2.10' });
   });
 });

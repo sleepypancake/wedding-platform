@@ -5,6 +5,9 @@ import { DOLCE_LIVE_URL, E2E_STORAGE_DIR } from '../playwright.config';
 import {
   ADMIN_EMAIL,
   COUPLE_EMAIL,
+  DOMAIN_WEDDINGS,
+  DOMAINS_ADMIN_EMAIL,
+  DOMAINS_COUPLE_EMAIL,
   GALLERY_WEDDING,
   IMPORT_TARGET_WEDDING,
   IMPORT_WEDDING,
@@ -27,13 +30,31 @@ export default function prepareAccounts(): void {
   const cli = (args: string[], input?: string) => run('node', ['dist/cli/main.js', ...args], input);
   // файлы прошлого прогона не нужны: записи о них удаляются вместе со свадьбами ниже
   rmSync(E2E_STORAGE_DIR, { recursive: true, force: true });
-  const emails = [ADMIN_EMAIL, COUPLE_EMAIL, LAYOUT_EMAIL, MEMBER_EMAIL, PLANNER_EMAIL];
+  const emails = [
+    ADMIN_EMAIL,
+    COUPLE_EMAIL,
+    LAYOUT_EMAIL,
+    MEMBER_EMAIL,
+    PLANNER_EMAIL,
+    DOMAINS_ADMIN_EMAIL,
+    DOMAINS_COUPLE_EMAIL,
+  ];
+  const slugs = [
+    WEDDING,
+    NEW_WEDDING,
+    INVITE_WEDDING,
+    GALLERY_WEDDING,
+    IMPORT_WEDDING,
+    IMPORT_TARGET_WEDDING,
+    SITE_WEDDING,
+    ...DOMAIN_WEDDINGS,
+  ].map(({ slug }) => `'${slug}'`);
 
   run(
     'pnpm',
     ['exec', 'prisma', 'db', 'execute', '--stdin'],
     `DELETE FROM "User" WHERE "email" IN (${emails.map((email) => `'${email}'`).join(', ')});
-     DELETE FROM "Wedding" WHERE "slug" IN ('${WEDDING.slug}', '${NEW_WEDDING.slug}', '${INVITE_WEDDING.slug}', '${GALLERY_WEDDING.slug}', '${IMPORT_WEDDING.slug}', '${IMPORT_TARGET_WEDDING.slug}', '${SITE_WEDDING.slug}');`,
+     DELETE FROM "Wedding" WHERE "slug" IN (${slugs.join(', ')});`,
   );
   cli(['user:create', '--email', COUPLE_EMAIL], `${PASSWORD}\n`);
   cli(['user:create', '--email', ADMIN_EMAIL, '--platform-admin'], `${PASSWORD}\n`);
@@ -79,6 +100,26 @@ export default function prepareAccounts(): void {
        "eventDate" = EXCLUDED."eventDate", "timezone" = EXCLUDED."timezone";`,
   );
   cli(['member:add', '--email', COUPLE_EMAIL, '--wedding', SITE_WEDDING.slug, '--role', 'COUPLE']);
+  // адреса сайта: сайты и наполнение создаёт сам сценарий через API админки
+  cli(['user:create', '--email', DOMAINS_ADMIN_EMAIL, '--platform-admin'], `${PASSWORD}\n`);
+  cli(['user:create', '--email', DOMAINS_COUPLE_EMAIL], `${PASSWORD}\n`);
+  for (const { id, name, slug } of DOMAIN_WEDDINGS) {
+    cli(['wedding:create', '--name', name, '--slug', slug]);
+    run(
+      'pnpm',
+      ['exec', 'prisma', 'db', 'execute', '--stdin'],
+      `UPDATE "Wedding" SET "id" = '${id}' WHERE "slug" = '${slug}';`,
+    );
+  }
+  cli([
+    'member:add',
+    '--email',
+    DOMAINS_COUPLE_EMAIL,
+    '--wedding',
+    DOMAIN_WEDDINGS[0].slug,
+    '--role',
+    'COUPLE',
+  ]);
   for (const { name, slug } of [IMPORT_WEDDING, IMPORT_TARGET_WEDDING]) {
     cli(['wedding:create', '--name', name, '--slug', slug]);
     cli(['member:add', '--email', COUPLE_EMAIL, '--wedding', slug, '--role', 'COUPLE']);

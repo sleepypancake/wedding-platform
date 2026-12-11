@@ -10,7 +10,8 @@ export const FRONTEND_KEY = 'dolce-vita';
 // найденный адрес помнится 5 минут, неизвестный — минуту (ADR-02)
 export const KNOWN_TTL_MS = 5 * 60 * 1000;
 export const UNKNOWN_TTL_MS = 60 * 1000;
-// предел записей кэша: поток выдуманных адресов не съест память
+// предел записей каждого кэша: поток выдуманных адресов не съест память и не вытеснит
+// настоящие адреса — найденные и неизвестные хранятся раздельно
 export const CACHE_LIMIT = 1000;
 const TIMEOUT_MS = 5_000;
 
@@ -47,10 +48,44 @@ interface CacheEntry {
   expiresAt: number;
 }
 
-const cache = new Map<string, CacheEntry>();
+interface HostCache {
+  known: Map<string, CacheEntry>;
+  unknown: Map<string, CacheEntry>;
+}
+
+// Кэш общий для proxy.ts и маршрутов в одном процессе: Next.js собирает их отдельно, поэтому
+// он живёт на globalThis, а не в переменной модуля
+const CACHE_KEY = Symbol.for('wedding-platform.dolce-vita.host-cache');
+const caches = (): HostCache => {
+  const store = globalThis as typeof globalThis & { [CACHE_KEY]?: HostCache };
+  store[CACHE_KEY] ??= { known: new Map(), unknown: new Map() };
+  return store[CACHE_KEY];
+};
+
+const cached = (host: string): CacheEntry | undefined =>
+  caches().known.get(host) ?? caches().unknown.get(host);
+
+const forgetHost = (host: string): void => {
+  caches().known.delete(host);
+  caches().unknown.delete(host);
+};
 
 // для тестов
-export const forgetResolved = (): void => cache.clear();
+export const forgetResolved = (): void => {
+  caches().known.clear();
+  caches().unknown.clear();
+};
+
+// Адреса свадьбы меняются (основной адрес, удаление) — API просит сайт забыть их через
+// /api/revalidate, следующее открытие спросит API заново
+export function forgetWedding(weddingId: string): void {
+  const id = weddingId.toLowerCase();
+  for (const [host, entry] of caches().known) {
+    if (entry.value.status === 'found' && entry.value.site.weddingId.toLowerCase() === id) {
+      caches().known.delete(host);
+    }
+  }
+}
 
 export interface ResolveOptions {
   fetch?: typeof fetch;
@@ -59,7 +94,8 @@ export interface ResolveOptions {
 }
 
 function remember(host: string, value: Resolved, now: number): void {
-  cache.delete(host);
+  forgetHost(host);
+  const cache = value.status === 'found' ? caches().known : caches().unknown;
   if (cache.size >= CACHE_LIMIT) {
     // самая старая запись — первая в порядке добавления
     const oldest = cache.keys().next().value;
@@ -75,8 +111,8 @@ export async function resolveHost(host: string, options: ResolveOptions = {}): P
   const apiUrl = options.apiUrl ?? (process.env.API_URL || DEFAULT_API_URL);
   const now = (options.now ?? Date.now)();
 
-  const cached = cache.get(host);
-  if (cached && cached.expiresAt > now) return cached.value;
+  const previous = cached(host);
+  if (previous && previous.expiresAt > now) return previous.value;
 
   try {
     const query = new URLSearchParams({ host, frontendKey: FRONTEND_KEY });
@@ -102,7 +138,7 @@ export async function resolveHost(host: string, options: ResolveOptions = {}): P
   } catch {
     console.error('[site] API не ответил на вопрос, чей это адрес');
   }
-  return cached?.value ?? { status: 'unavailable' };
+  return previous?.value ?? { status: 'unavailable' };
 }
 
 export type SiteRoute =
@@ -131,7 +167,14 @@ export async function routeSiteRequest(
 
   const host = requestHost(headers, options.trustProxy);
   if (!host) return { kind: 'not-found' };
-  const resolved = await resolveHost(host, options);
+  let resolved = await resolveHost(host, options);
+  if (resolved.status === 'found' && !resolved.site.isPrimary && pointsBack(resolved.site, host)) {
+    // основной адрес сменился, а кэш помнит старый: этот адрес ведёт на основной, а тот —
+    // обратно сюда. Обе записи устарели — спрашиваем API заново, без петли переходов
+    forgetHost(host);
+    forgetHost(hostOf(resolved.site.primaryUrl) ?? '');
+    resolved = await resolveHost(host, options);
+  }
   if (resolved.status === 'unknown') return { kind: 'not-found' };
   if (resolved.status === 'unavailable') return { kind: 'unavailable' };
 
@@ -141,6 +184,24 @@ export async function routeSiteRequest(
     return { kind: 'redirect', location: `${site.primaryUrl}${url.pathname}${url.search}` };
   }
   return { kind: 'show', weddingId: site.weddingId };
+}
+
+const hostOf = (url: string): string | null => {
+  try {
+    return new URL(url).host.toLowerCase();
+  } catch {
+    return null;
+  }
+};
+
+// Кэш основного адреса тоже считает его неосновным и ведёт обратно на этот
+function pointsBack(site: SiteResolve, host: string): boolean {
+  const primary = hostOf(site.primaryUrl);
+  if (primary === null) return false;
+  const target = cached(primary)?.value;
+  return (
+    target?.status === 'found' && !target.site.isPrimary && hostOf(target.site.primaryUrl) === host
+  );
 }
 
 // Свадьба текущего запроса для страниц и маршрутов: WEDDING_ID или заголовок от proxy.ts

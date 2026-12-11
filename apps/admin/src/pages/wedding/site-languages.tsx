@@ -27,6 +27,8 @@ export const TURN_OFF_WARNING =
 // только языки его дизайна; без сайта — коды из полного списка, как раньше.
 export function SiteLanguages({ wedding }: { wedding: Wedding }) {
   const schema = wedding.siteFrontendKey ? siteSchemaOf(wedding.siteFrontendKey) : null;
+  // запрос живёт здесь: форма пересоздаётся по сохранённым языкам, а «Сохранено» остаётся
+  const save = useSave(wedding);
   return (
     <Card role="region" aria-labelledby="site-languages-title">
       <CardHeader className="gap-1">
@@ -44,9 +46,10 @@ export function SiteLanguages({ wedding }: { wedding: Wedding }) {
             key={wedding.languages.join(',')}
             wedding={wedding}
             available={schema.locales}
+            save={save}
           />
         ) : (
-          <FreeLanguages key={wedding.languages.join(',')} wedding={wedding} />
+          <FreeLanguages key={wedding.languages.join(',')} wedding={wedding} save={save} />
         )}
       </CardContent>
     </Card>
@@ -70,16 +73,19 @@ function useSave(wedding: Wedding) {
   });
 }
 
+type Save = ReturnType<typeof useSave>;
+
 const ERRORS = { 400: 'Такого языка нет у дизайна сайта или список пуст' };
 
 function DesignLanguages({
   wedding,
   available,
+  save,
 }: {
   wedding: Wedding;
   available: readonly string[];
+  save: Save;
 }) {
-  const save = useSave(wedding);
   const [checked, setChecked] = useState(
     () => new Set(wedding.languages.filter((code) => available.includes(code))),
   );
@@ -180,8 +186,7 @@ function DesignLanguages({
 }
 
 // Сайта на платформе нет (демо-сайт): коды языков текстом, как раньше в управлении
-function FreeLanguages({ wedding }: { wedding: Wedding }) {
-  const save = useSave(wedding);
+function FreeLanguages({ wedding, save }: { wedding: Wedding; save: Save }) {
   const validation = useValidation({
     languages: 'Коды языков через запятую, например ru, en: до 10 без повторов',
   });

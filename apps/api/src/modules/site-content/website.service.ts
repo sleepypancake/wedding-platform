@@ -32,7 +32,7 @@ import { APP_CONFIG } from '../../shared/config.module.js';
 import { lockWedding } from '../../shared/locks.js';
 import { mapPrismaErrors } from '../../shared/prisma-errors.js';
 import { PhotoIngest } from '../gallery/photo-ingest.js';
-import { hostOfSiteUrl, subdomainOf } from '../site-domains/site-address.js';
+import { subdomainOf, transferableHost } from '../site-domains/site-address.js';
 import { PreviewKeys } from './preview-key.js';
 import { SiteNotifier } from './site-notifier.js';
 
@@ -176,7 +176,9 @@ export class WebsiteService {
 
   // Адреса нового сайта (ADR-01 плана site-domains): прежний адрес из настроек становится
   // основным — по нему уже выданы ссылки; поддомен платформы — из slug, проверен сразу.
-  // Занятый другой свадьбой адрес пропускается: его добавит администратор в блоке «Адреса».
+  // Занятый другой свадьбой адрес пропускается (ON CONFLICT DO NOTHING — и при гонке с
+  // добавлением того же адреса): его добавит администратор в блоке «Адреса». Адрес, который
+  // нельзя перенести (IP, другой порт), остаётся в настройках запасным.
   private async createAddresses(
     tx: Prisma.TransactionClient,
     weddingId: string,
@@ -187,28 +189,33 @@ export class WebsiteService {
       select: { slug: true, settings: { select: { siteUrl: true } } },
     });
     const now = new Date();
-    const free = async (hostname: string) => (await tx.domain.count({ where: { hostname } })) === 0;
 
-    const previous = wedding.settings?.siteUrl ? hostOfSiteUrl(wedding.settings.siteUrl) : null;
+    const previous = wedding.settings?.siteUrl ? transferableHost(wedding.settings.siteUrl) : null;
     let hasPrimary = false;
-    if (previous && (await free(previous))) {
-      await tx.domain.create({
-        data: { websiteId, hostname: previous, kind: 'CUSTOM', isPrimary: true, verifiedAt: now },
+    if (previous) {
+      const { count } = await tx.domain.createMany({
+        data: [{ websiteId, hostname: previous, kind: 'CUSTOM', isPrimary: true, verifiedAt: now }],
+        skipDuplicates: true,
       });
-      await tx.weddingSettings.update({ where: { weddingId }, data: { siteUrl: null } });
-      hasPrimary = true;
+      if (count === 1) {
+        await tx.weddingSettings.update({ where: { weddingId }, data: { siteUrl: null } });
+        hasPrimary = true;
+      }
     }
 
     const subdomain = this.baseDomain ? subdomainOf(wedding.slug, this.baseDomain) : null;
-    if (subdomain && subdomain !== previous && (await free(subdomain))) {
-      await tx.domain.create({
-        data: {
-          websiteId,
-          hostname: subdomain,
-          kind: 'SUBDOMAIN',
-          isPrimary: !hasPrimary,
-          verifiedAt: now,
-        },
+    if (subdomain && subdomain !== previous) {
+      await tx.domain.createMany({
+        data: [
+          {
+            websiteId,
+            hostname: subdomain,
+            kind: 'SUBDOMAIN',
+            isPrimary: !hasPrimary,
+            verifiedAt: now,
+          },
+        ],
+        skipDuplicates: true,
       });
     }
   }

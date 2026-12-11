@@ -8,6 +8,7 @@ import { proxyGuestRequest } from './guest-proxy';
 import {
   CACHE_LIMIT,
   forgetResolved,
+  forgetWedding,
   KNOWN_TTL_MS,
   requestHost,
   resolveHost,
@@ -145,6 +146,32 @@ describe('resolveHost: кэш ответа API', () => {
     await resolveHost('x0.example.test', { fetch: fetchApi, apiUrl: API });
     expect(fetchApi).toHaveBeenCalledTimes(CACHE_LIMIT + 2);
   });
+
+  it('поток выдуманных адресов не вытесняет найденные', async () => {
+    const fetchApi = api({ 'anna.example.test': site(ANNA, 'anna.example.test') });
+    await resolveHost('anna.example.test', { fetch: fetchApi, apiUrl: API });
+    for (let i = 0; i <= CACHE_LIMIT; i++) {
+      await resolveHost(`x${i}.example.test`, { fetch: fetchApi, apiUrl: API });
+    }
+    fetchApi.mockClear();
+    await resolveHost('anna.example.test', { fetch: fetchApi, apiUrl: API });
+    expect(fetchApi).not.toHaveBeenCalled();
+  });
+
+  it('сброс свадьбы забывает только её адреса', async () => {
+    const fetchApi = api({
+      'anna.example.test': site(ANNA, 'anna.example.test'),
+      'olga.example.test': site(OLGA, 'olga.example.test'),
+    });
+    const ask = (host: string) => resolveHost(host, { fetch: fetchApi, apiUrl: API });
+    await ask('anna.example.test');
+    await ask('olga.example.test');
+    forgetWedding(ANNA.toUpperCase());
+    fetchApi.mockClear();
+    await ask('anna.example.test');
+    await ask('olga.example.test');
+    expect(fetchApi).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('routeSiteRequest', () => {
@@ -164,6 +191,40 @@ describe('routeSiteRequest', () => {
     expect(await route('anna-old.example.test', api(sites), '/en/invite?x=1')).toEqual({
       kind: 'redirect',
       location: 'https://anna.example.test/en/invite?x=1',
+    });
+  });
+
+  it('основной адрес сменился, а кэш помнит старый — без петли переходов', async () => {
+    const before = {
+      'anna.example.test': site(ANNA, 'anna.example.test'),
+      'anna-new.example.test': {
+        ...site(ANNA, 'anna-new.example.test', false),
+        primaryHost: 'anna.example.test',
+        primaryUrl: 'https://anna.example.test',
+      },
+    };
+    const after = {
+      'anna-new.example.test': site(ANNA, 'anna-new.example.test'),
+      'anna.example.test': {
+        ...site(ANNA, 'anna.example.test', false),
+        primaryHost: 'anna-new.example.test',
+        primaryUrl: 'https://anna-new.example.test',
+      },
+    };
+    const now = vi.fn(() => 0);
+    await route('anna.example.test', api(before), '/', { now });
+    now.mockReturnValue(10);
+    await route('anna-new.example.test', api(before), '/', { now });
+    // основной адрес сменился; запись старого основного устарела, а запись нового ещё
+    // действует и ведёт на старый — обе спрашиваются заново
+    now.mockReturnValue(KNOWN_TTL_MS + 1);
+    expect(await route('anna.example.test', api(after), '/x', { now })).toEqual({
+      kind: 'redirect',
+      location: 'https://anna-new.example.test/x',
+    });
+    expect(await route('anna-new.example.test', api(after), '/x', { now })).toEqual({
+      kind: 'show',
+      weddingId: ANNA,
     });
   });
 

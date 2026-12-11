@@ -1,4 +1,4 @@
-import { isLocalHostname, siteUrlOfHost } from '@wedding/contracts';
+import { isLocalHostname, normalizeHostname, siteUrlOfHost } from '@wedding/contracts';
 import type { Prisma } from '../../generated/prisma/client.js';
 
 // Основной адрес сайта свадьбы (ADR-01 плана site-domains): от него строятся ссылки
@@ -39,6 +39,17 @@ export async function siteUrlOf(
 export function hostOfSiteUrl(siteUrl: string): string | null {
   const match = /^https?:\/\/([^/]+)\/?$/i.exec(siteUrl);
   return match ? match[1]!.toLowerCase() : null;
+}
+
+// Хост siteUrl настроек, который переносится в адреса нового сайта: как его ищет API (без
+// :80/:443), имя домена без IP и порта; адрес разработки (*.localhost) — с портом. Правило
+// то же, что у миграции 20261211200000_site_domains. null — адрес остаётся в настройках
+export function transferableHost(siteUrl: string): string | null {
+  const raw = hostOfSiteUrl(siteUrl);
+  const host = raw === null ? null : lookupHost(raw);
+  if (host === null) return null;
+  if (isLocalHostname(host)) return host;
+  return normalizeHostname(host) === host ? host : null;
 }
 
 // Поддомен платформы для сайта: <slug>.<домен платформы>, порт — у домена разработки

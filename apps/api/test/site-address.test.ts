@@ -7,6 +7,7 @@ import {
   lookupHost,
   siteUrlFrom,
   subdomainOf,
+  transferableHost,
 } from '../src/modules/site-domains/site-address.js';
 
 describe('основной адрес сайта', () => {
@@ -38,6 +39,15 @@ describe('основной адрес сайта', () => {
     expect(hostOfSiteUrl('https://example.test/path')).toBeNull();
     expect(subdomainOf('anna-petr', 'example.test')).toBe('anna-petr.example.test');
     expect(subdomainOf('anna', 'localhost:3002')).toBe('anna.localhost:3002');
+  });
+
+  it('в адреса сайта переносится хост, как его ищет API; IP и чужой порт — нет', () => {
+    expect(transferableHost('https://Anna.Example.test:443/')).toBe('anna.example.test');
+    expect(transferableHost('http://localhost:3103')).toBe('localhost:3103');
+    expect(transferableHost('http://anna.localhost:3104')).toBe('anna.localhost:3104');
+    expect(transferableHost('https://192.0.2.10')).toBeNull();
+    expect(transferableHost('https://example.test:8443')).toBeNull();
+    expect(transferableHost('https://example.test/path')).toBeNull();
   });
 
   it('поддомен платформы — одна метка перед доменом платформы', () => {

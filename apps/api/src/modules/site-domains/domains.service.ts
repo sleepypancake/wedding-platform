@@ -21,8 +21,14 @@ import type { AppConfig } from '../../shared/config.js';
 import { APP_CONFIG } from '../../shared/config.module.js';
 import { lockWedding } from '../../shared/locks.js';
 import { mapPrismaErrors } from '../../shared/prisma-errors.js';
+import { SiteNotifier } from '../site-content/site-notifier.js';
 import { DomainVerifier } from './domain-verifier.js';
-import { allowsLocalAddresses, isPlatformSubdomain, lookupHost } from './site-address.js';
+import {
+  allowsLocalAddresses,
+  isPlatformSubdomain,
+  lookupHost,
+  siteUrlOf,
+} from './site-address.js';
 
 const domainSelect = {
   id: true,
@@ -63,6 +69,7 @@ export class DomainsService {
   constructor(
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(DomainVerifier) private readonly verifier: DomainVerifier,
+    @Inject(SiteNotifier) private readonly notifier: SiteNotifier,
     @Inject(APP_CONFIG) config: AppConfig,
   ) {
     this.baseDomain = config.SITES_BASE_DOMAIN;
@@ -139,6 +146,7 @@ export class DomainsService {
       }
       await tx.domain.delete({ where: { id: domain.id } });
     });
+    await this.addressesChanged(weddingId);
   }
 
   async verify(weddingId: string, domainId: string): Promise<DomainCheck> {
@@ -191,7 +199,14 @@ export class DomainsService {
         select: domainSelect,
       });
     });
+    await this.addressesChanged(weddingId);
     return toDomain(row);
+  }
+
+  // Сервер сайта помнит, чей адрес и какой основной (до 5 минут): после смены основного или
+  // удаления адреса просим его забыть адреса свадьбы. Сбой не отменяет изменение
+  private async addressesChanged(weddingId: string): Promise<void> {
+    void this.notifier.notify(await siteUrlOf(this.prisma, weddingId), weddingId);
   }
 
   // ---------- сервер сайта (ADR-02) ----------

@@ -17,29 +17,36 @@ export function isSafeTarget(siteUrl: string): boolean {
   }
 }
 
-// Просьба сайту свадьбы обновить страницы после публикации (ADR-04 плана site-content):
-// POST {основной адрес}/api/revalidate с общим секретом и id свадьбы в теле — один сервер сайта
-// обслуживает много свадеб и сбрасывает кэш только этой (ADR-02 плана site-domains). Сбой не
-// отменяет публикацию: пишется строка в лог (без адреса и секрета), сайт обновится по таймеру.
+// Просьба сайту свадьбы обновить страницы после публикации и смены адресов (ADR-04 плана
+// site-content): POST …/api/revalidate с общим секретом и id свадьбы в теле — один сервер сайта
+// обслуживает много свадеб и сбрасывает кэш только этой (ADR-02 плана site-domains). Адрес —
+// SITES_INTERNAL_URL, если задан: свой домен пары может смотреть на чужой сервер, и секрет туда
+// уходить не должен; иначе — основной адрес сайта. Сбой не отменяет действие: пишется строка
+// в лог (без адреса и секрета), сайт обновится по таймеру.
 @Injectable()
 export class SiteNotifier {
   private readonly logger = new Logger(SiteNotifier.name);
   private readonly secret: string | undefined;
+  private readonly internalUrl: string | undefined;
 
   constructor(@Inject(APP_CONFIG) config: AppConfig) {
     this.secret = config.SITE_REVALIDATE_SECRET;
+    this.internalUrl = config.SITES_INTERNAL_URL;
   }
 
   async notify(siteUrl: string | null, weddingId: string): Promise<boolean> {
-    if (!siteUrl || !this.secret) return false;
+    if (!this.secret) return false;
+    // внутренний адрес задаёт владелица на сервере API: ему можно и по http внутри сети
+    const target = this.internalUrl ?? siteUrl;
+    if (!target) return false;
     // секрет общий для всех сайтов: открытым текстом он уходит только на свою машину
-    if (!isSafeTarget(siteUrl)) {
+    if (!this.internalUrl && !isSafeTarget(target)) {
       this.logger.warn('Сайт не попросили обновиться: адрес не https, секрет не отправлен');
       return false;
     }
     try {
       const response = await this.send(
-        `${siteUrl.replace(/\/+$/, '')}/api/revalidate`,
+        `${target.replace(/\/+$/, '')}/api/revalidate`,
         this.secret,
         { weddingId } satisfies RevalidateRequest,
       );

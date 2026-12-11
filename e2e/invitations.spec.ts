@@ -6,7 +6,8 @@ import { collectErrors, signIn } from './helpers';
 
 const PHONE = { width: 375, height: 740 };
 
-const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+const button = (page: Page | Locator, name: string) =>
+  page.getByRole('button', { name, exact: true });
 const dialog = (page: Page) => page.getByRole('dialog');
 
 async function expectNoSidewaysScroll(page: Page): Promise<void> {
@@ -52,9 +53,12 @@ test('пара создаёт приглашение → гость отвеча
   await signIn(page, PASSWORD, ADMIN_EMAIL);
   await page.getByRole('link', { name: INVITE_WEDDING.name }).click();
   await page.getByLabel('Адрес сайта', { exact: true }).fill(SITE_URL);
-  await page.getByLabel('Языки сайта', { exact: true }).fill('ru, en');
-  await button(page, 'Сохранить адрес и языки сайта').click();
+  await button(page, 'Сохранить адрес сайта').click();
   await expect(page.getByText(`Адрес сайта: ${SITE_URL}`)).toBeVisible();
+  // у свадьбы без сайта языки — кодами из полного списка (блок «Языки сайта»)
+  const languages = page.getByRole('region', { name: 'Языки сайта' });
+  await languages.getByLabel('Коды языков').fill('ru, en');
+  await button(languages, 'Сохранить языки').click();
   await expect(
     page.getByText(/Языки сайта: Русский \(ru\) — основной, Английский \(en\)/),
   ).toBeVisible();

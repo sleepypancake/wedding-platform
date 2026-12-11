@@ -8,10 +8,8 @@ import { localeFromHeader } from '@/lib/accept-language';
 const requestLocale = async () => localeFromHeader((await headers()).get('accept-language'));
 
 export async function generateMetadata(): Promise<Metadata> {
-  return {
-    title: uiFor(await requestLocale()).siteNotFound.title,
-    robots: { index: false, follow: false },
-  };
+  // noindex Next.js ставит сам: страница отвечает через notFound()
+  return { title: uiFor(await requestLocale()).siteNotFound.title };
 }
 
 // Адрес, по которому нет сайта (ADR-02 плана site-domains): свадьбы нет, язык — браузера гостя

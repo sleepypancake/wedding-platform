@@ -161,7 +161,7 @@ test.describe.serial('галерея', () => {
     await signIn(admin, PASSWORD, ADMIN_EMAIL);
     await admin.getByRole('link', { name: GALLERY_WEDDING.name }).click();
     await admin.getByLabel('Адрес сайта', { exact: true }).fill(SITE_URL);
-    await button(admin, 'Сохранить адрес и языки сайта').click();
+    await button(admin, 'Сохранить адрес сайта').click();
     await expect(admin.getByText(`Адрес сайта: ${SITE_URL}`)).toBeVisible();
 
     const coupleContext = await browser.newContext();

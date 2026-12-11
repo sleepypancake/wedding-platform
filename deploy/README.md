@@ -72,7 +72,9 @@
 | `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_REGION` | — | только при `STORAGE_DRIVER=s3` |
 
 Что задано в `docker-compose.yml` и менять не нужно: `COOKIE_SECURE=true`, адрес базы,
-`API_URL` для сайта, `TRUST_PROXY=true` (сайт за Caddy берёт адрес из `X-Forwarded-Host`).
+`API_URL` для сайта, `TRUST_PROXY=true` (сайт за Caddy берёт адрес из `X-Forwarded-Host`),
+`SITES_INTERNAL_URL` (API просит сервер сайтов обновиться по внутренней сети: общий секрет не
+уходит на домены пар).
 `WEDDING_ID` не задаётся: один сервер сайтов обслуживает все свадьбы.
 
 ### Сертификат на все поддомены (модуль DNS)

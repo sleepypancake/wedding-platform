@@ -6,6 +6,14 @@
 **/*.p8
 **/*.p12
 **/*.key
+**/*.secrets
+**/secrets.json
+**/*.keystore
+**/*.jks
+**/*.mobileprovision
+**/*.log
+**/*.dump
+**/*.sql.gz
 .claude
 .agents
 .codex

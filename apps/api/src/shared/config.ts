@@ -100,6 +100,9 @@ const configSchema = z
     SITES_BASE_DOMAIN: baseDomain.optional(),
     // адреса сервера сайтов: свой домен проходит проверку записью A/AAAA на один из них
     SITES_PUBLIC_IPS: publicIps.default([]),
+    // внутренний адрес сервера сайтов (http://dolce-vita:3002): просьба обновиться уходит туда,
+    // а не на адрес свадьбы — общий секрет не покидает сервер. Нет — на основной адрес сайта
+    SITES_INTERNAL_URL: z.url({ protocol: /^https?$/ }).optional(),
     ...storageFields,
   })
   .superRefine(requireS3Variables)

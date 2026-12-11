@@ -396,11 +396,14 @@ describe('Сайт: блок «Адреса»', () => {
       },
     });
     const block = await region();
-    const [check] = await within(block).findAllByRole('button', { name: 'Проверить' });
-    fireEvent.click(check!);
+    fireEvent.click(
+      await within(block).findByRole('button', { name: 'Проверить: anna-i-petr.example.test' }),
+    );
     expect(await within(block).findByText(/Запись DNS не найдена/)).toBeInTheDocument();
 
-    fireEvent.click(within(block).getByRole('button', { name: 'Сделать основным' }));
+    fireEvent.click(
+      within(block).getByRole('button', { name: 'Сделать основным: old.example.test' }),
+    );
     const dialog = await screen.findByRole('dialog');
     expect(dialog).toHaveTextContent(
       'Ссылки приглашений поменяются; старые продолжат работать и будут вести на новый адрес.',

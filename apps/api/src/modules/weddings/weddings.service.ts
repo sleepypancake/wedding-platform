@@ -59,6 +59,16 @@ const addressesInSite = () =>
   new ConflictException('У свадьбы есть сайт: адреса — в разделе «Сайт», блок «Адреса»');
 const notFound = () => new NotFoundException();
 
+// У свадьбы с сайтом языки — только из языков его дизайна (ADR-04 плана site-domains)
+function checkDesignLanguages(frontendKey: string, languages: readonly string[]): void {
+  const schema = siteSchemaOf(frontendKey);
+  if (!schema) return;
+  const unsupported = languages.filter((locale) => !schema.locales.includes(locale));
+  if (unsupported.length > 0) {
+    throw new BadRequestException(`У дизайна сайта нет языков: ${unsupported.join(', ')}`);
+  }
+}
+
 @Injectable()
 export class WeddingsService {
   constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
@@ -120,14 +130,18 @@ export class WeddingsService {
 
     return toWedding(
       await this.prisma.$transaction(async (tx) => {
-        if (siteUrl !== undefined) {
-          // сайт и адрес меняются под блокировкой свадьбы: сайт не появится между проверкой и записью
+        if (changesSettings) {
+          // сайт, адрес и языки меняются под блокировкой свадьбы: сайт не появится между
+          // проверкой и записью
           await lockWedding(tx, id);
           const website = await tx.weddingWebsite.findUnique({
             where: { weddingId: id },
-            select: { id: true },
+            select: { frontendKey: true },
           });
-          if (website) throw addressesInSite();
+          if (website && siteUrl !== undefined) throw addressesInSite();
+          // языки и здесь — только языки дизайна сайта, как в PUT …/languages (ADR-04)
+          if (website && languages !== undefined)
+            checkDesignLanguages(website.frontendKey, languages);
         }
         return mapPrismaErrors(() => tx.wedding.update({ where: { id }, data, select }), {
           P2002: slugTaken,
@@ -148,13 +162,7 @@ export class WeddingsService {
           select: { website: { select: { frontendKey: true } } },
         });
         if (!wedding) throw notFound();
-        const schema = wedding.website ? siteSchemaOf(wedding.website.frontendKey) : null;
-        if (schema) {
-          const unsupported = languages.filter((locale) => !schema.locales.includes(locale));
-          if (unsupported.length > 0) {
-            throw new BadRequestException(`У дизайна сайта нет языков: ${unsupported.join(', ')}`);
-          }
-        }
+        if (wedding.website) checkDesignLanguages(wedding.website.frontendKey, languages);
         return tx.wedding.update({
           where: { id },
           data: { settings: { upsert: { create: { languages }, update: { languages } } } },

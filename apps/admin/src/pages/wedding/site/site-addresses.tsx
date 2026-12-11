@@ -202,6 +202,7 @@ function AddressRow({
               variant="outline"
               size="sm"
               disabled={verify.isPending}
+              aria-label={`Проверить: ${domain.hostname}`}
               onClick={() => verify.mutate({ path })}
             >
               {verify.isPending ? 'Проверяем…' : 'Проверить'}
@@ -211,6 +212,7 @@ function AddressRow({
             <Button
               variant="outline"
               size="sm"
+              aria-label={`Сделать основным: ${domain.hostname}`}
               onClick={() => {
                 primary.reset();
                 setDialog('primary');
@@ -223,6 +225,7 @@ function AddressRow({
             <Button
               variant="outline"
               size="sm"
+              aria-label={`Удалить: ${domain.hostname}`}
               onClick={() => {
                 remove.reset();
                 setDialog('delete');

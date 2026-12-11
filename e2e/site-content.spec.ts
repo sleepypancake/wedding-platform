@@ -33,15 +33,24 @@ test('до публикации сайт показывает «Сайт ско�
 });
 
 test('администратор подключает сайт с дизайном dolce-vita', async ({ page }) => {
-  await openSite(page, ADMIN_EMAIL);
-  await page.getByRole('button', { name: 'Создать сайт' }).click();
-  await expect(page.getByRole('heading', { name: 'Приветствие' })).toBeVisible();
+  await page.goto(ADMIN_URL);
+  await signIn(page, undefined, ADMIN_EMAIL);
+  await expect(page.getByText(ADMIN_EMAIL)).toBeVisible();
 
-  // адрес сайта попадает в ссылки приглашений (сценарий RSVP ниже)
+  // адрес сайта задан до подключения: сайт берёт его основным адресом (план site-domains),
+  // и он попадает в ссылки приглашений (сценарий RSVP ниже)
   await page.goto(`${ADMIN_URL}/weddings/${SITE_WEDDING.id}`);
   await page.getByLabel('Адрес сайта', { exact: true }).fill(DOLCE_LIVE_URL);
-  await page.getByRole('button', { name: 'Сохранить адрес и языки сайта' }).click();
+  await page.getByRole('button', { name: 'Сохранить адрес сайта' }).click();
   await expect(page.getByText(`Адрес сайта: ${DOLCE_LIVE_URL}`)).toBeVisible();
+
+  await page.goto(SITE_PAGE(SITE_WEDDING.id));
+  await page.getByRole('button', { name: 'Создать сайт' }).click();
+  await expect(page.getByRole('heading', { name: 'Приветствие' })).toBeVisible();
+  const addresses = page.getByRole('region', { name: 'Адреса' });
+  await expect(
+    addresses.getByRole('listitem').filter({ hasText: new URL(DOLCE_LIVE_URL).host }),
+  ).toContainText('основной');
 });
 
 test('пара заполняет разделы, публикует и видит сайт гостей', async ({
@@ -82,7 +91,7 @@ test('пара заполняет разделы, публикует и види
     await page.getByRole('button', { name: /^Место/ }).click();
     await page.getByRole('button', { name: '+ Добавить точку' }).click();
     await page.getByLabel(/^Название/).fill('Сад у озера');
-    await page.getByLabel(/^Адрес/).fill('Набережная, 1');
+    await page.getByRole('textbox', { name: /^Адрес/ }).fill('Набережная, 1');
     await page.getByLabel(/^Ссылка маршрута/).fill('https://example.test/route');
     await saveSection(page);
   });

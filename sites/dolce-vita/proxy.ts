@@ -16,10 +16,26 @@ const plain = (status: number) =>
     headers: { 'cache-control': 'no-store', ...(status === 503 ? { 'retry-after': '30' } : {}) },
   });
 
+// Сброс кэша зовёт API по внутреннему адресу сервера (SITES_INTERNAL_URL), а не по адресу
+// свадьбы: свадьбу он берёт из тела, доступ — по общему секрету
+const REVALIDATE_PATH = '/api/revalidate';
+
 export async function proxy(request: NextRequest): Promise<NextResponse> {
+  if (request.nextUrl.pathname === REVALIDATE_PATH) {
+    const headers = new Headers(request.headers);
+    headers.delete(WEDDING_HEADER);
+    return NextResponse.next({ request: { headers } });
+  }
+
   const route = await routeSiteRequest(request.nextUrl, request.headers);
 
-  if (route.kind === 'redirect') return NextResponse.redirect(route.location, 308);
+  if (route.kind === 'redirect') {
+    // 308 по ADR-02, но без кэша в браузере: основной адрес может смениться снова, и
+    // запомненный переход вёл бы по кругу
+    const response = NextResponse.redirect(route.location, 308);
+    response.headers.set('cache-control', 'no-store');
+    return response;
+  }
   if (route.kind === 'unavailable') return plain(503);
   if (route.kind === 'not-found') {
     if (isRouteWithoutPage(request.nextUrl.pathname)) return plain(404);

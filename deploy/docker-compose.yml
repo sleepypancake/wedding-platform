@@ -49,6 +49,8 @@ services:
       SITE_REVALIDATE_SECRET: ${SITE_REVALIDATE_SECRET:?задайте SITE_REVALIDATE_SECRET в deploy/.env}
       SITES_BASE_DOMAIN: ${SITES_BASE_DOMAIN:?задайте SITES_BASE_DOMAIN в deploy/.env}
       SITES_PUBLIC_IPS: ${SITES_PUBLIC_IPS:-}
+      # просьба сайту обновиться идёт по внутренней сети, а не на домен пары
+      SITES_INTERNAL_URL: http://dolce-vita:3002
       # Файлы галереи: local — том storage-data; s3 — задайте S3_* в deploy/.env
       STORAGE_DRIVER: ${STORAGE_DRIVER:-local}
       STORAGE_DIR: /data/storage

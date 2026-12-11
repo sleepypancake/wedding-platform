@@ -210,9 +210,11 @@ function Management({ wedding }: { wedding: Wedding }) {
   });
   const error = update.isError
     ? errorMessage(update.error, {
-        409: wedding.siteFrontendKey
-          ? 'У свадьбы есть сайт: адреса меняются в разделе «Сайт»'
-          : 'Такой адрес уже занят',
+        // 409 на адрес сайта — сайт уже создан (возможно, только что); иначе — занят slug
+        409:
+          update.variables?.body?.siteUrl !== undefined
+            ? 'У свадьбы есть сайт: адреса меняются в разделе «Сайт»'
+            : 'Такой адрес уже занят',
       })
     : '';
   const change = (body: UpdateWeddingManagementRequest) =>

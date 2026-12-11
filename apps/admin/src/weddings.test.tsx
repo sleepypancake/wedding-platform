@@ -335,6 +335,24 @@ describe('Настройки: срок ответа, адрес и языки с
     );
   });
 
+  it('с сайтом: «Сохранено» не пропадает, когда форма получает новые языки', async () => {
+    const before: Wedding = { ...site, siteFrontendKey: 'dolce-vita', languages: ['ru'] };
+    stubApi({
+      [ME]: json(meAs('COUPLE')),
+      [GET]: json(before),
+      [`PUT ${API}/languages`]: json({ ...before, languages: ['ru', 'en'] }),
+    });
+    renderAt(PAGE);
+
+    fireEvent.click(await screen.findByRole('checkbox', { name: 'Английский (en)' }));
+    fireEvent.click(await button('Сохранить языки'));
+
+    // шапка показывает новые языки — форма уже пересоздана по ним, а статус остался
+    await screen.findByText(/Языки сайта: Русский \(ru\) — основной, Английский \(en\)/);
+    expect(await screen.findByRole('status')).toHaveTextContent('Сохранено');
+    expect(screen.getByRole('checkbox', { name: 'Английский (en)' })).toBeChecked();
+  });
+
   it('с сайтом: снять все языки нельзя', async () => {
     const api = open('COUPLE', { ...site, siteFrontendKey: 'dolce-vita', languages: ['ru'] });
     fireEvent.click(await screen.findByRole('checkbox', { name: 'Русский (ru)' }));
