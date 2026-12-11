@@ -1,5 +1,6 @@
 import { isToken } from '@wedding/site-kit';
 import { DEFAULT_API_URL } from './api-status';
+import { WEDDING_HEADER, weddingIdFrom } from './wedding-host';
 
 // Браузер гостя к API не ходит (ADR-01): страница обращается к маршрутам этого сайта, а сервер
 // сайта передаёт запрос в API вместе с токеном. Токен нигде не пишется в логи.
@@ -43,12 +44,18 @@ async function readLimited(request: Request, limit: number): Promise<string | nu
 export interface ProxyOptions {
   fetch?: typeof fetch;
   apiUrl?: string;
+  // свадьба адреса; по умолчанию — из WEDDING_ID или заголовка от proxy.ts
+  weddingId?: string | null;
 }
 
 export async function proxyGuestRequest(
   request: Request,
   path: GuestPath,
-  { fetch: fetchApi = fetch, apiUrl = process.env.API_URL || DEFAULT_API_URL }: ProxyOptions = {},
+  {
+    fetch: fetchApi = fetch,
+    apiUrl = process.env.API_URL || DEFAULT_API_URL,
+    weddingId = weddingIdFrom(request.headers),
+  }: ProxyOptions = {},
 ): Promise<Response> {
   const header = request.headers.get('authorization') ?? '';
   const token = header.startsWith('Bearer ') ? header.slice('Bearer '.length) : null;
@@ -70,6 +77,8 @@ export async function proxyGuestRequest(
       method: request.method,
       headers: {
         authorization: `Bearer ${token}`,
+        // API сверит свадьбу токена со свадьбой адреса (ADR-02 плана site-domains)
+        ...(weddingId ? { [WEDDING_HEADER]: weddingId } : {}),
         ...(body === undefined ? {} : { 'content-type': 'application/json' }),
       },
       body,

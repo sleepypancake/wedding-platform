@@ -45,7 +45,7 @@ describe('флаги сайта', () => {
     expect(handler).not.toHaveBeenCalled();
   });
 
-  it('withFeature: включено без WEDDING_ID — 503 и одна строка в логе без значений', async () => {
+  it('withFeature: включено, а свадьба не известна — 503 и одна строка в логе без значений', async () => {
     config.siteConfig.features.gallery = true;
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
     const handler = vi.fn<(request: Request) => Promise<Response>>(async () => new Response('ok'));
@@ -58,9 +58,20 @@ describe('флаги сайта', () => {
     expect(String(log.mock.calls[0]?.[0])).toContain('WEDDING_ID');
   });
 
+  it('withFeature: свадьба из заголовка proxy.ts (один сервер на все свадьбы)', async () => {
+    config.siteConfig.features.gallery = true;
+    const handler = vi.fn<(request: Request) => Promise<Response>>(async () => new Response('ok'));
+    const request = new Request('http://site.test/x', {
+      headers: { 'x-site-wedding-id': '5a1e0000-0000-4000-8000-000000000001' },
+    });
+
+    expect((await withFeature('gallery', handler)(request)).status).toBe(200);
+    expect(handler).toHaveBeenCalledOnce();
+  });
+
   it('withFeature: включено и свадьба задана — вызывает обработчик с теми же аргументами', async () => {
     config.siteConfig.features.rsvp = true;
-    vi.stubEnv('WEDDING_ID', 'test-wedding');
+    vi.stubEnv('WEDDING_ID', '5a1e0000-0000-4000-8000-000000000002');
     const handler = vi.fn(async (_request: Request, ctx: { id: string }) => new Response(ctx.id));
 
     const response = await withFeature('rsvp', handler)(new Request('http://site.test/x'), {

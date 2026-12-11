@@ -1,6 +1,7 @@
 import { ALBUM_ACCESS_HEADER, UPLOAD_MAX_BYTES } from '@wedding/contracts';
 import { isToken } from '@wedding/site-kit';
 import { DEFAULT_API_URL } from './api-status';
+import { WEDDING_HEADER, weddingIdFrom } from './wedding-host';
 
 // Как и страница приглашения, галерея не ходит в API из браузера (ADR-01, ADR-03): сервер сайта
 // передаёт запрос дальше и возвращает только то, что гостю нужно. Токены в логи не пишутся.
@@ -51,6 +52,8 @@ async function readLimited(request: Request, limit: number): Promise<Buffer | nu
 export interface GalleryProxyOptions {
   fetch?: typeof fetch;
   apiUrl?: string;
+  // свадьба адреса; по умолчанию — из WEDDING_ID или заголовка от proxy.ts
+  weddingId?: string | null;
 }
 
 export interface GalleryRoute {
@@ -71,6 +74,7 @@ export async function proxyGalleryRequest(
   {
     fetch: fetchApi = fetch,
     apiUrl = process.env.API_URL || DEFAULT_API_URL,
+    weddingId = weddingIdFrom(request.headers),
   }: GalleryProxyOptions = {},
 ): Promise<Response> {
   const header = request.headers.get('authorization') ?? '';
@@ -80,7 +84,11 @@ export async function proxyGalleryRequest(
   const validToken = isToken(token) ? token : null;
 
   const headers: Record<string, string> = {};
-  if (route.token !== 'none' && validToken) headers.authorization = `Bearer ${validToken}`;
+  if (route.token !== 'none' && validToken) {
+    headers.authorization = `Bearer ${validToken}`;
+    // токен другой свадьбы на этом адресе не подходит (ADR-02 плана site-domains)
+    if (weddingId) headers[WEDDING_HEADER] = weddingId;
+  }
   if (route.albumAccess) {
     const access = request.headers.get(ALBUM_ACCESS_HEADER);
     if (access && ACCESS_PATTERN.test(access)) headers[ALBUM_ACCESS_HEADER] = access;

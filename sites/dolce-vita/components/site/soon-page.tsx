@@ -4,13 +4,14 @@ import { uiFor } from '@/content/ui';
 import type { SiteLocale } from '@/site.config';
 
 // Заглушка без личных данных (ADR-04 site-content): сайт ещё не опубликован, API недоступен без
-// удачной версии или ссылка предпросмотра устарела. Только герб и общая фраза.
+// удачной версии, ссылка предпросмотра устарела или по адресу нет сайта (ADR-02 site-domains).
+// Только герб и общая фраза.
 export function SoonPage({
   locale,
   variant = 'soon',
 }: {
   locale: SiteLocale;
-  variant?: 'soon' | 'previewExpired';
+  variant?: 'soon' | 'previewExpired' | 'siteNotFound';
 }) {
   const text = uiFor(locale)[variant];
   return (

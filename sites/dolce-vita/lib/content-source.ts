@@ -4,6 +4,7 @@ import {
   siteContentResponseSchema,
   type SiteContentResponse,
 } from '@wedding/contracts';
+import { headers } from 'next/headers';
 import { cache } from 'react';
 import { DEFAULT_API_URL } from './api-status';
 import { isId } from './gallery-proxy';
@@ -14,13 +15,16 @@ import {
   siteLocales,
   type SiteData,
 } from './site-data';
+import { weddingIdFrom } from './wedding-host';
 import { siteConfig, type SiteLocale } from '@/site.config';
 
 // Откуда сайт берёт наполнение (ADR-04 плана site-content). Браузер гостя к API не ходит:
 // всё ниже выполняется на сервере сайта.
 
-// Тег кэша ответа API: его сбрасывает /api/revalidate после публикации
+// Тег кэша ответа API — свой у каждой свадьбы: один сервер обслуживает много свадеб, и
+// /api/revalidate после публикации сбрасывает только тег опубликованной (ADR-02 site-domains)
 export const CONTENT_TAG = 'site-content';
+export const contentTag = (weddingId: string): string => `${CONTENT_TAG}:${weddingId}`;
 // Если вызов после публикации не дошёл — наполнение обновится по таймеру
 export const CONTENT_REVALIDATE_SECONDS = 600;
 const TIMEOUT_MS = 10_000;
@@ -62,7 +66,7 @@ function parse(body: unknown): SiteContentResponse | null {
 export async function loadPublished(options: SourceOptions = {}): Promise<Loaded> {
   const { fetchApi, apiUrl, weddingId } = resolveOptions(options);
   if (!isId(weddingId)) {
-    console.error('[site] WEDDING_ID не задан или неверен: наполнение не загружается');
+    console.error('[site] свадьба не известна (WEDDING_ID или адрес): наполнение не загружается');
     return { status: 'soon' };
   }
 
@@ -76,7 +80,7 @@ export async function loadPublished(options: SourceOptions = {}): Promise<Loaded
     const response = await fetchApi(`${apiUrl}/site/${weddingId}/content`, {
       headers: { accept: 'application/json' },
       cache: 'force-cache',
-      next: { revalidate: CONTENT_REVALIDATE_SECONDS, tags: [CONTENT_TAG] },
+      next: { revalidate: CONTENT_REVALIDATE_SECONDS, tags: [contentTag(weddingId)] },
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     // снято с публикации или ещё не опубликовано: прошлую версию больше не показываем
@@ -180,5 +184,10 @@ export async function sitePageState(
   return data ? { kind: 'page', data } : { kind: 'missing' };
 }
 
+// Свадьба запроса для страниц: WEDDING_ID или адрес сайта (proxy.ts)
+export const currentWeddingId = async (): Promise<string> => weddingIdFrom(await headers()) ?? '';
+
 // Одна загрузка на запрос: страница и её метаданные берут одно и то же
-export const pageStateFor = cache((locale: SiteLocale | null) => sitePageState(locale));
+export const pageStateFor = cache(async (locale: SiteLocale | null) =>
+  sitePageState(locale, { weddingId: await currentWeddingId() }),
+);

@@ -32,6 +32,8 @@ const OPEN = ['(site)/page.tsx', '[locale]/page.tsx'];
 // Служебные маршруты наполнения сайта (план site-content): закрыты не флагом части, а своей
 // проверкой — она и записана здесь рядом с маршрутом
 const CONTENT: Record<string, string> = {
+  // «Сайт не найден» для неизвестного адреса (ADR-02 site-domains): всегда 404 без обращения к API
+  '(unknown)/site-not-found/page.tsx': 'notFound()',
   // варианты образца — только в режиме образца или в `next dev`
   '[locale]/samples/[sample]/page.tsx': "process.env.CONTENT_SOURCE === 'fixtures'",
   // черновик — только по ключу предпросмотра

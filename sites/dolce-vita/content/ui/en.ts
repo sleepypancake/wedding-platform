@@ -112,4 +112,8 @@ export const en: SiteUi = {
     title: 'This link has expired',
     text: 'A preview link works for 15 minutes. Open the preview from the admin panel again.',
   },
+  siteNotFound: {
+    title: 'Site not found',
+    text: 'There is no wedding invitation at this address. Please check the link you received.',
+  },
 };
