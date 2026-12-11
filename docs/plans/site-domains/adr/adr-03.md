@@ -1,7 +1,7 @@
 ---
 title: "ADR-03: Сборка для хостинга"
 date: 2026-12-11
-status: proposed
+status: accepted
 tags:
   - wedding-platform
   - adr

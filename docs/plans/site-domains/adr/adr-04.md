@@ -1,7 +1,7 @@
 ---
 title: "ADR-04: Языки сайта из админки"
 date: 2026-12-11
-status: proposed
+status: accepted
 tags:
   - wedding-platform
   - adr

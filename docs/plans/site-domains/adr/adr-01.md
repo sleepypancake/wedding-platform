@@ -1,7 +1,7 @@
 ---
 title: "ADR-01: Адреса сайта свадьбы"
 date: 2026-12-11
-status: proposed
+status: accepted
 tags:
   - wedding-platform
   - adr

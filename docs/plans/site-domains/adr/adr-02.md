@@ -1,7 +1,7 @@
 ---
 title: "ADR-02: Один сервер dolce-vita на все свадьбы"
 date: 2026-12-11
-status: proposed
+status: accepted
 tags:
   - wedding-platform
   - adr
