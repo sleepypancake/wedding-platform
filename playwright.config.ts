@@ -17,6 +17,10 @@ export const SITE_URL = 'http://localhost:3101';
 export const DOLCE_URL = 'http://localhost:3102';
 // Тот же сайт на живом API: наполнение свадьбы SITE_WEDDING из админки (план site-content)
 export const DOLCE_LIVE_URL = 'http://localhost:3103';
+// Тот же сайт без WEDDING_ID: один сервер на все свадьбы, свадьба — по адресу запроса
+// (план site-domains). Домен платформы в e2e — localhost:3104, адреса сайтов — *.localhost:3104
+export const DOLCE_HOSTS_URL = 'http://localhost:3104';
+export const SITES_BASE_DOMAIN = new URL(DOLCE_HOSTS_URL).host;
 // Закрытый порт: если сайт всё же обратится к API, запрос упадёт, а тест это заметит
 const CLOSED_API_URL = 'http://localhost:3199';
 
@@ -45,6 +49,8 @@ export default defineConfig({
         STORAGE_DIR: E2E_STORAGE_DIR,
         // после публикации API сбрасывает кэш сайта dolce-vita на живом API
         SITE_REVALIDATE_SECRET: TEST_SITE_REVALIDATE_SECRET,
+        // поддомены сайтов на localhost; DNS не нужен — адреса *.localhost проверяются сразу
+        SITES_BASE_DOMAIN,
       },
     },
     {
@@ -73,6 +79,16 @@ export default defineConfig({
       env: {
         API_URL,
         WEDDING_ID: SITE_WEDDING.id,
+        SITE_REVALIDATE_SECRET: TEST_SITE_REVALIDATE_SECRET,
+        __NEXT_PROCESSED_ENV: 'true',
+      },
+    },
+    {
+      // без WEDDING_ID: свадьбу выбирает адрес запроса. Готовность — по статичному файлу
+      command: `pnpm --filter @wedding/site-dolce-vita exec next start --port ${new URL(DOLCE_HOSTS_URL).port}`,
+      url: `${DOLCE_HOSTS_URL}/art/bow.webp`,
+      env: {
+        API_URL,
         SITE_REVALIDATE_SECRET: TEST_SITE_REVALIDATE_SECRET,
         __NEXT_PROCESSED_ENV: 'true',
       },

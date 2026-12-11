@@ -65,6 +65,7 @@ describe('POST /weddings', () => {
       rsvpDeadline: null,
       siteUrl: null,
       languages: ['ru'],
+      siteFrontendKey: null,
     });
   });
 

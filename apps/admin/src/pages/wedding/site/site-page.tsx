@@ -10,6 +10,7 @@ import { QueryState } from '@/components/query-state';
 import { Button } from '@/components/ui/button';
 import { errorMessage } from '@/lib/error-message';
 import { useWedding } from '@/pages/wedding/wedding-context';
+import { SiteAddresses } from './site-addresses';
 import { SiteEditor } from './site-editor';
 
 // Раздел «Сайт» (ADR-05 плана site-content): наполнение сайта свадьбы по схеме его дизайна
@@ -50,7 +51,12 @@ function Site() {
                 <p role="alert">Дизайн сайта «{data.frontendKey}» неизвестен этой версии админки</p>
               );
             }
-            return <SiteEditor website={data} schema={schema} />;
+            return (
+              <>
+                <SiteEditor website={data} schema={schema} />
+                <SiteAddresses />
+              </>
+            );
           }}
         </QueryState>
       )}

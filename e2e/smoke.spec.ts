@@ -1,12 +1,15 @@
 import { expect, test } from '@playwright/test';
 import { ADMIN_URL, SITE_URL } from '../playwright.config';
+import { LAYOUT_EMAIL, PASSWORD } from './accounts';
 import { collectErrors, signIn } from './helpers';
 
 test('админка после входа получает ответ API', async ({ page }) => {
   const errors = collectErrors(page);
 
   await page.goto(ADMIN_URL);
-  await signIn(page);
+  // не учётная запись пары: её входы в других сценариях почти исчерпывают предел
+  // (10 входов на email за 15 минут)
+  await signIn(page, PASSWORD, LAYOUT_EMAIL);
 
   await expect(page.getByRole('status')).toHaveText('API работает');
   expect(errors).toEqual([]);

@@ -2,6 +2,7 @@ import { contentMediaVariantSchema, PREVIEW_KEY_HEADER } from '@wedding/contract
 import { DEFAULT_API_URL } from './api-status';
 import { isPreviewKey } from './content-source';
 import { isId } from './gallery-proxy';
+import { weddingIdFrom } from './wedding-host';
 
 const TIMEOUT_MS = 15_000;
 // фото — личные данные: после снятия с публикации или замены фото кэш браузера и CDN держит его
@@ -26,7 +27,7 @@ export async function proxyContentMedia(
   {
     fetch: fetchApi = fetch,
     apiUrl = process.env.API_URL || DEFAULT_API_URL,
-    weddingId = process.env.WEDDING_ID ?? '',
+    weddingId = weddingIdFrom(request.headers) ?? '',
   }: ContentMediaOptions = {},
 ): Promise<Response> {
   if (!isId(weddingId) || !isId(assetId) || !contentMediaVariantSchema.safeParse(variant).success) {

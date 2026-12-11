@@ -49,6 +49,7 @@ export const defaultWedding: Wedding = {
   rsvpDeadline: null,
   siteUrl: 'https://wedding.example.test',
   languages: ['ru'],
+  siteFrontendKey: null,
 };
 
 export type Reply = () => Response | Promise<Response>;
@@ -71,6 +72,12 @@ export function stubApi(replies: Record<string, Reply>) {
     [`GET /api/weddings/${WEDDING_ID}/albums`]: json([]),
     // языки свадьбы нужны окнам семьи; одного языка достаточно, чтобы выбора не было
     [`GET /api/weddings/${WEDDING_ID}`]: json(defaultWedding),
+    // блок «Адреса» в разделе «Сайт»
+    [`GET /api/weddings/${WEDDING_ID}/website/domains`]: json({
+      domains: [],
+      baseDomain: 'example.test',
+      dnsTarget: { cname: 'example.test', addresses: [] },
+    }),
     ...replies,
   };
 

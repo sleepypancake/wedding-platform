@@ -1,3 +1,5 @@
+import { isIP } from 'node:net';
+import { normalizeHostname } from '@wedding/contracts';
 import { z } from 'zod';
 import { localDatabaseUrl } from './database-url.js';
 
@@ -55,6 +57,29 @@ function requireS3Variables(
   }
 }
 
+// Домен платформы для поддоменов сайтов (ADR-01 плана site-domains): example.test; для
+// разработки — localhost с портом (localhost:3002), тогда сайтам доступны адреса *.localhost
+const baseDomain = z
+  .string()
+  .transform((value) => value.trim().toLowerCase())
+  .refine(
+    (value) =>
+      /^localhost(:\d{1,5})?$/.test(value) ||
+      normalizeHostname(value, { allowLocal: true }) === value,
+    'Нужен домен вида example.test без схемы и пути',
+  );
+
+// Адреса сервера для записей A/AAAA своих доменов: через запятую
+const publicIps = z
+  .string()
+  .transform((value) =>
+    value
+      .split(',')
+      .map((item) => item.trim().toLowerCase())
+      .filter(Boolean),
+  )
+  .refine((items) => items.every((item) => isIP(item) !== 0), 'Нужны IP-адреса через запятую');
+
 const configSchema = z
   .object({
     PORT: z.coerce.number().int().min(1).max(65535).default(3000),
@@ -71,6 +96,13 @@ const configSchema = z
     // общий секрет с сайтами свадеб: после публикации API просит сайт обновиться (ADR-04 плана
     // site-content). Нет — просьба не отправляется, сайт обновится по таймеру
     SITE_REVALIDATE_SECRET: z.string().min(32, 'Не короче 32 символов').max(256).optional(),
+    // домен платформы: поддомен <slug>.<домен> создаётся вместе с сайтом; нет — не создаётся
+    SITES_BASE_DOMAIN: baseDomain.optional(),
+    // адреса сервера сайтов: свой домен проходит проверку записью A/AAAA на один из них
+    SITES_PUBLIC_IPS: publicIps.default([]),
+    // внутренний адрес сервера сайтов (http://dolce-vita:3002): просьба обновиться уходит туда,
+    // а не на адрес свадьбы — общий секрет не покидает сервер. Нет — на основной адрес сайта
+    SITES_INTERNAL_URL: z.url({ protocol: /^https?$/ }).optional(),
     ...storageFields,
   })
   .superRefine(requireS3Variables)

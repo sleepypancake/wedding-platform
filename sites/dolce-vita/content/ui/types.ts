@@ -51,6 +51,8 @@ export interface SiteUi {
   soon: { title: string; text: string };
   // ссылка предпросмотра устарела или неверна (ключ живёт 15 минут)
   previewExpired: { title: string; text: string };
+  // по этому адресу сайта нет (ADR-02 плана site-domains): без названий и личных данных
+  siteNotFound: { title: string; text: string };
 }
 
 // Неудача загрузки или отправки ответа (site-kit InvitationResult)

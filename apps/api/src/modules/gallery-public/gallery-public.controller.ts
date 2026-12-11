@@ -22,6 +22,7 @@ import {
 import { SkipThrottle, ThrottlerGuard } from '@nestjs/throttler';
 import {
   ALBUM_ACCESS_HEADER,
+  SITE_WEDDING_HEADER,
   publicAlbumPhotosSchema,
   publicGallerySchema,
   unlockAlbumRequestSchema,
@@ -33,7 +34,7 @@ import {
 } from '@wedding/contracts';
 import { IdPipe } from '../../shared/id.pipe.js';
 import { Public } from '../auth/public.decorator.js';
-import { bearerToken } from '../rsvp/guest-token.js';
+import { GuestTokens, siteWeddingHeader } from '../rsvp/guest-tokens.js';
 import { UNLOCK_THROTTLE_NAME } from './gallery-throttle.js';
 import { GalleryViewService } from './gallery-view.service.js';
 
@@ -60,7 +61,10 @@ const accessHeader = ApiHeader({
 @ApiTooManyRequestsResponse({ description: 'Слишком много запросов' })
 @Controller()
 export class GalleryPublicController {
-  constructor(@Inject(GalleryViewService) private readonly view: GalleryViewService) {}
+  constructor(
+    @Inject(GalleryViewService) private readonly view: GalleryViewService,
+    @Inject(GuestTokens) private readonly tokens: GuestTokens,
+  ) {}
 
   // свадьба в адресе — только настройка сайта (WEDDING_ID); название параметра не weddingId:
   // маршруты свадьбы с таким именем проверяются на право доступа
@@ -103,8 +107,12 @@ export class GalleryPublicController {
     summary: 'Альбомы для гостя с приглашением: открытые и «только по приглашению»',
   })
   @ApiOkResponse({ description: 'Альбомы', standardSchema: publicGallerySchema })
-  guestGallery(@Headers('authorization') authorization?: string): Promise<PublicGallery> {
-    const token = bearerToken(authorization);
+  @siteWeddingHeader
+  async guestGallery(
+    @Headers('authorization') authorization?: string,
+    @Headers(SITE_WEDDING_HEADER) siteWedding?: string,
+  ): Promise<PublicGallery> {
+    const token = await this.tokens.token(authorization, siteWedding);
     if (!token) throw new NotFoundException();
 
     return this.view.guestGallery(token);
@@ -119,13 +127,16 @@ export class GalleryPublicController {
     summary: 'Одобренные фото альбома с подписанными ссылками, если альбом гостю доступен',
   })
   @ApiOkResponse({ description: 'Альбом и фото', standardSchema: publicAlbumPhotosSchema })
-  photos(
+  @siteWeddingHeader
+  async photos(
     @Param('albumId', IdPipe) albumId: string,
     @Headers('authorization') authorization?: string,
     @Headers(ALBUM_ACCESS_HEADER) albumAccess?: string,
+    @Headers(SITE_WEDDING_HEADER) siteWedding?: string,
   ): Promise<PublicAlbumPhotos> {
+    // токен другой свадьбы — как будто приглашения нет
     return this.view.albumPhotos(albumId, {
-      invitationToken: bearerToken(authorization),
+      invitationToken: await this.tokens.token(authorization, siteWedding),
       albumAccess,
     });
   }

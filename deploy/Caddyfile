@@ -1,0 +1,72 @@
+# Вход на сервер платформы (ADR-03 плана site-domains): сертификаты и маршруты.
+# Значения {$...} берутся из окружения контейнера caddy (deploy/docker-compose.yml).
+#
+#   {$ADMIN_HOST}            — админка и её API (/api, /media)
+#   *.{$SITES_BASE_DOMAIN}   — поддомены платформы: сайты свадеб, общий сертификат
+#   любой другой адрес       — свои домены пар: сертификат по запросу, только для
+#                              проверенных адресов (API /site/tls-allowed)
+
+{
+	email {$ACME_EMAIL}
+
+	# Перед выпуском сертификата для незнакомого адреса Caddy спрашивает API: 200 — можно.
+	# Так чужой домен, направленный на сервер, не заставит выпускать сертификаты.
+	on_demand_tls {
+		ask http://api:3000/site/tls-allowed
+	}
+
+	# адрес в Host должен совпадать с адресом соединения (SNI): иначе запрос с чужим Host
+	# по сертификату настоящего сайта перебирал бы адреса у сервера сайтов
+	servers {
+		strict_sni_host on
+	}
+}
+
+# Все сайты свадеб обслуживает один сервер dolce-vita: свадьбу он выбирает по адресу
+# запроса (TRUST_PROXY=true — читает X-Forwarded-Host, который ставит Caddy)
+(wedding-site) {
+	encode zstd gzip
+	reverse_proxy dolce-vita:3002
+}
+
+# Админка: статика из образа admin, запросы к API — по /api того же адреса
+{$ADMIN_HOST} {
+	encode zstd gzip
+
+	handle_path /api/* {
+		reverse_proxy api:3000
+	}
+
+	# подписанные ссылки на файлы галереи (STORAGE_DRIVER=local)
+	handle /media/* {
+		reverse_proxy api:3000
+	}
+
+	handle {
+		reverse_proxy admin:8080
+	}
+}
+
+# Поддомены платформы. Общий сертификат на *.домен выпускается через DNS регистратора:
+# CADDY_DNS_PROVIDER — имя модуля (из CADDY_DNS_MODULE), CADDY_DNS_API_TOKEN — его ключ.
+# Модуля под регистратора нет — замените блок tls на `tls { on_demand }`: тогда каждый
+# поддомен получит свой сертификат при первом открытии (deploy/README.md).
+*.{$SITES_BASE_DOMAIN} {
+	tls {
+		dns {$CADDY_DNS_PROVIDER} {$CADDY_DNS_API_TOKEN}
+	}
+	import wedding-site
+}
+
+# Свои домены пар
+https:// {
+	tls {
+		on_demand
+	}
+	import wedding-site
+}
+
+# По http — только переадресация на https (подтверждения ACME Caddy обработает раньше)
+http:// {
+	redir https://{host}{uri} 308
+}

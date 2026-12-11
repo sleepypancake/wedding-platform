@@ -1,0 +1,40 @@
+# Контекст сборки образов — корень монорепо (deploy/README.md).
+# Секреты и локальные настройки в образ не попадают никогда.
+**/.env
+**/.env.*
+**/*.pem
+**/*.p8
+**/*.p12
+**/*.key
+**/*.secrets
+**/secrets.json
+**/*.keystore
+**/*.jks
+**/*.mobileprovision
+**/*.log
+**/*.dump
+**/*.sql.gz
+.claude
+.agents
+.codex
+.cline
+.opencode
+
+# Собирается внутри образа заново
+**/node_modules
+**/dist
+**/.next
+**/*.tsbuildinfo
+**/next-env.d.ts
+apps/api/src/generated
+
+# Не нужно для сборки
+.git
+docs
+e2e
+deploy
+test-results
+playwright-report
+coverage
+**/.local-storage
+**/.DS_Store

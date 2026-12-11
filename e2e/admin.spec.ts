@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { ADMIN_URL } from '../playwright.config';
-import { COUPLE_EMAIL, PASSWORD, WEDDING } from './accounts';
+import { COUPLE_EMAIL, LAYOUT_EMAIL, PASSWORD, WEDDING } from './accounts';
 import { collectErrors, expectHome, signIn } from './helpers';
 
 const loginHeading = { name: 'Вход в админку' };
@@ -36,7 +36,8 @@ test('вход, перезагрузка страницы и выход', async 
 test('неверный пароль: ошибка и никакой сессии', async ({ page, context }) => {
   await page.goto(`${ADMIN_URL}/login`);
 
-  await signIn(page, 'wrong-test-password');
+  // неверная попытка тоже считается в пределе входов на email: не тратим попытки пары
+  await signIn(page, 'wrong-test-password', LAYOUT_EMAIL);
 
   await expect(page.getByRole('alert')).toHaveText('Неверный email или пароль');
   await expect(page).toHaveURL(`${ADMIN_URL}/login`);

@@ -19,6 +19,7 @@ import { QuestionsModule } from './modules/questions/questions.module.js';
 import { ResponsesModule } from './modules/responses/responses.module.js';
 import { RsvpModule } from './modules/rsvp/rsvp.module.js';
 import { SiteContentModule } from './modules/site-content/site-content.module.js';
+import { SiteDomainsModule } from './modules/site-domains/site-domains.module.js';
 import { WeddingsModule } from './modules/weddings/weddings.module.js';
 import { ConfigModule } from './shared/config.module.js';
 import { InvalidJsonFilter } from './shared/invalid-json.filter.js';
@@ -43,6 +44,7 @@ import { InvalidJsonFilter } from './shared/invalid-json.filter.js';
     QuestionsModule,
     ResponsesModule,
     SiteContentModule,
+    SiteDomainsModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: InvalidJsonFilter },

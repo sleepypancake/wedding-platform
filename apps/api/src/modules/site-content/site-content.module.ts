@@ -15,5 +15,7 @@ import { WebsiteService } from './website.service.js';
   imports: [GalleryModule, ThrottlerModule.forRoot(siteThrottle)],
   controllers: [WebsiteController, SitePublicController],
   providers: [WebsiteService, SiteViewService, PreviewKeys, SiteNotifier],
+  // адреса сайта (site-domains) тоже просят сайт обновиться
+  exports: [SiteNotifier],
 })
 export class SiteContentModule {}

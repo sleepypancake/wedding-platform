@@ -43,7 +43,31 @@ describe('loadConfig', () => {
       STORAGE_DRIVER: 'local',
       STORAGE_DIR: '.local-storage',
       S3_REGION: 'auto',
+      SITES_PUBLIC_IPS: [],
     });
+  });
+
+  it('домен платформы и адреса сервера сайтов', () => {
+    const config = loadConfig({
+      ...KEY,
+      SITES_BASE_DOMAIN: 'Sites.Example.TEST',
+      SITES_PUBLIC_IPS: '192.0.2.10, 2001:DB8::10',
+    });
+    expect(config.SITES_BASE_DOMAIN).toBe('sites.example.test');
+    expect(config.SITES_PUBLIC_IPS).toEqual(['192.0.2.10', '2001:db8::10']);
+    // разработка: домен платформы на localhost с портом
+    expect(loadConfig({ ...KEY, SITES_BASE_DOMAIN: 'localhost:3002' }).SITES_BASE_DOMAIN).toBe(
+      'localhost:3002',
+    );
+    expect(() => loadConfig({ ...KEY, SITES_BASE_DOMAIN: 'https://example.test' })).toThrow(
+      /SITES_BASE_DOMAIN/,
+    );
+    expect(() => loadConfig({ ...KEY, SITES_BASE_DOMAIN: 'example.test:8443' })).toThrow(
+      /SITES_BASE_DOMAIN/,
+    );
+    expect(() => loadConfig({ ...KEY, SITES_PUBLIC_IPS: '192.0.2.10,example.test' })).toThrow(
+      /SITES_PUBLIC_IPS/,
+    );
   });
 
   it('выключает Secure у cookie только явным false', () => {

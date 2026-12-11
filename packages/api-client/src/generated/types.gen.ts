@@ -201,6 +201,7 @@ export type CreateWeddingResponses = {
         rsvpDeadline: string | null;
         siteUrl: string | null;
         languages: Array<string>;
+        siteFrontendKey: string | null;
     };
 };
 
@@ -244,6 +245,7 @@ export type GetWeddingResponses = {
         rsvpDeadline: string | null;
         siteUrl: string | null;
         languages: Array<string>;
+        siteFrontendKey: string | null;
     };
 };
 
@@ -292,6 +294,7 @@ export type UpdateWeddingResponses = {
         rsvpDeadline: string | null;
         siteUrl: string | null;
         languages: Array<string>;
+        siteFrontendKey: string | null;
     };
 };
 
@@ -325,7 +328,7 @@ export type UpdateWeddingManagementErrors = {
      */
     404: unknown;
     /**
-     * Адрес (slug) занят
+     * Адрес (slug) занят или у свадьбы есть сайт: адрес сайта меняется в «Адресах»
      */
     409: unknown;
 };
@@ -344,10 +347,61 @@ export type UpdateWeddingManagementResponses = {
         rsvpDeadline: string | null;
         siteUrl: string | null;
         languages: Array<string>;
+        siteFrontendKey: string | null;
     };
 };
 
 export type UpdateWeddingManagementResponse = UpdateWeddingManagementResponses[keyof UpdateWeddingManagementResponses];
+
+export type UpdateWeddingLanguagesData = {
+    body: {
+        languages: Array<string>;
+    };
+    path: {
+        weddingId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/languages';
+};
+
+export type UpdateWeddingLanguagesErrors = {
+    /**
+     * Пустой список, повтор или язык, которого нет у дизайна
+     */
+    400: unknown;
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы нет или она чужая
+     */
+    404: unknown;
+};
+
+export type UpdateWeddingLanguagesResponses = {
+    /**
+     * Изменено
+     */
+    200: {
+        id: string;
+        name: string;
+        slug: string;
+        status: 'DRAFT' | 'ACTIVE' | 'ARCHIVED';
+        eventDate: string | null;
+        timezone: string;
+        rsvpDeadline: string | null;
+        siteUrl: string | null;
+        languages: Array<string>;
+        siteFrontendKey: string | null;
+    };
+};
+
+export type UpdateWeddingLanguagesResponse = UpdateWeddingLanguagesResponses[keyof UpdateWeddingLanguagesResponses];
 
 export type ListMembersData = {
     body?: never;
@@ -1717,6 +1771,10 @@ export type GetGuestGalleryData = {
          * Bearer <токен приглашения>
          */
         Authorization: string;
+        /**
+         * Свадьба адреса, на котором гость открыл ссылку: токен другой свадьбы не подходит
+         */
+        'x-site-wedding-id'?: string;
     };
     path?: never;
     query?: never;
@@ -1762,6 +1820,10 @@ export type GetAlbumPhotosData = {
          * Отметка доступа к альбому с паролем, полученная из unlock
          */
         'x-album-access'?: string;
+        /**
+         * Свадьба адреса, на котором гость открыл ссылку: токен другой свадьбы не подходит
+         */
+        'x-site-wedding-id'?: string;
     };
     path: {
         albumId: string;
@@ -1813,6 +1875,10 @@ export type ListGuestUploadsData = {
          * Bearer <токен приглашения>: токен берётся из ссылки гостя
          */
         authorization: string;
+        /**
+         * Свадьба адреса, на котором гость открыл ссылку: токен другой свадьбы не подходит
+         */
+        'x-site-wedding-id': string;
     };
     path?: never;
     query?: never;
@@ -1857,6 +1923,10 @@ export type UploadGuestPhotoData = {
          * Bearer <токен приглашения>: токен берётся из ссылки гостя
          */
         authorization: string;
+        /**
+         * Свадьба адреса, на котором гость открыл ссылку: токен другой свадьбы не подходит
+         */
+        'x-site-wedding-id': string;
     };
     path?: never;
     query?: never;
@@ -1909,6 +1979,10 @@ export type DeleteGuestUploadData = {
          * Bearer <токен приглашения>: токен берётся из ссылки гостя
          */
         authorization: string;
+        /**
+         * Свадьба адреса, на котором гость открыл ссылку: токен другой свадьбы не подходит
+         */
+        'x-site-wedding-id': string;
     };
     path: {
         photoId: string;
@@ -2367,6 +2441,10 @@ export type GetGuestInvitationData = {
          * Bearer <токен приглашения>: токен берётся из ссылки гостя
          */
         Authorization: string;
+        /**
+         * Свадьба адреса, на котором гость открыл ссылку: токен другой свадьбы не подходит
+         */
+        'x-site-wedding-id': string;
     };
     path?: never;
     query?: never;
@@ -2450,6 +2528,10 @@ export type SubmitGuestRsvpData = {
         }>;
     };
     headers: {
+        /**
+         * Свадьба адреса, на котором гость открыл ссылку: токен другой свадьбы не подходит
+         */
+        'x-site-wedding-id': string;
         /**
          * Bearer <токен приглашения>: токен берётся из ссылки гостя
          */
@@ -3576,6 +3658,307 @@ export type GetSiteMediaErrors = {
 export type GetSiteMediaResponses = {
     /**
      * Файл WebP
+     */
+    200: unknown;
+};
+
+export type ListWebsiteDomainsData = {
+    body?: never;
+    path: {
+        weddingId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/website/domains';
+};
+
+export type ListWebsiteDomainsErrors = {
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы, сайта или адреса нет
+     */
+    404: unknown;
+};
+
+export type ListWebsiteDomainsResponses = {
+    /**
+     * Адреса
+     */
+    200: {
+        domains: Array<{
+            id: string;
+            hostname: string;
+            kind: 'SUBDOMAIN' | 'CUSTOM';
+            isPrimary: boolean;
+            verifiedAt: string | null;
+            url: string;
+        }>;
+        baseDomain: string | null;
+        dnsTarget: {
+            cname: string | null;
+            addresses: Array<string>;
+        };
+    };
+};
+
+export type ListWebsiteDomainsResponse = ListWebsiteDomainsResponses[keyof ListWebsiteDomainsResponses];
+
+export type AddWebsiteDomainData = {
+    body: {
+        hostname: string;
+    };
+    path: {
+        weddingId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/website/domains';
+};
+
+export type AddWebsiteDomainErrors = {
+    /**
+     * Не адрес: схема, путь, IP, localhost
+     */
+    400: unknown;
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы, сайта или адреса нет
+     */
+    404: unknown;
+    /**
+     * Адрес уже занят или достигнут предел адресов
+     */
+    409: unknown;
+};
+
+export type AddWebsiteDomainResponses = {
+    /**
+     * Адрес добавлен
+     */
+    201: {
+        id: string;
+        hostname: string;
+        kind: 'SUBDOMAIN' | 'CUSTOM';
+        isPrimary: boolean;
+        verifiedAt: string | null;
+        url: string;
+    };
+};
+
+export type AddWebsiteDomainResponse = AddWebsiteDomainResponses[keyof AddWebsiteDomainResponses];
+
+export type DeleteWebsiteDomainData = {
+    body?: never;
+    path: {
+        weddingId: string;
+        domainId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/website/domains/{domainId}';
+};
+
+export type DeleteWebsiteDomainErrors = {
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы, сайта или адреса нет
+     */
+    404: unknown;
+    /**
+     * Основной адрес удалить нельзя
+     */
+    409: unknown;
+};
+
+export type DeleteWebsiteDomainResponses = {
+    /**
+     * Удалён
+     */
+    204: void;
+};
+
+export type DeleteWebsiteDomainResponse = DeleteWebsiteDomainResponses[keyof DeleteWebsiteDomainResponses];
+
+export type VerifyWebsiteDomainData = {
+    body?: never;
+    path: {
+        weddingId: string;
+        domainId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/website/domains/{domainId}/verify';
+};
+
+export type VerifyWebsiteDomainErrors = {
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы, сайта или адреса нет
+     */
+    404: unknown;
+    /**
+     * Не заданы домен платформы и адреса сервера
+     */
+    409: unknown;
+};
+
+export type VerifyWebsiteDomainResponses = {
+    /**
+     * Итог проверки
+     */
+    200: {
+        ok: boolean;
+        problem: 'NOT_FOUND' | 'WRONG_TARGET';
+        domain: {
+            id: string;
+            hostname: string;
+            kind: 'SUBDOMAIN' | 'CUSTOM';
+            isPrimary: boolean;
+            verifiedAt: string | null;
+            url: string;
+        };
+    };
+};
+
+export type VerifyWebsiteDomainResponse = VerifyWebsiteDomainResponses[keyof VerifyWebsiteDomainResponses];
+
+export type MakeWebsiteDomainPrimaryData = {
+    body?: never;
+    path: {
+        weddingId: string;
+        domainId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/website/domains/{domainId}/primary';
+};
+
+export type MakeWebsiteDomainPrimaryErrors = {
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы, сайта или адреса нет
+     */
+    404: unknown;
+    /**
+     * Адрес ещё не проверен
+     */
+    409: unknown;
+};
+
+export type MakeWebsiteDomainPrimaryResponses = {
+    /**
+     * Адрес основной
+     */
+    200: {
+        id: string;
+        hostname: string;
+        kind: 'SUBDOMAIN' | 'CUSTOM';
+        isPrimary: boolean;
+        verifiedAt: string | null;
+        url: string;
+    };
+};
+
+export type MakeWebsiteDomainPrimaryResponse = MakeWebsiteDomainPrimaryResponses[keyof MakeWebsiteDomainPrimaryResponses];
+
+export type ResolveSiteData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Дизайн сервера сайта: адрес сайта другого дизайна — 404
+         */
+        frontendKey?: unknown;
+        /**
+         * Адрес из запроса гостя (Host)
+         */
+        host: unknown;
+    };
+    url: '/site/resolve';
+};
+
+export type ResolveSiteErrors = {
+    /**
+     * Адрес неизвестен, не проверен или сайт другого дизайна
+     */
+    404: unknown;
+    /**
+     * Слишком много запросов
+     */
+    429: unknown;
+};
+
+export type ResolveSiteResponses = {
+    /**
+     * Свадьба и основной адрес
+     */
+    200: {
+        weddingId: string;
+        frontendKey: string;
+        primaryHost: string;
+        primaryUrl: string;
+        isPrimary: boolean;
+    };
+};
+
+export type ResolveSiteResponse = ResolveSiteResponses[keyof ResolveSiteResponses];
+
+export type SiteTlsAllowedData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Адрес, для которого нужен сертификат
+         */
+        domain: unknown;
+    };
+    url: '/site/tls-allowed';
+};
+
+export type SiteTlsAllowedErrors = {
+    /**
+     * Адрес неизвестен, не проверен или сайт другого дизайна
+     */
+    404: unknown;
+    /**
+     * Слишком много запросов
+     */
+    429: unknown;
+};
+
+export type SiteTlsAllowedResponses = {
+    /**
+     * Можно
      */
     200: unknown;
 };

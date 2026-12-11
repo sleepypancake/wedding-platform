@@ -21,6 +21,7 @@ import { iso } from '../../shared/iso.js';
 import { lockInvitation, lockWedding } from '../../shared/locks.js';
 import { mapPrismaErrors } from '../../shared/prisma-errors.js';
 import { createToken, hashToken } from '../../shared/secret-token.js';
+import { siteAddressSelect, siteUrlFrom } from '../site-domains/site-address.js';
 import { buildInvitationUrl, type LinkSettings } from './invitation-link.js';
 import { TokenCipher, TokenDecryptError } from './token-cipher.js';
 
@@ -328,17 +329,20 @@ export class InvitationsService {
     });
   }
 
+  // Ссылки строятся от основного адреса сайта (ADR-01 плана site-domains)
   private async linkSettings(weddingId: string): Promise<LinkSettings> {
-    const settings = await this.prisma.weddingSettings.findUnique({
-      where: { weddingId },
-      select: { siteUrl: true, languages: true },
+    const wedding = await this.prisma.wedding.findUnique({
+      where: { id: weddingId },
+      select: {
+        ...siteAddressSelect,
+        settings: { select: { siteUrl: true, languages: true } },
+      },
     });
-    if (!settings?.siteUrl) throw noSiteUrl();
+    const siteUrl = siteUrlFrom(wedding);
+    if (!siteUrl) throw noSiteUrl();
+    const languages = wedding?.settings?.languages ?? [];
 
-    return {
-      siteUrl: settings.siteUrl,
-      languages: settings.languages.length ? settings.languages : DEFAULT_LANGUAGES,
-    };
+    return { siteUrl, languages: languages.length ? languages : DEFAULT_LANGUAGES };
   }
 
   private urlFor(settings: LinkSettings, locale: string | null, encrypted: string): string {

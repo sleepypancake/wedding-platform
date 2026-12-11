@@ -1,4 +1,5 @@
 export * from './auth.js';
+export * from './domain.js';
 export * from './gallery.js';
 export * from './guest-import.js';
 export * from './guests.js';

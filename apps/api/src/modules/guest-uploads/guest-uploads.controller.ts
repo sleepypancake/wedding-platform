@@ -29,6 +29,7 @@ import {
 } from '@nestjs/swagger';
 import { ThrottlerGuard } from '@nestjs/throttler';
 import {
+  SITE_WEDDING_HEADER,
   guestUploadSchema,
   guestUploadsSchema,
   UPLOAD_CONTENT_TYPES,
@@ -40,7 +41,7 @@ import type { IncomingMessage } from 'node:http';
 import { IdPipe } from '../../shared/id.pipe.js';
 import { readBody } from '../../shared/read-body.js';
 import { Public } from '../auth/public.decorator.js';
-import { bearerToken } from '../rsvp/guest-token.js';
+import { GuestTokens, siteWeddingHeader } from '../rsvp/guest-tokens.js';
 import { GuestUploadsService } from './guest-uploads.service.js';
 
 const tokenHeader = ApiHeader({
@@ -57,16 +58,23 @@ const tokenHeader = ApiHeader({
 @tokenHeader
 @ApiNotFoundResponse({ description: 'Ссылка недействительна или фото чужое' })
 @ApiTooManyRequestsResponse({ description: 'Слишком много запросов' })
+@siteWeddingHeader
 @Controller('guest/uploads')
 export class GuestUploadsController {
-  constructor(@Inject(GuestUploadsService) private readonly uploads: GuestUploadsService) {}
+  constructor(
+    @Inject(GuestUploadsService) private readonly uploads: GuestUploadsService,
+    @Inject(GuestTokens) private readonly tokens: GuestTokens,
+  ) {}
 
   @Get()
   @Header('Cache-Control', 'no-store')
   @ApiOperation({ operationId: 'listGuestUploads', summary: 'Свои фото гостя и их статус' })
   @ApiOkResponse({ description: 'Фото и оставшийся предел', standardSchema: guestUploadsSchema })
-  list(@Headers('authorization') authorization?: string): Promise<GuestUploads> {
-    return this.uploads.list(this.token(authorization));
+  async list(
+    @Headers('authorization') authorization?: string,
+    @Headers(SITE_WEDDING_HEADER) siteWedding?: string,
+  ): Promise<GuestUploads> {
+    return this.uploads.list(await this.token(authorization, siteWedding));
   }
 
   @Post()
@@ -84,8 +92,9 @@ export class GuestUploadsController {
   async upload(
     @Req() request: IncomingMessage,
     @Headers('authorization') authorization?: string,
+    @Headers(SITE_WEDDING_HEADER) siteWedding?: string,
   ): Promise<GuestUpload> {
-    const token = this.token(authorization);
+    const token = await this.token(authorization, siteWedding);
     const context = await this.uploads.prepare(token);
 
     return this.uploads.upload(token, context, await readBody(request, UPLOAD_MAX_BYTES));
@@ -95,15 +104,19 @@ export class GuestUploadsController {
   @HttpCode(204)
   @ApiOperation({ operationId: 'deleteGuestUpload', summary: 'Удалить своё фото' })
   @ApiNoContentResponse({ description: 'Удалено' })
-  remove(
+  async remove(
     @Param('photoId', IdPipe) photoId: string,
     @Headers('authorization') authorization?: string,
+    @Headers(SITE_WEDDING_HEADER) siteWedding?: string,
   ): Promise<void> {
-    return this.uploads.remove(this.token(authorization), photoId);
+    return this.uploads.remove(await this.token(authorization, siteWedding), photoId);
   }
 
-  private token(authorization: string | undefined): string {
-    const token = bearerToken(authorization);
+  private async token(
+    authorization: string | undefined,
+    siteWedding: string | undefined,
+  ): Promise<string> {
+    const token = await this.tokens.token(authorization, siteWedding);
     if (!token) throw new NotFoundException();
     return token;
   }

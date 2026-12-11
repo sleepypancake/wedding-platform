@@ -3,8 +3,8 @@
 import { type DefaultError, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen.js';
-import { acceptLink, addMember, applyGuestImport, createAlbum, createGuest, createHousehold, createInvitations, createMemberLink, createQuestion, createWebsite, createWebsitePreviewKey, createWedding, deleteAlbum, deleteGuest, deleteGuestUpload, deleteHousehold, deletePhoto, deleteQuestion, downloadPhotoOriginal, getAlbumPhotos, getGuestGallery, getGuestInvitation, getHealth, getInvitationLink, getMe, getPublicGallery, getResponses, getRsvpHistory, getSiteContent, getSiteMedia, getSitePreview, getWebsite, getWebsiteMedia, getWedding, getWeddingModule, listAlbumPhotos, listAlbums, listGuestUploads, listHouseholds, listInvitationLinks, listInvitations, listMembers, listPhotos, listQuestions, login, logout, markInvitationSent, type Options, previewGuestImport, publishWebsite, removeMember, reorderAlbums, reorderQuestions, restoreInvitation, revokeInvitation, rotateInvitation, saveWebsiteSection, submitGuestRsvp, submitRsvpAsMember, unlockAlbum, unpublishWebsite, updateAlbum, updateGuest, updateHousehold, updateInvitation, updateMember, updatePhoto, updateQuestion, updateWedding, updateWeddingManagement, updateWeddingModule, uploadGuestPhoto, uploadPhoto, uploadWebsiteMedia } from '../sdk.gen.js';
-import type { AcceptLinkData, AcceptLinkResponse, AddMemberData, AddMemberResponse, ApplyGuestImportData, ApplyGuestImportResponse, CreateAlbumData, CreateAlbumResponse, CreateGuestData, CreateGuestResponse, CreateHouseholdData, CreateHouseholdResponse, CreateInvitationsData, CreateInvitationsResponse, CreateMemberLinkData, CreateMemberLinkResponse, CreateQuestionData, CreateQuestionResponse, CreateWebsiteData, CreateWebsitePreviewKeyData, CreateWebsitePreviewKeyResponse, CreateWebsiteResponse, CreateWeddingData, CreateWeddingResponse, DeleteAlbumData, DeleteAlbumResponse, DeleteGuestData, DeleteGuestResponse, DeleteGuestUploadData, DeleteGuestUploadResponse, DeleteHouseholdData, DeleteHouseholdResponse, DeletePhotoData, DeletePhotoResponse, DeleteQuestionData, DeleteQuestionResponse, DownloadPhotoOriginalData, GetAlbumPhotosData, GetAlbumPhotosResponse, GetGuestGalleryData, GetGuestGalleryResponse, GetGuestInvitationData, GetGuestInvitationResponse, GetHealthData, GetHealthResponse, GetInvitationLinkData, GetInvitationLinkResponse, GetMeData, GetMeResponse, GetPublicGalleryData, GetPublicGalleryResponse, GetResponsesData, GetResponsesResponse, GetRsvpHistoryData, GetRsvpHistoryResponse, GetSiteContentData, GetSiteContentResponse, GetSiteMediaData, GetSitePreviewData, GetSitePreviewResponse, GetWebsiteData, GetWebsiteMediaData, GetWebsiteResponse, GetWeddingData, GetWeddingModuleData, GetWeddingModuleResponse, GetWeddingResponse, ListAlbumPhotosData, ListAlbumPhotosResponse, ListAlbumsData, ListAlbumsResponse, ListGuestUploadsData, ListGuestUploadsResponse, ListHouseholdsData, ListHouseholdsResponse, ListInvitationLinksData, ListInvitationLinksResponse, ListInvitationsData, ListInvitationsResponse, ListMembersData, ListMembersResponse, ListPhotosData, ListPhotosResponse, ListQuestionsData, ListQuestionsResponse, LoginData, LoginResponse, LogoutData, LogoutResponse, MarkInvitationSentData, MarkInvitationSentResponse, PreviewGuestImportData, PreviewGuestImportResponse, PublishWebsiteData, PublishWebsiteError, PublishWebsiteResponse, RemoveMemberData, RemoveMemberResponse, ReorderAlbumsData, ReorderAlbumsResponse, ReorderQuestionsData, ReorderQuestionsResponse, RestoreInvitationData, RestoreInvitationResponse, RevokeInvitationData, RevokeInvitationResponse, RotateInvitationData, RotateInvitationResponse, SaveWebsiteSectionData, SaveWebsiteSectionResponse, SubmitGuestRsvpData, SubmitGuestRsvpResponse, SubmitRsvpAsMemberData, SubmitRsvpAsMemberResponse, UnlockAlbumData, UnlockAlbumResponse, UnpublishWebsiteData, UnpublishWebsiteResponse, UpdateAlbumData, UpdateAlbumResponse, UpdateGuestData, UpdateGuestResponse, UpdateHouseholdData, UpdateHouseholdResponse, UpdateInvitationData, UpdateInvitationResponse, UpdateMemberData, UpdateMemberResponse, UpdatePhotoData, UpdatePhotoResponse, UpdateQuestionData, UpdateQuestionResponse, UpdateWeddingData, UpdateWeddingManagementData, UpdateWeddingManagementResponse, UpdateWeddingModuleData, UpdateWeddingModuleResponse, UpdateWeddingResponse, UploadGuestPhotoData, UploadGuestPhotoResponse, UploadPhotoData, UploadPhotoResponse, UploadWebsiteMediaData, UploadWebsiteMediaResponse } from '../types.gen.js';
+import { acceptLink, addMember, addWebsiteDomain, applyGuestImport, createAlbum, createGuest, createHousehold, createInvitations, createMemberLink, createQuestion, createWebsite, createWebsitePreviewKey, createWedding, deleteAlbum, deleteGuest, deleteGuestUpload, deleteHousehold, deletePhoto, deleteQuestion, deleteWebsiteDomain, downloadPhotoOriginal, getAlbumPhotos, getGuestGallery, getGuestInvitation, getHealth, getInvitationLink, getMe, getPublicGallery, getResponses, getRsvpHistory, getSiteContent, getSiteMedia, getSitePreview, getWebsite, getWebsiteMedia, getWedding, getWeddingModule, listAlbumPhotos, listAlbums, listGuestUploads, listHouseholds, listInvitationLinks, listInvitations, listMembers, listPhotos, listQuestions, listWebsiteDomains, login, logout, makeWebsiteDomainPrimary, markInvitationSent, type Options, previewGuestImport, publishWebsite, removeMember, reorderAlbums, reorderQuestions, resolveSite, restoreInvitation, revokeInvitation, rotateInvitation, saveWebsiteSection, siteTlsAllowed, submitGuestRsvp, submitRsvpAsMember, unlockAlbum, unpublishWebsite, updateAlbum, updateGuest, updateHousehold, updateInvitation, updateMember, updatePhoto, updateQuestion, updateWedding, updateWeddingLanguages, updateWeddingManagement, updateWeddingModule, uploadGuestPhoto, uploadPhoto, uploadWebsiteMedia, verifyWebsiteDomain } from '../sdk.gen.js';
+import type { AcceptLinkData, AcceptLinkResponse, AddMemberData, AddMemberResponse, AddWebsiteDomainData, AddWebsiteDomainResponse, ApplyGuestImportData, ApplyGuestImportResponse, CreateAlbumData, CreateAlbumResponse, CreateGuestData, CreateGuestResponse, CreateHouseholdData, CreateHouseholdResponse, CreateInvitationsData, CreateInvitationsResponse, CreateMemberLinkData, CreateMemberLinkResponse, CreateQuestionData, CreateQuestionResponse, CreateWebsiteData, CreateWebsitePreviewKeyData, CreateWebsitePreviewKeyResponse, CreateWebsiteResponse, CreateWeddingData, CreateWeddingResponse, DeleteAlbumData, DeleteAlbumResponse, DeleteGuestData, DeleteGuestResponse, DeleteGuestUploadData, DeleteGuestUploadResponse, DeleteHouseholdData, DeleteHouseholdResponse, DeletePhotoData, DeletePhotoResponse, DeleteQuestionData, DeleteQuestionResponse, DeleteWebsiteDomainData, DeleteWebsiteDomainResponse, DownloadPhotoOriginalData, GetAlbumPhotosData, GetAlbumPhotosResponse, GetGuestGalleryData, GetGuestGalleryResponse, GetGuestInvitationData, GetGuestInvitationResponse, GetHealthData, GetHealthResponse, GetInvitationLinkData, GetInvitationLinkResponse, GetMeData, GetMeResponse, GetPublicGalleryData, GetPublicGalleryResponse, GetResponsesData, GetResponsesResponse, GetRsvpHistoryData, GetRsvpHistoryResponse, GetSiteContentData, GetSiteContentResponse, GetSiteMediaData, GetSitePreviewData, GetSitePreviewResponse, GetWebsiteData, GetWebsiteMediaData, GetWebsiteResponse, GetWeddingData, GetWeddingModuleData, GetWeddingModuleResponse, GetWeddingResponse, ListAlbumPhotosData, ListAlbumPhotosResponse, ListAlbumsData, ListAlbumsResponse, ListGuestUploadsData, ListGuestUploadsResponse, ListHouseholdsData, ListHouseholdsResponse, ListInvitationLinksData, ListInvitationLinksResponse, ListInvitationsData, ListInvitationsResponse, ListMembersData, ListMembersResponse, ListPhotosData, ListPhotosResponse, ListQuestionsData, ListQuestionsResponse, ListWebsiteDomainsData, ListWebsiteDomainsResponse, LoginData, LoginResponse, LogoutData, LogoutResponse, MakeWebsiteDomainPrimaryData, MakeWebsiteDomainPrimaryResponse, MarkInvitationSentData, MarkInvitationSentResponse, PreviewGuestImportData, PreviewGuestImportResponse, PublishWebsiteData, PublishWebsiteError, PublishWebsiteResponse, RemoveMemberData, RemoveMemberResponse, ReorderAlbumsData, ReorderAlbumsResponse, ReorderQuestionsData, ReorderQuestionsResponse, ResolveSiteData, ResolveSiteResponse, RestoreInvitationData, RestoreInvitationResponse, RevokeInvitationData, RevokeInvitationResponse, RotateInvitationData, RotateInvitationResponse, SaveWebsiteSectionData, SaveWebsiteSectionResponse, SiteTlsAllowedData, SubmitGuestRsvpData, SubmitGuestRsvpResponse, SubmitRsvpAsMemberData, SubmitRsvpAsMemberResponse, UnlockAlbumData, UnlockAlbumResponse, UnpublishWebsiteData, UnpublishWebsiteResponse, UpdateAlbumData, UpdateAlbumResponse, UpdateGuestData, UpdateGuestResponse, UpdateHouseholdData, UpdateHouseholdResponse, UpdateInvitationData, UpdateInvitationResponse, UpdateMemberData, UpdateMemberResponse, UpdatePhotoData, UpdatePhotoResponse, UpdateQuestionData, UpdateQuestionResponse, UpdateWeddingData, UpdateWeddingLanguagesData, UpdateWeddingLanguagesResponse, UpdateWeddingManagementData, UpdateWeddingManagementResponse, UpdateWeddingModuleData, UpdateWeddingModuleResponse, UpdateWeddingResponse, UploadGuestPhotoData, UploadGuestPhotoResponse, UploadPhotoData, UploadPhotoResponse, UploadWebsiteMediaData, UploadWebsiteMediaResponse, VerifyWebsiteDomainData, VerifyWebsiteDomainResponse } from '../types.gen.js';
 
 /**
  * Вход по email и паролю
@@ -185,6 +185,23 @@ export const updateWeddingManagementMutation = (options?: Partial<Options<Update
     const mutationOptions: UseMutationOptions<UpdateWeddingManagementResponse, DefaultError, Options<UpdateWeddingManagementData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await updateWeddingManagement({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Языки сайта: первый — основной; у свадьбы с сайтом — только языки дизайна
+ */
+export const updateWeddingLanguagesMutation = (options?: Partial<Options<UpdateWeddingLanguagesData>>): UseMutationOptions<UpdateWeddingLanguagesResponse, DefaultError, Options<UpdateWeddingLanguagesData>> => {
+    const mutationOptions: UseMutationOptions<UpdateWeddingLanguagesResponse, DefaultError, Options<UpdateWeddingLanguagesData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updateWeddingLanguages({
                 ...options,
                 ...fnOptions,
                 throwOnError: true
@@ -1304,4 +1321,126 @@ export const getSiteMediaOptions = (options: Options<GetSiteMediaData>) => query
         return data;
     },
     queryKey: getSiteMediaQueryKey(options)
+});
+
+export const listWebsiteDomainsQueryKey = (options: Options<ListWebsiteDomainsData>) => createQueryKey('listWebsiteDomains', options);
+
+/**
+ * Адреса сайта и подсказка, какую запись DNS создать
+ */
+export const listWebsiteDomainsOptions = (options: Options<ListWebsiteDomainsData>) => queryOptions<ListWebsiteDomainsResponse, DefaultError, ListWebsiteDomainsResponse, ReturnType<typeof listWebsiteDomainsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listWebsiteDomains({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listWebsiteDomainsQueryKey(options)
+});
+
+/**
+ * Добавить адрес сайта
+ */
+export const addWebsiteDomainMutation = (options?: Partial<Options<AddWebsiteDomainData>>): UseMutationOptions<AddWebsiteDomainResponse, DefaultError, Options<AddWebsiteDomainData>> => {
+    const mutationOptions: UseMutationOptions<AddWebsiteDomainResponse, DefaultError, Options<AddWebsiteDomainData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await addWebsiteDomain({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Удалить адрес сайта
+ */
+export const deleteWebsiteDomainMutation = (options?: Partial<Options<DeleteWebsiteDomainData>>): UseMutationOptions<DeleteWebsiteDomainResponse, DefaultError, Options<DeleteWebsiteDomainData>> => {
+    const mutationOptions: UseMutationOptions<DeleteWebsiteDomainResponse, DefaultError, Options<DeleteWebsiteDomainData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deleteWebsiteDomain({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Проверить запись DNS своего домена
+ */
+export const verifyWebsiteDomainMutation = (options?: Partial<Options<VerifyWebsiteDomainData>>): UseMutationOptions<VerifyWebsiteDomainResponse, DefaultError, Options<VerifyWebsiteDomainData>> => {
+    const mutationOptions: UseMutationOptions<VerifyWebsiteDomainResponse, DefaultError, Options<VerifyWebsiteDomainData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await verifyWebsiteDomain({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Сделать адрес основным: от него строятся ссылки приглашений
+ */
+export const makeWebsiteDomainPrimaryMutation = (options?: Partial<Options<MakeWebsiteDomainPrimaryData>>): UseMutationOptions<MakeWebsiteDomainPrimaryResponse, DefaultError, Options<MakeWebsiteDomainPrimaryData>> => {
+    const mutationOptions: UseMutationOptions<MakeWebsiteDomainPrimaryResponse, DefaultError, Options<MakeWebsiteDomainPrimaryData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await makeWebsiteDomainPrimary({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const resolveSiteQueryKey = (options: Options<ResolveSiteData>) => createQueryKey('resolveSite', options);
+
+/**
+ * Свадьба по адресу сайта
+ */
+export const resolveSiteOptions = (options: Options<ResolveSiteData>) => queryOptions<ResolveSiteResponse, DefaultError, ResolveSiteResponse, ReturnType<typeof resolveSiteQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await resolveSite({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: resolveSiteQueryKey(options)
+});
+
+export const siteTlsAllowedQueryKey = (options: Options<SiteTlsAllowedData>) => createQueryKey('siteTlsAllowed', options);
+
+/**
+ * Можно ли выпустить сертификат для адреса: только проверенные адреса
+ */
+export const siteTlsAllowedOptions = (options: Options<SiteTlsAllowedData>) => queryOptions<unknown, DefaultError, unknown, ReturnType<typeof siteTlsAllowedQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await siteTlsAllowed({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: siteTlsAllowedQueryKey(options)
 });

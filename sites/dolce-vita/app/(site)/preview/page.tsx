@@ -4,6 +4,7 @@ import { SitePage } from '@/components/site/site-page';
 import { SoonPage } from '@/components/site/soon-page';
 import { isSiteLocale } from '@/content';
 import {
+  currentWeddingId,
   isPreviewKey,
   loadPreview,
   mainLocaleOf,
@@ -32,7 +33,9 @@ export default async function PreviewPage({
   const lang = first(params.lang);
   const asked = lang && isSiteLocale(lang) ? lang : null;
 
-  const loaded = isPreviewKey(key) ? await loadPreview(key) : { status: 'expired' as const };
+  const loaded = isPreviewKey(key)
+    ? await loadPreview(key, { weddingId: await currentWeddingId() })
+    : { status: 'expired' as const };
   if (loaded.status !== 'ok') {
     return <SoonPage locale={asked ?? siteConfig.mainLocale} variant="previewExpired" />;
   }

@@ -28,3 +28,19 @@ export const SITE_WEDDING = {
   name: 'E2E сайт',
   slug: 'e2e-site',
 };
+// сценарий адресов сайта (план site-domains): две свадьбы на одном сервере dolce-vita без
+// WEDDING_ID. Свои администратор и пара — их входы не расходуют лимиты других сценариев
+export const DOMAINS_ADMIN_EMAIL = 'e2e-domains-admin@example.test';
+export const DOMAINS_COUPLE_EMAIL = 'e2e-domains-couple@example.test';
+export const DOMAIN_WEDDINGS = [
+  {
+    id: '5a1e0000-0000-4000-8000-000000000003',
+    name: 'E2E адреса: Анна и Марк',
+    slug: 'e2e-domains-a',
+  },
+  {
+    id: '5a1e0000-0000-4000-8000-000000000004',
+    name: 'E2E адреса: Вера и Лев',
+    slug: 'e2e-domains-b',
+  },
+] as const;

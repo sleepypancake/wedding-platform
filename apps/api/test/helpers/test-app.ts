@@ -7,6 +7,7 @@ import { AppModule } from '../../src/app.module.js';
 import { configureApp } from '../../src/shared/configure-app.js';
 import { PrismaService } from '../../src/infrastructure/database/prisma.service.js';
 import { hashPassword } from '../../src/modules/auth/password.js';
+import { DomainVerifier } from '../../src/modules/site-domains/domain-verifier.js';
 
 export const TEST_PASSWORD = 'test-password-123';
 
@@ -19,6 +20,11 @@ export async function startTestApp(controllers: Type[] = []) {
   }).compile();
   const app = moduleRef.createNestApplication<NestExpressApplication>();
   configureApp(app);
+  // тесты в настоящий DNS не ходят: проверку адресов подменяет сам тест
+  app.get(DomainVerifier).dns = {
+    cname: () => Promise.reject(new Error('DNS в тестах запрещён: подмените verifier.dns')),
+    addresses: () => Promise.reject(new Error('DNS в тестах запрещён: подмените verifier.dns')),
+  };
   await app.listen(0);
 
   return {

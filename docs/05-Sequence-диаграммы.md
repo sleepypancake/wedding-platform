@@ -68,6 +68,12 @@ category: diagrams
 
 ![[site-content#Sequence-диаграмма]]
 
+### site-domains
+
+Администратор добавляет адрес → проверка DNS → основной адрес → сброс кэша сайта; гость → Caddy → dolce-vita → `GET /site/resolve`.
+
+![[site-domains#Sequence-диаграмма]]
+
 ### health
 
 ![[health#Sequence-диаграмма]]

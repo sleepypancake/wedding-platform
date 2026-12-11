@@ -64,7 +64,8 @@ describe('loadPublished', () => {
     expect(url).toBe(`${API}/site/${WEDDING}/content`);
     expect(init).toMatchObject({
       cache: 'force-cache',
-      next: { revalidate: CONTENT_REVALIDATE_SECONDS, tags: [CONTENT_TAG] },
+      // свой тег у каждой свадьбы: сброс одной не трогает остальные (ADR-02 site-domains)
+      next: { revalidate: CONTENT_REVALIDATE_SECONDS, tags: [`${CONTENT_TAG}:${WEDDING}`] },
     });
   });
 
