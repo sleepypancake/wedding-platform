@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { HouseholdResponse, MeResponse, ResponsesOverview, Wedding } from '@wedding/contracts';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -33,6 +33,7 @@ const guest = (
   lastName: null,
   isChild: false,
   attendance,
+  plusOneAllowed: false,
   plusOne: false,
   plusOneName: null,
   ...extra,
@@ -265,5 +266,223 @@ describe('Ответы: фильтр', () => {
     fireEvent.change(screen.getByLabelText('Показать'), { target: { value: 'declined' } });
 
     expect(screen.getByRole('status')).toHaveTextContent('Таких семей нет');
+  });
+});
+
+describe('Ответы: ответ за гостей', () => {
+  const PUT_H3 = `PUT ${API}/invitations/i-h3/rsvp`;
+  const PUT_H1 = `PUT ${API}/invitations/i-h1/rsvp`;
+
+  it('кнопки по праву «гости: правка»: без ответа — «Ответить за гостей», с ответом — «Изменить ответ»', async () => {
+    open();
+
+    expect(
+      (await card('Белые')).getByRole('button', { name: 'Ответить за гостей: Белые' }),
+    ).toBeInTheDocument();
+    expect(
+      (await card('Семёновы')).getByRole('button', { name: 'Изменить ответ: Семёновы' }),
+    ).toBeInTheDocument();
+  });
+
+  it('только с просмотром гостей ответить нельзя, историю смотреть можно', async () => {
+    const me = meAs('PLANNER');
+    me.weddings[0]!.permissions = ['wedding.view', 'guests.view'];
+    open({ me });
+
+    const family = await card('Семёновы');
+    expect(family.queryByRole('button', { name: /Изменить ответ/ })).not.toBeInTheDocument();
+    expect(family.getByRole('button', { name: 'История: Семёновы' })).toBeInTheDocument();
+    expect(
+      (await card('Белые')).queryByRole('button', { name: /Ответить за гостей/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('без отметки о присутствии не сохраняет; обязательный вопрос можно пропустить', async () => {
+    const api = open({ extra: { [PUT_H3]: json(overview().households[2]) } });
+    fireEvent.click(
+      (await card('Белые')).getByRole('button', { name: 'Ответить за гостей: Белые' }),
+    );
+    const dialog = within(await screen.findByRole('dialog', { name: 'Ответить за гостей' }));
+    expect(dialog.getByText(/Обязательные вопросы можно оставить без ответа/)).toBeInTheDocument();
+
+    fireEvent.click(dialog.getByRole('button', { name: 'Сохранить ответ' }));
+    expect(dialog.getByRole('alert')).toHaveTextContent('Проверьте отмеченные поля');
+    expect(dialog.getByRole('group', { name: 'Анна' })).toHaveAccessibleDescription(
+      'Отметьте, придёт ли гость',
+    );
+    expect(api.requests.some(({ method }) => method === 'PUT')).toBe(false);
+
+    fireEvent.click(dialog.getByRole('radio', { name: 'Придёт' }));
+    // вопрос о госте появляется у пришедшего; обязательный, но из админки его можно пропустить
+    expect(dialog.getByRole('combobox', { name: 'Что вы едите? — Анна' })).toBeInTheDocument();
+    fireEvent.click(dialog.getByRole('button', { name: 'Сохранить ответ' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(await api.sent(PUT_H3)).toEqual({
+      guests: [{ guestId: 'g4', attendance: 'ACCEPTED', plusOne: false, plusOneName: null }],
+      answers: [],
+    });
+    // ответы перечитываются после сохранения
+    expect(api.requests.filter(({ url }) => url.endsWith('/responses')).length).toBeGreaterThan(1);
+  });
+
+  it('«Изменить ответ» начинает с сохранённого ответа, без выключенных вопросов; «+1» правится', async () => {
+    const data = overview();
+    data.households[0]!.guests[0]!.plusOneAllowed = true;
+    const api = open({ data, extra: { [PUT_H1]: json(data.households[0]) } });
+    fireEvent.click(
+      (await card('Семёновы')).getByRole('button', { name: 'Изменить ответ: Семёновы' }),
+    );
+    const dialog = within(await screen.findByRole('dialog', { name: 'Изменить ответ' }));
+
+    const alena = within(dialog.getByRole('group', { name: 'Алёна' }));
+    expect(alena.getByRole('radio', { name: 'Придёт' })).toBeChecked();
+    expect(alena.getByRole('checkbox', { name: 'Придёт с «+1»' })).toBeChecked();
+    expect(alena.getByRole('textbox', { name: 'Имя спутника (необязательно)' })).toHaveValue(
+      'Олег',
+    );
+    expect(dialog.getByRole('group', { name: 'Миша (ребёнок)' })).toBeInTheDocument();
+    expect(dialog.getByRole('combobox', { name: 'Что вы едите? — Алёна' })).toHaveValue('fish');
+    expect(dialog.getByRole('checkbox', { name: 'Рок' })).toBeChecked();
+    expect(dialog.queryByText(/Нужен трансфер/)).not.toBeInTheDocument();
+
+    fireEvent.change(alena.getByRole('textbox', { name: 'Имя спутника (необязательно)' }), {
+      target: { value: 'Лев' },
+    });
+    fireEvent.click(dialog.getByRole('checkbox', { name: 'Поп' }));
+    fireEvent.click(dialog.getByRole('button', { name: 'Сохранить ответ' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(await api.sent(PUT_H1)).toEqual({
+      guests: [
+        { guestId: 'g1', attendance: 'ACCEPTED', plusOne: true, plusOneName: 'Лев' },
+        { guestId: 'g2', attendance: 'DECLINED', plusOne: false, plusOneName: null },
+      ],
+      answers: [
+        { questionId: Q_DIET, guestId: 'g1', value: 'fish' },
+        { questionId: Q_SONG, guestId: null, value: ['rock'] },
+      ],
+    });
+  });
+
+  it('после срока ответа — пометка, а сохранить всё равно можно', async () => {
+    open({
+      extra: {
+        [WEDDING]: json({ ...bilingual, rsvpDeadline: '2026-01-10T20:00:00.000Z' }),
+      },
+    });
+    fireEvent.click((await card('Орловы')).getByRole('button', { name: 'Изменить ответ: Орловы' }));
+    const dialog = within(await screen.findByRole('dialog', { name: 'Изменить ответ' }));
+
+    expect(dialog.getByText('Срок ответа прошёл, гости ответ уже не меняют.')).toBeInTheDocument();
+    expect(dialog.getByRole('button', { name: 'Сохранить ответ' })).toBeEnabled();
+  });
+
+  it('окно держит семью на момент открытия: новый гость после перечитывания не ломает форму', async () => {
+    const api = open({ extra: { [PUT_H1]: failure(400) } });
+    fireEvent.click(
+      (await card('Семёновы')).getByRole('button', { name: 'Изменить ответ: Семёновы' }),
+    );
+    const dialog = within(await screen.findByRole('dialog', { name: 'Изменить ответ' }));
+    const grown = overview();
+    grown.households[0]!.guests.push(guest('g9', 'Новый', null));
+    api.handlers[RESPONSES] = json(grown);
+
+    fireEvent.click(dialog.getByRole('button', { name: 'Сохранить ответ' }));
+
+    expect(await dialog.findByRole('alert')).toHaveTextContent('Обновите страницу');
+    await waitFor(() =>
+      expect(api.requests.filter(({ url }) => url.endsWith('/responses')).length).toBeGreaterThan(
+        1,
+      ),
+    );
+    expect(dialog.queryByRole('group', { name: 'Новый' })).not.toBeInTheDocument();
+    expect(dialog.getByRole('group', { name: 'Алёна' })).toBeInTheDocument();
+  });
+
+  it.each([
+    [409, 'Ответ не сохранён: приглашение отозвано или изменилось. Обновите страницу'],
+    [400, 'Ответ не принят: состав семьи или вопросы могли измениться. Обновите страницу'],
+    [403, 'Недостаточно прав'],
+  ])('ошибка API %i объясняется в окне', async (status, text) => {
+    open({ extra: { [PUT_H1]: failure(status) } });
+    fireEvent.click(
+      (await card('Семёновы')).getByRole('button', { name: 'Изменить ответ: Семёновы' }),
+    );
+    const dialog = within(await screen.findByRole('dialog', { name: 'Изменить ответ' }));
+    fireEvent.click(dialog.getByRole('button', { name: 'Сохранить ответ' }));
+
+    expect(await dialog.findByRole('alert')).toHaveTextContent(text);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+});
+
+describe('Ответы: история', () => {
+  const HISTORY_H1 = `GET ${API}/invitations/i-h1/rsvp/history`;
+  const snapshot = (attendance: 'ACCEPTED' | 'DECLINED', food: string) => ({
+    submittedAt: '2026-12-09T10:00:00.000Z',
+    guests: [
+      { guestId: 'g1', attendance, plusOne: false, plusOneName: null },
+      { guestId: 'g2', attendance: 'DECLINED', plusOne: false, plusOneName: null },
+    ],
+    answers: [{ questionId: Q_DIET, guestId: 'g1', value: food }],
+  });
+
+  const openHistory = async (history: unknown) => {
+    open({ extra: { [HISTORY_H1]: json(history) } });
+    fireEvent.click((await card('Семёновы')).getByRole('button', { name: 'История: Семёновы' }));
+    return within(await screen.findByRole('dialog', { name: 'История ответа' }));
+  };
+
+  it('версии от новых к старым: кто, когда и что изменил', async () => {
+    const dialog = await openHistory([
+      {
+        id: 'v3',
+        createdAt: '2026-12-10T09:00:00.000Z',
+        source: 'ADMIN',
+        author: 'planner@example.test',
+        snapshot: snapshot('DECLINED', 'fish'),
+      },
+      {
+        id: 'v2',
+        createdAt: '2026-12-09T12:00:00.000Z',
+        source: 'GUEST',
+        author: null,
+        snapshot: snapshot('ACCEPTED', 'fish'),
+      },
+      {
+        id: 'v1',
+        createdAt: '2026-12-09T10:00:00.000Z',
+        source: 'GUEST',
+        author: null,
+        snapshot: snapshot('ACCEPTED', 'meat'),
+      },
+    ]);
+
+    const versions = within(await dialog.findByRole('list', { name: 'Версии ответа' }))
+      .getAllByRole('listitem')
+      .filter((item) => item.parentElement?.tagName === 'OL');
+    expect(versions).toHaveLength(3);
+    expect(versions[0]).toHaveTextContent('planner@example.test');
+    expect(versions[0]).toHaveTextContent('10 декабря 2026');
+    expect(versions[0]).toHaveTextContent('Алёна: придёт → не придёт');
+    expect(versions[1]).toHaveTextContent('Гость по ссылке');
+    expect(versions[1]).toHaveTextContent('Что вы едите? — Алёна: Мясо → Рыба');
+    expect(versions[2]).toHaveTextContent('Первый ответ:');
+    expect(versions[2]).toHaveTextContent('Миша: не придёт');
+  });
+
+  it('без версий — пустое состояние', async () => {
+    const dialog = await openHistory([]);
+
+    expect(await dialog.findByText('Правок пока нет')).toBeInTheDocument();
+  });
+
+  it('у семьи без ответа истории нет', async () => {
+    open();
+
+    expect(
+      (await card('Белые')).queryByRole('button', { name: /История/ }),
+    ).not.toBeInTheDocument();
   });
 });

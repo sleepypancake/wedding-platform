@@ -3,8 +3,8 @@
 import { type DefaultError, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen.js';
-import { acceptLink, addMember, applyGuestImport, createAlbum, createGuest, createHousehold, createInvitations, createMemberLink, createQuestion, createWebsite, createWebsitePreviewKey, createWedding, deleteAlbum, deleteGuest, deleteGuestUpload, deleteHousehold, deletePhoto, deleteQuestion, downloadPhotoOriginal, getAlbumPhotos, getGuestGallery, getGuestInvitation, getHealth, getInvitationLink, getMe, getPublicGallery, getResponses, getSiteContent, getSiteMedia, getSitePreview, getWebsite, getWebsiteMedia, getWedding, getWeddingModule, listAlbumPhotos, listAlbums, listGuestUploads, listHouseholds, listInvitationLinks, listInvitations, listMembers, listPhotos, listQuestions, login, logout, markInvitationSent, type Options, previewGuestImport, publishWebsite, removeMember, reorderAlbums, reorderQuestions, restoreInvitation, revokeInvitation, rotateInvitation, saveWebsiteSection, submitGuestRsvp, unlockAlbum, unpublishWebsite, updateAlbum, updateGuest, updateHousehold, updateInvitation, updateMember, updatePhoto, updateQuestion, updateWedding, updateWeddingManagement, updateWeddingModule, uploadGuestPhoto, uploadPhoto, uploadWebsiteMedia } from '../sdk.gen.js';
-import type { AcceptLinkData, AcceptLinkResponse, AddMemberData, AddMemberResponse, ApplyGuestImportData, ApplyGuestImportResponse, CreateAlbumData, CreateAlbumResponse, CreateGuestData, CreateGuestResponse, CreateHouseholdData, CreateHouseholdResponse, CreateInvitationsData, CreateInvitationsResponse, CreateMemberLinkData, CreateMemberLinkResponse, CreateQuestionData, CreateQuestionResponse, CreateWebsiteData, CreateWebsitePreviewKeyData, CreateWebsitePreviewKeyResponse, CreateWebsiteResponse, CreateWeddingData, CreateWeddingResponse, DeleteAlbumData, DeleteAlbumResponse, DeleteGuestData, DeleteGuestResponse, DeleteGuestUploadData, DeleteGuestUploadResponse, DeleteHouseholdData, DeleteHouseholdResponse, DeletePhotoData, DeletePhotoResponse, DeleteQuestionData, DeleteQuestionResponse, DownloadPhotoOriginalData, GetAlbumPhotosData, GetAlbumPhotosResponse, GetGuestGalleryData, GetGuestGalleryResponse, GetGuestInvitationData, GetGuestInvitationResponse, GetHealthData, GetHealthResponse, GetInvitationLinkData, GetInvitationLinkResponse, GetMeData, GetMeResponse, GetPublicGalleryData, GetPublicGalleryResponse, GetResponsesData, GetResponsesResponse, GetSiteContentData, GetSiteContentResponse, GetSiteMediaData, GetSitePreviewData, GetSitePreviewResponse, GetWebsiteData, GetWebsiteMediaData, GetWebsiteResponse, GetWeddingData, GetWeddingModuleData, GetWeddingModuleResponse, GetWeddingResponse, ListAlbumPhotosData, ListAlbumPhotosResponse, ListAlbumsData, ListAlbumsResponse, ListGuestUploadsData, ListGuestUploadsResponse, ListHouseholdsData, ListHouseholdsResponse, ListInvitationLinksData, ListInvitationLinksResponse, ListInvitationsData, ListInvitationsResponse, ListMembersData, ListMembersResponse, ListPhotosData, ListPhotosResponse, ListQuestionsData, ListQuestionsResponse, LoginData, LoginResponse, LogoutData, LogoutResponse, MarkInvitationSentData, MarkInvitationSentResponse, PreviewGuestImportData, PreviewGuestImportResponse, PublishWebsiteData, PublishWebsiteError, PublishWebsiteResponse, RemoveMemberData, RemoveMemberResponse, ReorderAlbumsData, ReorderAlbumsResponse, ReorderQuestionsData, ReorderQuestionsResponse, RestoreInvitationData, RestoreInvitationResponse, RevokeInvitationData, RevokeInvitationResponse, RotateInvitationData, RotateInvitationResponse, SaveWebsiteSectionData, SaveWebsiteSectionResponse, SubmitGuestRsvpData, SubmitGuestRsvpResponse, UnlockAlbumData, UnlockAlbumResponse, UnpublishWebsiteData, UnpublishWebsiteResponse, UpdateAlbumData, UpdateAlbumResponse, UpdateGuestData, UpdateGuestResponse, UpdateHouseholdData, UpdateHouseholdResponse, UpdateInvitationData, UpdateInvitationResponse, UpdateMemberData, UpdateMemberResponse, UpdatePhotoData, UpdatePhotoResponse, UpdateQuestionData, UpdateQuestionResponse, UpdateWeddingData, UpdateWeddingManagementData, UpdateWeddingManagementResponse, UpdateWeddingModuleData, UpdateWeddingModuleResponse, UpdateWeddingResponse, UploadGuestPhotoData, UploadGuestPhotoResponse, UploadPhotoData, UploadPhotoResponse, UploadWebsiteMediaData, UploadWebsiteMediaResponse } from '../types.gen.js';
+import { acceptLink, addMember, applyGuestImport, createAlbum, createGuest, createHousehold, createInvitations, createMemberLink, createQuestion, createWebsite, createWebsitePreviewKey, createWedding, deleteAlbum, deleteGuest, deleteGuestUpload, deleteHousehold, deletePhoto, deleteQuestion, downloadPhotoOriginal, getAlbumPhotos, getGuestGallery, getGuestInvitation, getHealth, getInvitationLink, getMe, getPublicGallery, getResponses, getRsvpHistory, getSiteContent, getSiteMedia, getSitePreview, getWebsite, getWebsiteMedia, getWedding, getWeddingModule, listAlbumPhotos, listAlbums, listGuestUploads, listHouseholds, listInvitationLinks, listInvitations, listMembers, listPhotos, listQuestions, login, logout, markInvitationSent, type Options, previewGuestImport, publishWebsite, removeMember, reorderAlbums, reorderQuestions, restoreInvitation, revokeInvitation, rotateInvitation, saveWebsiteSection, submitGuestRsvp, submitRsvpAsMember, unlockAlbum, unpublishWebsite, updateAlbum, updateGuest, updateHousehold, updateInvitation, updateMember, updatePhoto, updateQuestion, updateWedding, updateWeddingManagement, updateWeddingModule, uploadGuestPhoto, uploadPhoto, uploadWebsiteMedia } from '../sdk.gen.js';
+import type { AcceptLinkData, AcceptLinkResponse, AddMemberData, AddMemberResponse, ApplyGuestImportData, ApplyGuestImportResponse, CreateAlbumData, CreateAlbumResponse, CreateGuestData, CreateGuestResponse, CreateHouseholdData, CreateHouseholdResponse, CreateInvitationsData, CreateInvitationsResponse, CreateMemberLinkData, CreateMemberLinkResponse, CreateQuestionData, CreateQuestionResponse, CreateWebsiteData, CreateWebsitePreviewKeyData, CreateWebsitePreviewKeyResponse, CreateWebsiteResponse, CreateWeddingData, CreateWeddingResponse, DeleteAlbumData, DeleteAlbumResponse, DeleteGuestData, DeleteGuestResponse, DeleteGuestUploadData, DeleteGuestUploadResponse, DeleteHouseholdData, DeleteHouseholdResponse, DeletePhotoData, DeletePhotoResponse, DeleteQuestionData, DeleteQuestionResponse, DownloadPhotoOriginalData, GetAlbumPhotosData, GetAlbumPhotosResponse, GetGuestGalleryData, GetGuestGalleryResponse, GetGuestInvitationData, GetGuestInvitationResponse, GetHealthData, GetHealthResponse, GetInvitationLinkData, GetInvitationLinkResponse, GetMeData, GetMeResponse, GetPublicGalleryData, GetPublicGalleryResponse, GetResponsesData, GetResponsesResponse, GetRsvpHistoryData, GetRsvpHistoryResponse, GetSiteContentData, GetSiteContentResponse, GetSiteMediaData, GetSitePreviewData, GetSitePreviewResponse, GetWebsiteData, GetWebsiteMediaData, GetWebsiteResponse, GetWeddingData, GetWeddingModuleData, GetWeddingModuleResponse, GetWeddingResponse, ListAlbumPhotosData, ListAlbumPhotosResponse, ListAlbumsData, ListAlbumsResponse, ListGuestUploadsData, ListGuestUploadsResponse, ListHouseholdsData, ListHouseholdsResponse, ListInvitationLinksData, ListInvitationLinksResponse, ListInvitationsData, ListInvitationsResponse, ListMembersData, ListMembersResponse, ListPhotosData, ListPhotosResponse, ListQuestionsData, ListQuestionsResponse, LoginData, LoginResponse, LogoutData, LogoutResponse, MarkInvitationSentData, MarkInvitationSentResponse, PreviewGuestImportData, PreviewGuestImportResponse, PublishWebsiteData, PublishWebsiteError, PublishWebsiteResponse, RemoveMemberData, RemoveMemberResponse, ReorderAlbumsData, ReorderAlbumsResponse, ReorderQuestionsData, ReorderQuestionsResponse, RestoreInvitationData, RestoreInvitationResponse, RevokeInvitationData, RevokeInvitationResponse, RotateInvitationData, RotateInvitationResponse, SaveWebsiteSectionData, SaveWebsiteSectionResponse, SubmitGuestRsvpData, SubmitGuestRsvpResponse, SubmitRsvpAsMemberData, SubmitRsvpAsMemberResponse, UnlockAlbumData, UnlockAlbumResponse, UnpublishWebsiteData, UnpublishWebsiteResponse, UpdateAlbumData, UpdateAlbumResponse, UpdateGuestData, UpdateGuestResponse, UpdateHouseholdData, UpdateHouseholdResponse, UpdateInvitationData, UpdateInvitationResponse, UpdateMemberData, UpdateMemberResponse, UpdatePhotoData, UpdatePhotoResponse, UpdateQuestionData, UpdateQuestionResponse, UpdateWeddingData, UpdateWeddingManagementData, UpdateWeddingManagementResponse, UpdateWeddingModuleData, UpdateWeddingModuleResponse, UpdateWeddingResponse, UploadGuestPhotoData, UploadGuestPhotoResponse, UploadPhotoData, UploadPhotoResponse, UploadWebsiteMediaData, UploadWebsiteMediaResponse } from '../types.gen.js';
 
 /**
  * Вход по email и паролю
@@ -974,6 +974,41 @@ export const submitGuestRsvpMutation = (options?: Partial<Options<SubmitGuestRsv
     };
     return mutationOptions;
 };
+
+/**
+ * Ответить за семью: срок ответа не проверяется, обязательные вопросы не нужны
+ */
+export const submitRsvpAsMemberMutation = (options?: Partial<Options<SubmitRsvpAsMemberData>>): UseMutationOptions<SubmitRsvpAsMemberResponse, DefaultError, Options<SubmitRsvpAsMemberData>> => {
+    const mutationOptions: UseMutationOptions<SubmitRsvpAsMemberResponse, DefaultError, Options<SubmitRsvpAsMemberData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await submitRsvpAsMember({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getRsvpHistoryQueryKey = (options: Options<GetRsvpHistoryData>) => createQueryKey('getRsvpHistory', options);
+
+/**
+ * История правок ответа семьи: версии от новых к старым
+ */
+export const getRsvpHistoryOptions = (options: Options<GetRsvpHistoryData>) => queryOptions<GetRsvpHistoryResponse, DefaultError, GetRsvpHistoryResponse, ReturnType<typeof getRsvpHistoryQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getRsvpHistory({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getRsvpHistoryQueryKey(options)
+});
 
 export const listQuestionsQueryKey = (options: Options<ListQuestionsData>) => createQueryKey('listQuestions', options);
 

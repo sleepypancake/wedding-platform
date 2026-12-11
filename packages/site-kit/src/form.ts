@@ -7,11 +7,16 @@ import {
   type Attendance,
   type GuestInvitation,
   type GuestQuestion,
+  type RsvpCheckMode,
   type SubmitRsvpRequest,
 } from '@wedding/contracts';
 
 // Состояние формы ответа без вёрстки (ADR-03, ADR-04). Правила совпадают с проверкой API:
 // сервер всё равно проверит заново, а гость узнаёт о промахе до отправки.
+// Той же формой пользуется окно ответа в админке (ADR-02 rsvp-site) — в режиме 'admin'.
+
+// Что нужно форме от приглашения: состав, действующие вопросы и сохранённый ответ
+export type FormInvitation = Pick<GuestInvitation, 'guests' | 'questions' | 'response'>;
 
 export interface GuestDraft {
   attendance: Attendance | null;
@@ -38,7 +43,7 @@ export interface FormErrors {
 export const answerKey = (questionId: string, guestId: string | null = null) =>
   `${questionId}:${guestId ?? ''}`;
 
-export function createFormState(invitation: GuestInvitation): FormState {
+export function createFormState(invitation: FormInvitation): FormState {
   const guests: FormState['guests'] = {};
   for (const guest of invitation.guests) {
     const saved = invitation.response?.guests.find((item) => item.guestId === guest.id);
@@ -147,7 +152,7 @@ function isValidValue(question: GuestQuestion, value: AnswerValue): boolean {
 // о госте — только тем, кто придёт
 export function targetsOf(
   question: GuestQuestion,
-  invitation: GuestInvitation,
+  invitation: FormInvitation,
   state: FormState,
 ): (string | null)[] {
   if (question.scope === 'HOUSEHOLD') return [null];
@@ -156,9 +161,12 @@ export function targetsOf(
     .map(({ id }) => id);
 }
 
+// Режим 'admin': обязательные вопросы не требуются (по телефону гость мог ответить не на всё),
+// остальные правила те же, что у гостя
 export function validateForm(
-  invitation: GuestInvitation,
+  invitation: FormInvitation,
   state: FormState,
+  { mode = 'guest' }: { mode?: RsvpCheckMode } = {},
 ): FormErrors & { valid: boolean } {
   const errors: FormErrors = { guests: {}, answers: {} };
 
@@ -175,7 +183,7 @@ export function validateForm(
       const key = answerKey(question.id, target);
       const value = state.answers[key];
       if (isBlank(value)) {
-        if (question.isRequired) errors.answers[key] = 'answer-required';
+        if (question.isRequired && mode === 'guest') errors.answers[key] = 'answer-required';
       } else if (value !== undefined && !isValidValue(question, value)) {
         errors.answers[key] = 'answer-invalid';
       }
@@ -189,7 +197,7 @@ export function validateForm(
 }
 
 // Тело запроса: ответы тех, кто не придёт, и пустые ответы не отправляются
-export function toRequest(invitation: GuestInvitation, state: FormState): SubmitRsvpRequest {
+export function toRequest(invitation: FormInvitation, state: FormState): SubmitRsvpRequest {
   const guests: SubmitRsvpRequest['guests'] = [];
   for (const guest of invitation.guests) {
     const draft = state.guests[guest.id];

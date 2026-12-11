@@ -4,10 +4,10 @@ category: screen
 status: draft
 platforms: [web]
 code:
-  web: "apps/admin/src/pages/wedding/responses-page.tsx, apps/admin/src/lib/responses.ts, apps/admin/src/components/export-dialog.tsx"
+  web: "apps/admin/src/pages/wedding/responses-page.tsx, apps/admin/src/pages/wedding/rsvp-dialogs.tsx, apps/admin/src/lib/responses.ts, apps/admin/src/lib/rsvp-form.ts, apps/admin/src/lib/rsvp-diff.ts, apps/admin/src/components/export-dialog.tsx"
 tokens: [background, foreground, card, card-foreground, primary, primary-foreground, muted, muted-foreground, destructive, popover, popover-foreground, secondary, secondary-foreground, ornament, card-shadow, border, input, ring, radius]
 a11y: not verified
-updated: "2026-12-10"
+updated: "2026-12-11"
 ---
 
 # Ответы гостей
@@ -15,6 +15,8 @@ updated: "2026-12-10"
 ## Цель и работа пользователя
 
 - Увидеть, сколько гостей придёт, и ответы каждой семьи на вопросы анкеты.
+- Внести ответ, который гость дал по телефону или лично, поправить его и после срока; увидеть, кто,
+  когда и что менял (план rsvp-site).
 
 ## Входы и выходы
 
@@ -43,11 +45,17 @@ updated: "2026-12-10"
 | Гость не ответил | да | «не ответил» |
 | Состав изменился | да | пояснение со ссылкой в раздел «Приглашения» |
 | Вопрос выключен | да | ответ виден с пометкой «(вопрос выключен)» |
+| Нет права `guests.edit` | да | кнопок «Ответить за гостей» / «Изменить ответ» нет, «История» есть |
+| Окно ответа | да | [[rsvp-answer-dialog]]: после срока — пометка «Срок ответа прошёл, гости ответ уже не меняют.» |
+| История | да | [[rsvp-history]]: версии от новых к старым; у семьи без ответа кнопки нет |
 
 ## Действия
 
 - Выбор фильтра «Показать».
 - «Выгрузить» над сводкой — скачать ответы в XLSX или CSV ([[admin-guests-export]]); кнопки нет, пока приглашений нет.
+- В шапке карточки семьи: «Ответить за гостей» (ответа нет) или «Изменить ответ» — контурная кнопка,
+  право `guests.edit`; «История» — кнопка без рамки, только у ответивших. Для программ чтения в имени
+  кнопки — название семьи («История: Беловы»). Флоу — [[rsvp-admin-answer]].
 
 ## Компоненты
 
@@ -56,6 +64,8 @@ updated: "2026-12-10"
 | Card | семья | `apps/admin/src/components/ui/card.tsx` |
 | `select` браузера | фильтр | `apps/admin/src/components/fields.tsx` |
 | ExportDialog | выгрузка ответов | [[admin-guests-export]] |
+| RsvpAnswerDialog | ответ за гостей | [[rsvp-answer-dialog]] |
+| RsvpHistoryDialog | история ответа | [[rsvp-history]] |
 
 ## Контент
 
@@ -87,3 +97,4 @@ updated: "2026-12-10"
 ## Связи
 
 - [[admin-invitations]], [[admin-questions]], [[admin-guests-export]], [[rsvp]]
+- [[rsvp-answer-dialog]], [[rsvp-history]], [[rsvp-admin-answer]]

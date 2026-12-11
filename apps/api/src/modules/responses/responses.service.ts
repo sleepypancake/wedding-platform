@@ -1,69 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { GuestQuestion, HouseholdResponse, ResponsesOverview } from '@wedding/contracts';
-import type { Prisma } from '../../generated/prisma/client.js';
+import type { GuestQuestion, ResponsesOverview } from '@wedding/contracts';
 import { PrismaService } from '../../infrastructure/database/prisma.service.js';
-import { iso } from '../../shared/iso.js';
 import { readOptions } from '../rsvp/question-config.js';
-
-const invitationSelect = {
-  id: true,
-  householdId: true,
-  status: true,
-  membersChangedAt: true,
-  household: { select: { name: true } },
-  members: {
-    select: {
-      guest: { select: { id: true, firstName: true, lastName: true, isChild: true } },
-    },
-    orderBy: [{ guest: { createdAt: 'asc' } }, { guest: { id: 'asc' } }],
-  },
-  rsvp: {
-    select: {
-      status: true,
-      submittedAt: true,
-      guestResponses: {
-        select: { guestId: true, attendanceStatus: true, plusOne: true, plusOneName: true },
-      },
-      answers: { select: { questionId: true, guestId: true, value: true } },
-    },
-  },
-} satisfies Prisma.InvitationSelect;
-
-type Row = Prisma.InvitationGetPayload<{ select: typeof invitationSelect }>;
-
-function toHousehold(row: Row): HouseholdResponse {
-  const submitted = row.rsvp?.status === 'SUBMITTED' ? row.rsvp : null;
-  const byGuest = new Map(
-    submitted?.guestResponses.map((response) => [response.guestId, response]),
-  );
-
-  return {
-    invitationId: row.id,
-    householdId: row.householdId,
-    householdName: row.household.name,
-    status: row.status,
-    submittedAt: iso(submitted?.submittedAt),
-    membersChanged: row.membersChangedAt !== null,
-    guests: row.members.map(({ guest }) => {
-      const response = byGuest.get(guest.id);
-      return {
-        guestId: guest.id,
-        firstName: guest.firstName,
-        lastName: guest.lastName,
-        isChild: guest.isChild,
-        attendance:
-          response && response.attendanceStatus !== 'UNDECIDED' ? response.attendanceStatus : null,
-        plusOne: response?.plusOne ?? false,
-        plusOneName: response?.plusOneName ?? null,
-      };
-    }),
-    answers: (submitted?.answers ?? []).map(({ questionId, guestId, value }) => ({
-      questionId,
-      guestId,
-      value: value as HouseholdResponse['answers'][number]['value'],
-    })),
-  };
-}
+import { householdSelect, toHousehold } from './household-response.js';
 
 @Injectable()
 export class ResponsesService {
@@ -74,7 +13,7 @@ export class ResponsesService {
     const [rows, questions] = await Promise.all([
       this.prisma.invitation.findMany({
         where: { weddingId, status: { not: 'REVOKED' } },
-        select: invitationSelect,
+        select: householdSelect,
       }),
       this.prisma.rSVPQuestion.findMany({
         where: { weddingId },

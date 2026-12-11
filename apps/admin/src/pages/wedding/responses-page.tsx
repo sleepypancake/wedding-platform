@@ -23,6 +23,7 @@ import {
   type ResponseFilter,
 } from '@/lib/responses';
 import { INVITATION_STATUS_TONES } from '@/lib/status-tones';
+import { RsvpAnswerDialog, RsvpHistoryDialog } from '@/pages/wedding/rsvp-dialogs';
 import { useWedding } from '@/pages/wedding/wedding-context';
 
 export function ResponsesPage() {
@@ -42,7 +43,7 @@ function Responses() {
     <section aria-labelledby="responses-title" className="flex flex-col gap-4">
       <PageHeader as="h2" id="responses-title" title="Ответы гостей" />
       <QueryState query={settings}>
-        {({ languages }) => (
+        {({ languages, rsvpDeadline }) => (
           <QueryState query={responses}>
             {(overview) =>
               overview.households.length === 0 ? (
@@ -65,7 +66,12 @@ function Responses() {
                       </option>
                     ))}
                   </NativeSelectField>
-                  <Households overview={overview} languages={languages} filter={filter} />
+                  <Households
+                    overview={overview}
+                    languages={languages}
+                    rsvpDeadline={rsvpDeadline}
+                    filter={filter}
+                  />
                 </>
               )
             }
@@ -122,15 +128,14 @@ function Summary({ summary }: { summary: ResponsesOverview['summary'] }) {
   );
 }
 
-function Households({
-  overview,
-  languages,
-  filter,
-}: {
+interface CardData {
   overview: ResponsesOverview;
   languages: string[];
-  filter: ResponseFilter;
-}) {
+  rsvpDeadline: string | null;
+}
+
+function Households({ filter, ...data }: CardData & { filter: ResponseFilter }) {
+  const { overview } = data;
   const shown = overview.households.filter((household) => matchesFilter(household, filter));
   if (shown.length === 0) return <p role="status">Таких семей нет</p>;
 
@@ -138,22 +143,19 @@ function Households({
     <ul className="flex flex-col gap-4">
       {shown.map((household) => (
         <li key={household.invitationId}>
-          <HouseholdCard household={household} overview={overview} languages={languages} />
+          <HouseholdCard household={household} {...data} />
         </li>
       ))}
     </ul>
   );
 }
 
-function HouseholdCard({
-  household,
-  overview,
-  languages,
-}: {
-  household: HouseholdResponse;
-  overview: ResponsesOverview;
-  languages: string[];
-}) {
+function HouseholdCard({ household, ...data }: CardData & { household: HouseholdResponse }) {
+  const { overview, languages } = data;
+  const { can } = useWedding();
+  const [dialog, setDialog] = useState<'answer' | 'history' | null>(null);
+  const answered = household.submittedAt !== null;
+  const answerLabel = answered ? 'Изменить ответ' : 'Ответить за гостей';
   const nameOf = (guestId: string | null) => {
     const guest = household.guests.find((item) => item.guestId === guestId);
     return guest ? [guest.firstName, guest.lastName].filter(Boolean).join(' ') : '';
@@ -169,6 +171,39 @@ function HouseholdCard({
           </StatusBadge>
           {household.submittedAt && <span>ответ от {formatDateTime(household.submittedAt)}</span>}
         </p>
+        <div className="flex flex-wrap gap-2">
+          {can('guests.edit') && (
+            <Button
+              variant="outline"
+              size="sm"
+              aria-label={`${answerLabel}: ${household.householdName}`}
+              onClick={() => setDialog('answer')}
+            >
+              {answerLabel}
+            </Button>
+          )}
+          {answered && (
+            <Button
+              variant="ghost"
+              size="sm"
+              aria-label={`История: ${household.householdName}`}
+              onClick={() => setDialog('history')}
+            >
+              История
+            </Button>
+          )}
+        </div>
+        {dialog === 'answer' && (
+          <RsvpAnswerDialog household={household} {...data} onClose={() => setDialog(null)} />
+        )}
+        {dialog === 'history' && (
+          <RsvpHistoryDialog
+            household={household}
+            overview={overview}
+            languages={languages}
+            onClose={() => setDialog(null)}
+          />
+        )}
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         {household.membersChanged && (

@@ -57,6 +57,12 @@ enum RSVPStatus {
   SUBMITTED
 }
 
+// Кто сохранил версию ответа (ADR-03 rsvp-site)
+enum RsvpSource {
+  GUEST
+  ADMIN
+}
+
 enum AttendanceStatus {
   ACCEPTED
   DECLINED
@@ -120,6 +126,7 @@ model User {
   sessions      Session[]
   accountLink   AccountLink?
   publications  WebsitePublication[]
+  rsvpEdits     RSVPHistory[]
 }
 
 // Одноразовая ссылка для задания пароля. userId уникален: новая отменяет прежнюю
@@ -506,15 +513,23 @@ model RSVPAnswer {
   @@index([rsvpId, questionId])
 }
 
+// Версии ответа семьи (ADR-03 rsvp-site): с этой версии — каждая сохранённая версия с автором.
+// Записи до миграции — снимок прежнего ответа без автора (source = null).
 model RSVPHistory {
-  id        String   @id @default(uuid()) @db.Uuid
-  rsvpId    String   @db.Uuid
-  snapshot  Json
-  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  id          String      @id @default(uuid()) @db.Uuid
+  rsvpId      String      @db.Uuid
+  snapshot    Json
+  // null — запись до появления истории с автором
+  source      RsvpSource?
+  // участник свадьбы, сохранивший ответ из админки; удаление учётной записи историю не стирает
+  actorUserId String?     @db.Uuid
+  createdAt   DateTime    @default(now()) @db.Timestamptz(3)
 
-  rsvp RSVP @relation(fields: [rsvpId], references: [id], onDelete: Cascade)
+  rsvp  RSVP  @relation(fields: [rsvpId], references: [id], onDelete: Cascade)
+  actor User? @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
 
   @@index([rsvpId, createdAt])
+  @@index([actorUserId])
 }
 
 model MediaAsset {

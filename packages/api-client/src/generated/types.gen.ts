@@ -2530,6 +2530,135 @@ export type SubmitGuestRsvpResponses = {
 
 export type SubmitGuestRsvpResponse = SubmitGuestRsvpResponses[keyof SubmitGuestRsvpResponses];
 
+export type SubmitRsvpAsMemberData = {
+    body: {
+        guests: Array<{
+            guestId: string;
+            attendance: 'ACCEPTED' | 'DECLINED';
+            plusOne?: boolean;
+            plusOneName?: '' | string | null;
+        }>;
+        answers: Array<{
+            questionId: string;
+            guestId?: string | null;
+            value: string | number | boolean | Array<string>;
+        }>;
+    };
+    path: {
+        weddingId: string;
+        invitationId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/invitations/{invitationId}/rsvp';
+};
+
+export type SubmitRsvpAsMemberErrors = {
+    /**
+     * Ответ неполный или не подходит к анкете
+     */
+    400: unknown;
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы или приглашения нет
+     */
+    404: unknown;
+    /**
+     * Приглашение отозвано или состав изменился
+     */
+    409: unknown;
+};
+
+export type SubmitRsvpAsMemberResponses = {
+    /**
+     * Ответ семьи
+     */
+    200: {
+        invitationId: string;
+        householdId: string;
+        householdName: string;
+        status: 'DRAFT' | 'SENT' | 'OPENED' | 'RESPONDED' | 'REVOKED';
+        submittedAt: string | null;
+        membersChanged: boolean;
+        guests: Array<{
+            guestId: string;
+            firstName: string;
+            lastName: string | null;
+            isChild: boolean;
+            attendance: 'ACCEPTED' | 'DECLINED';
+            plusOneAllowed: boolean;
+            plusOne: boolean;
+            plusOneName: string | null;
+        }>;
+        answers: Array<{
+            questionId: string;
+            guestId: string | null;
+            value: string | number | boolean | Array<string>;
+        }>;
+    };
+};
+
+export type SubmitRsvpAsMemberResponse = SubmitRsvpAsMemberResponses[keyof SubmitRsvpAsMemberResponses];
+
+export type GetRsvpHistoryData = {
+    body?: never;
+    path: {
+        weddingId: string;
+        invitationId: string;
+    };
+    query?: never;
+    url: '/weddings/{weddingId}/invitations/{invitationId}/rsvp/history';
+};
+
+export type GetRsvpHistoryErrors = {
+    /**
+     * Нет действующей сессии
+     */
+    401: unknown;
+    /**
+     * Нет права или запрос с чужого источника
+     */
+    403: unknown;
+    /**
+     * Свадьбы или приглашения нет
+     */
+    404: unknown;
+};
+
+export type GetRsvpHistoryResponses = {
+    /**
+     * Версии ответа
+     */
+    200: Array<{
+        id: string;
+        createdAt: string;
+        source: 'GUEST' | 'ADMIN';
+        author: string | null;
+        snapshot: {
+            submittedAt: string;
+            guests: Array<{
+                guestId: string;
+                attendance: 'ACCEPTED' | 'DECLINED';
+                plusOne: boolean;
+                plusOneName: string | null;
+            }>;
+            answers: Array<{
+                questionId: string;
+                guestId: string | null;
+                value: string | number | boolean | Array<string>;
+            }>;
+        };
+    }>;
+};
+
+export type GetRsvpHistoryResponse = GetRsvpHistoryResponses[keyof GetRsvpHistoryResponses];
+
 export type ListQuestionsData = {
     body?: never;
     path: {
@@ -2881,6 +3010,7 @@ export type GetResponsesResponses = {
                 lastName: string | null;
                 isChild: boolean;
                 attendance: 'ACCEPTED' | 'DECLINED';
+                plusOneAllowed: boolean;
                 plusOne: boolean;
                 plusOneName: string | null;
             }>;

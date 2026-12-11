@@ -97,6 +97,8 @@ Noto Sans Armenian вторым в обоих стеках; пакеты `@fonts
 | `admin-accept-link` | screen | web | draft | `screens/admin-accept-link.md` |
 | `admin-site-content` | screen | web | draft | `screens/admin-site-content.md` |
 | `site-publish` | flow | web | draft | `flows/site-publish.md` |
+| `rsvp-guest-link` | flow | web | draft | `flows/rsvp-guest-link.md` |
+| `rsvp-admin-answer` | flow | web | draft | `flows/rsvp-admin-answer.md` |
 | `page-header` | component | web | draft | `components/page-header.md` |
 | `ornament` | component | web | draft | `components/ornament.md` |
 | `empty-state` | component | web | draft | `components/empty-state.md` |
@@ -105,6 +107,9 @@ Noto Sans Armenian вторым в обоих стеках; пакеты `@fonts
 | `block-card` | component | web | draft | `components/block-card.md` |
 | `photo-upload` | component | web | draft | `components/photo-upload.md` |
 | `picture-picker` | component | web | draft | `components/picture-picker.md` |
+| `site-rsvp-block` | component | web | draft | `components/site-rsvp-block.md` |
+| `rsvp-answer-dialog` | component | web | draft | `components/rsvp-answer-dialog.md` |
+| `rsvp-history` | component | web | draft | `components/rsvp-history.md` |
 
 Индекс ведёт проект; ревью проверяет, что новый артефакт здесь есть.
 

@@ -1,5 +1,14 @@
 import type { GalleryFailure } from '@wedding/site-kit';
-import { isSiteLocale, type SiteLocale } from '@/lib/invite/messages';
+
+// Языки страницы галереи (ADR-05 приглашений). Языки гостя и свадьбы пересекаются с этим
+// списком: страница показывает только то, что умеет.
+export const SITE_LOCALES = ['ru', 'en'] as const;
+export type SiteLocale = (typeof SITE_LOCALES)[number];
+
+export const isSiteLocale = (value: string): value is SiteLocale =>
+  (SITE_LOCALES as readonly string[]).includes(value);
+
+export const LOCALE_NAMES: Record<SiteLocale, string> = { ru: 'Русский', en: 'English' };
 
 // Тексты страницы галереи на языках демо-сайта (ADR-05 приглашений)
 export interface GalleryMessages {

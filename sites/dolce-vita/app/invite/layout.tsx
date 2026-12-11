@@ -1,10 +1,8 @@
 import type { ReactNode } from 'react';
 import { Document } from '@/components/document';
-import { inviteMetadata } from '@/lib/invite/metadata';
+import { siteConfig } from '@/site.config';
 
-export const metadata = inviteMetadata;
-
-// Язык в адресе не указан: страница сама выберет его по цепочке ADR-05 и поправит lang
+// Адрес без языка — основной язык; страница сама переходит на язык гостя (LocaleResolver)
 export default function InviteLayout({ children }: { children: ReactNode }) {
-  return <Document lang="ru">{children}</Document>;
+  return <Document lang={siteConfig.mainLocale}>{children}</Document>;
 }

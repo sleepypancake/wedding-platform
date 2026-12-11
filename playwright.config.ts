@@ -64,8 +64,12 @@ export default defineConfig({
       env: { API_URL: CLOSED_API_URL, CONTENT_SOURCE: 'fixtures', __NEXT_PROCESSED_ENV: 'true' },
     },
     {
-      command: `pnpm --filter @wedding/site-dolce-vita exec next start --port ${new URL(DOLCE_LIVE_URL).port}`,
-      url: DOLCE_LIVE_URL,
+      // кэш ответов API на диске переживает перезапуск и сборку: без очистки сайт сначала
+      // показал бы опубликованное прошлым прогоном, хотя свадьба в базе создана заново.
+      // Готовность — по статичному файлу: сайт поднимается до globalSetup, и открытие главной
+      // положило бы в кэш публикацию прошлого прогона из ещё не очищенной базы
+      command: `rm -rf sites/dolce-vita/.next/cache/fetch-cache && pnpm --filter @wedding/site-dolce-vita exec next start --port ${new URL(DOLCE_LIVE_URL).port}`,
+      url: `${DOLCE_LIVE_URL}/art/bow.webp`,
       env: {
         API_URL,
         WEDDING_ID: SITE_WEDDING.id,

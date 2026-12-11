@@ -662,17 +662,18 @@ describe('PUT /guest/rsvp', () => {
   });
 
   describe('изменение ответа', () => {
-    it('повтор того же ответа ничего не меняет: ни истории, ни даты', async () => {
+    it('повтор того же ответа ничего не меняет: ни новой версии в истории, ни даты', async () => {
       const first = await submit(answer());
       const second = await submit(answer());
 
       expect(second.status).toBe(200);
       expect(second.body.response).toEqual(first.body.response);
-      expect(await ctx.prisma.rSVPHistory.count({ where: { rsvp: { invitationId } } })).toBe(0);
+      // первая версия — единственная
+      expect(await ctx.prisma.rSVPHistory.count({ where: { rsvp: { invitationId } } })).toBe(1);
       expect(await ctx.prisma.rSVPGuestResponse.count({ where: { invitationId } })).toBe(2);
     });
 
-    it('новый ответ заменяет прежний, а прежний уходит в историю', async () => {
+    it('новый ответ заменяет прежний; каждая версия уходит в историю с автором-гостем', async () => {
       await submit(answer());
       const changed = await submit(
         answer({
@@ -692,9 +693,14 @@ describe('PUT /guest/rsvp', () => {
       expect(changed.body.response?.answers).toEqual([]);
       const rsvp = await ctx.prisma.rSVP.findFirstOrThrow({
         where: { invitationId },
-        include: { history: true },
+        include: { history: { orderBy: { createdAt: 'asc' } } },
       });
-      expect(rsvp.history).toHaveLength(1);
+      expect(rsvp.history).toHaveLength(2);
+      expect(rsvp.history.map(({ source, actorUserId }) => ({ source, actorUserId }))).toEqual([
+        { source: 'GUEST', actorUserId: null },
+        { source: 'GUEST', actorUserId: null },
+      ]);
+      expect(rsvp.history[1]?.snapshot).toEqual(changed.body.response);
       expect(rsvp.history[0]?.snapshot).toMatchObject({
         guests: expect.arrayContaining([
           { guestId: ids.ivan, attendance: 'ACCEPTED', plusOne: false, plusOneName: null },
@@ -725,7 +731,7 @@ describe('PUT /guest/rsvp', () => {
 
       expect(failed.status).toBe(500);
       expect((await view()).body.response).toEqual(first.body.response);
-      expect(await ctx.prisma.rSVPHistory.count({ where: { rsvp: { invitationId } } })).toBe(0);
+      expect(await ctx.prisma.rSVPHistory.count({ where: { rsvp: { invitationId } } })).toBe(1);
       expect(await ctx.prisma.rSVPGuestResponse.count({ where: { invitationId } })).toBe(2);
       expect(await ctx.prisma.rSVPAnswer.count({ where: { invitationId } })).toBe(2);
     });

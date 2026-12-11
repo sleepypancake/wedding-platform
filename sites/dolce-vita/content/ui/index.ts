@@ -4,7 +4,7 @@ import { hy } from './hy';
 import { ru } from './ru';
 import type { SiteUi } from './types';
 
-export type { PluralForms, SiteUi } from './types';
+export type { PluralForms, RsvpProblem, RsvpSubmitFailure, RsvpUi, SiteUi } from './types';
 export { EYEBROWS } from './types';
 
 const UI: Record<SiteLocale, SiteUi> = { ru, en, hy };

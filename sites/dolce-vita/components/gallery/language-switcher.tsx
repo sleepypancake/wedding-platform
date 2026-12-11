@@ -1,4 +1,4 @@
-import { LOCALE_NAMES, isSiteLocale } from '@/lib/invite/messages';
+import { LOCALE_NAMES, isSiteLocale } from '@/lib/gallery/messages';
 
 export function LanguageSwitcher({
   label,

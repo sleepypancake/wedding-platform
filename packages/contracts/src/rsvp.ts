@@ -12,6 +12,10 @@ import { textSchema } from './text.js';
 
 export const attendanceSchema = z.enum(['ACCEPTED', 'DECLINED']);
 
+// Кто проверяет ответ (ADR-02 rsvp-site): гость по ссылке — все правила анкеты; участник
+// свадьбы из админки — те же правила, но обязательные вопросы не требуются
+export const rsvpCheckModeSchema = z.enum(['guest', 'admin']);
+
 // ---- гость: приглашение по ссылке (ADR-01) ----
 
 // Только то, что нужно гостю: без заметок, контактов и данных других семей
@@ -120,6 +124,8 @@ export const householdResponseSchema = z.object({
       isChild: z.boolean(),
       // null — гость ещё не ответил
       attendance: attendanceSchema.nullable(),
+      // пара разрешила «+1»: нужно окну ответа из админки
+      plusOneAllowed: z.boolean(),
       plusOne: z.boolean(),
       plusOneName: z.string().nullable(),
     }),
@@ -138,6 +144,27 @@ export const responsesOverviewSchema = z.object({
   households: z.array(householdResponseSchema),
 });
 
+// ---- админка: история правок ответа (ADR-03 rsvp-site) ----
+
+// Кто сохранил версию; null — запись до появления истории с автором
+export const rsvpSourceSchema = z.enum(['GUEST', 'ADMIN']);
+
+// Сколько последних версий показывается у семьи
+export const RSVP_HISTORY_LIMIT = 100;
+
+export const rsvpHistoryEntrySchema = z.object({
+  id: z.uuid(),
+  createdAt: z.string(),
+  source: rsvpSourceSchema.nullable(),
+  // email участника свадьбы; null — гость по ссылке, участник удалён или запись до истории
+  author: z.string().nullable(),
+  // ответ семьи в этой версии
+  snapshot: guestResponseSchema,
+});
+
+// Версии от новых к старым
+export const rsvpHistorySchema = z.array(rsvpHistoryEntrySchema).max(RSVP_HISTORY_LIMIT);
+
 export type Attendance = z.infer<typeof attendanceSchema>;
 export type GuestInvitee = z.infer<typeof guestInviteeSchema>;
 export type GuestQuestion = z.infer<typeof guestQuestionSchema>;
@@ -149,3 +176,7 @@ export type SubmitRsvpRequest = z.infer<typeof submitRsvpRequestSchema>;
 export type ResponseSummary = z.infer<typeof responseSummarySchema>;
 export type HouseholdResponse = z.infer<typeof householdResponseSchema>;
 export type ResponsesOverview = z.infer<typeof responsesOverviewSchema>;
+export type RsvpCheckMode = z.infer<typeof rsvpCheckModeSchema>;
+export type RsvpSource = z.infer<typeof rsvpSourceSchema>;
+export type RsvpHistoryEntry = z.infer<typeof rsvpHistoryEntrySchema>;
+export type RsvpHistory = z.infer<typeof rsvpHistorySchema>;
