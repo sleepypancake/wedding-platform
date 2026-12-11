@@ -521,8 +521,8 @@ describe('образец для портфолио', () => {
 
   it('«+1» — у одиночного гостя, семья из одного человека', async () => {
     render(<RsvpBlock locale="ru" sample={rsvpSample('ru', 'solo')} />);
-    expect(await screen.findByText('Михаил Орлов, мы ждём вас!')).toBeInTheDocument();
-    fireEvent.click(radio('Михаил Орлов', 'С радостью!'));
+    expect(await screen.findByText('Денис Орлов, мы ждём вас!')).toBeInTheDocument();
+    fireEvent.click(radio('Денис Орлов', 'С радостью!'));
     expect(screen.getByRole('checkbox', { name: 'Приду со спутником (+1)' })).toBeInTheDocument();
     // гость один — подписи «Для: …» у вопроса нет
     expect(screen.getByRole('combobox')).toBeInTheDocument();

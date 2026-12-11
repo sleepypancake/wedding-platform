@@ -55,21 +55,21 @@ const FAMILY: Record<
     adult: ['Ольга', 'Белова'],
     partner: ['Артём', 'Белов'],
     child: 'Соня',
-    solo: ['Михаил', 'Орлов'],
+    solo: ['Денис', 'Орлов'],
   },
   en: {
     household: 'The Bellamy family',
     adult: ['Olivia', 'Bellamy'],
     partner: ['Arthur', 'Bellamy'],
     child: 'Sophie',
-    solo: ['Michael', 'Orwell'],
+    solo: ['Dennis', 'Orwell'],
   },
   hy: {
     household: 'Բելյանների ընտանիք',
     adult: ['Աննա', 'Բելյան'],
     partner: ['Արամ', 'Բելյան'],
     child: 'Սոնա',
-    solo: ['Միքայել', 'Օրբելյան'],
+    solo: ['Դավիթ', 'Օրբելյան'],
   },
 };
 
