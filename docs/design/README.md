@@ -96,7 +96,9 @@ Noto Sans Armenian вторым в обоих стеках; пакеты `@fonts
 | `site-dolce-vita` | screen | web | draft | `screens/site-dolce-vita.md` |
 | `admin-accept-link` | screen | web | draft | `screens/admin-accept-link.md` |
 | `admin-site-content` | screen | web | draft | `screens/admin-site-content.md` |
+| `admin-site-addresses` | screen | web | draft | `screens/admin-site-addresses.md` |
 | `site-publish` | flow | web | draft | `flows/site-publish.md` |
+| `site-custom-domain` | flow | web | draft | `flows/site-custom-domain.md` |
 | `rsvp-guest-link` | flow | web | draft | `flows/rsvp-guest-link.md` |
 | `rsvp-admin-answer` | flow | web | draft | `flows/rsvp-admin-answer.md` |
 | `page-header` | component | web | draft | `components/page-header.md` |

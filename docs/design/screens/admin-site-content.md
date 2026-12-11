@@ -33,6 +33,7 @@ updated: "2026-12-11"
 - Компьютер (от 1024 px): слева список разделов в порядке сайта со сводкой
   («События: 6 из 15», «Заполнено полей: 2 из 4») и точкой «не сохранено», справа форма в карточке.
 - Телефон: раскрывающиеся карточки разделов; строка публикации закреплена снизу.
+- Под редактором — блок [[admin-site-addresses|«Адреса»]] (адреса сайта и основной адрес).
 
 ## Состояния
 
@@ -103,4 +104,4 @@ updated: "2026-12-11"
 
 ## Связи
 
-- [[site-publish]], [[site-dolce-vita]], [[features/site-content|фича site-content]], [[plans/site-content/site-content|план site-content]]
+- [[site-publish]], [[site-dolce-vita]], [[admin-site-addresses]], [[features/site-content|фича site-content]], [[plans/site-content/site-content|план site-content]]

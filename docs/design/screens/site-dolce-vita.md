@@ -4,7 +4,7 @@ category: screen
 status: draft
 platforms: [web]
 code:
-  web: "sites/dolce-vita/components/site/, sites/dolce-vita/app/invite/page.tsx, sites/dolce-vita/app/[locale]/invite/page.tsx, sites/dolce-vita/app/(site)/page.tsx, sites/dolce-vita/app/(site)/preview/page.tsx, sites/dolce-vita/app/[locale]/page.tsx, sites/dolce-vita/app/[locale]/samples/[sample]/page.tsx, sites/dolce-vita/app/site.css, sites/dolce-vita/app/tokens.css, sites/dolce-vita/app/fonts.ts, sites/dolce-vita/content/, sites/dolce-vita/lib/content-source.ts"
+  web: "sites/dolce-vita/lib/accept-language.ts, sites/dolce-vita/components/site/, sites/dolce-vita/app/invite/page.tsx, sites/dolce-vita/app/[locale]/invite/page.tsx, sites/dolce-vita/app/(site)/page.tsx, sites/dolce-vita/app/(site)/preview/page.tsx, sites/dolce-vita/app/[locale]/page.tsx, sites/dolce-vita/app/[locale]/samples/[sample]/page.tsx, sites/dolce-vita/app/site.css, sites/dolce-vita/app/tokens.css, sites/dolce-vita/app/fonts.ts, sites/dolce-vita/content/, sites/dolce-vita/lib/content-source.ts, sites/dolce-vita/app/(unknown)/, sites/dolce-vita/proxy.ts, sites/dolce-vita/lib/wedding-host.ts"
 tokens: []
 a11y: not verified
 updated: "2026-12-11"
@@ -74,11 +74,14 @@ source: "Figma BBvB8t1QrV5EcAiOFK83Ip, кадр 25:269"
 | Отсчёт после начала | да | отсчёт не показывается (остаётся дата); меньше часа до начала — тоже не показывается |
 | Страницы выключенных частей | да | 404 (галерея) |
 | Блок RSVP | да | состояния — [[site-rsvp-block]]: без ссылки, загрузка, форма, ошибки, ответ сохранён, срок прошёл, ссылка не работает, сбои связи |
+| Адрес неизвестен | да | «Сайт не найден» и «По этому адресу нет сайта-приглашения. Проверьте ссылку из приглашения.»; язык — по `Accept-Language` браузера (ru, en, hy), без имён и дат, ответ 404, `noindex` ([[plans/site-domains/adr/adr-02\|ADR-02 плана site-domains]]) |
+| Неосновной адрес сайта | да | переадресация 308 на основной адрес с тем же путём и параметрами, без кэша в браузере (основной адрес может смениться) |
 | Сайт не опубликован | да | «Сайт скоро откроется» без имён, даты и мест, `noindex` |
 | Предпросмотр | да | черновик с плашкой «Предпросмотр черновика», ссылки языка ведут на предпросмотр с тем же ключом |
 | Ключ предпросмотра истёк | да | «Ссылка устарела» и подсказка открыть предпросмотр из админки ещё раз |
 | Образец | да | тексты из `content/fixtures/`, плашка «Образец текстов» |
-| API недоступен | да | последняя удачная опубликованная версия из памяти сервера; без неё — «Сайт скоро откроется» |
+| API недоступен: наполнение | да | последняя удачная опубликованная версия из памяти сервера; без неё — «Сайт скоро откроется» |
+| API недоступен: адрес не определён | да | адрес ещё не известен серверу (нет в памяти) — ответ 503 без страницы, `Retry-After: 30`; браузер повторит позже |
 | Пустые необязательные блоки | да | подпись, девиз, дресс-код, пожелания, фото точки скрываются вместе с местом под них |
 
 ## Действия
@@ -148,6 +151,9 @@ source: "Figma BBvB8t1QrV5EcAiOFK83Ip, кадр 25:269"
   (e2e, 2026-12-10); цели нажатия не меньше 2.75 rem проверены разово агентом (теста на них нет).
   Не проверялись: iPhone Safari и Android Chrome пальцем, печать, поворот экрана, скринридер,
   контраст поверх рисунков.
+- «Сайт не найден» (план site-domains): `lang` и заголовок страницы — по `Accept-Language`, `h1` —
+  «Сайт не найден», `noindex`; e2e `site-domains.spec.ts` проверяет заголовок, 404 и `noindex`
+  (агент, 2026-12-11).
 
 ## Критерии приёмки
 
@@ -162,3 +168,5 @@ source: "Figma BBvB8t1QrV5EcAiOFK83Ip, кадр 25:269"
 
 - [[site-invite]], [[site-gallery]], [[site-rsvp-block]], [[rsvp-guest-link]]
 - План: [[plans/test-site/test-site|тестовый сайт по макету]]
+- Адреса сайта: [[site-custom-domain]], [[plans/site-domains/site-domains|план site-domains]],
+  [[plans/site-domains/adr/adr-02|ADR-02 плана site-domains]]
