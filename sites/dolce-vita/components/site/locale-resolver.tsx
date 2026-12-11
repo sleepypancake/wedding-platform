@@ -14,11 +14,14 @@ export function LocaleResolver({
   navigate = replaceLocation,
   locales = siteConfig.locales,
   main = siteConfig.mainLocale,
+  suffix = '',
 }: {
   navigate?: (path: string) => void;
   locales?: readonly SiteLocale[];
   // язык, который уже показан на `/`
   main?: SiteLocale;
+  // личная ссылка: `/invite` → `/<язык>/invite` вместе с фрагментом-токеном (ADR-01 rsvp-site)
+  suffix?: '' | '/invite';
 }) {
   useEffect(() => {
     let chosen: string | null = null;
@@ -33,8 +36,9 @@ export function LocaleResolver({
       browser: browserLanguages(window.navigator),
       fallback: main,
     });
-    if (target !== main) navigate(`/${target}`);
-  }, [navigate, locales, main]);
+    // фрагмент уходит дальше только на странице личной ссылки: там это токен приглашения
+    if (target !== main) navigate(`/${target}${suffix}${suffix ? window.location.hash : ''}`);
+  }, [navigate, locales, main, suffix]);
 
   return null;
 }

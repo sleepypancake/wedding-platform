@@ -137,3 +137,29 @@ describe('LocaleResolver', () => {
     expect(run()).toHaveBeenCalledWith('/en');
   });
 });
+
+describe('личная ссылка (план rsvp-site)', () => {
+  it('переключатель языка на /invite ведёт на /<язык>/invite', () => {
+    render(<LanguageSwitcher current="ru" locales={['ru', 'en']} label="Язык" invite />);
+    expect(screen.getByRole('link', { name: 'EN English' })).toHaveAttribute('href', '/en/invite');
+  });
+
+  it('/invite → /<язык>/invite вместе с токеном во фрагменте', () => {
+    const token = 'T'.repeat(43);
+    window.history.replaceState(null, '', `/invite#${token}`);
+    setBrowserLanguages(['en-US']);
+    const navigate = vi.fn();
+    render(<LocaleResolver navigate={navigate} suffix="/invite" />);
+    expect(navigate).toHaveBeenCalledWith(`/en/invite#${token}`);
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('на / фрагмент не переносится: это якорь раздела, а не токен', () => {
+    window.history.replaceState(null, '', '/#rsvp');
+    setBrowserLanguages(['en-US']);
+    const navigate = vi.fn();
+    render(<LocaleResolver navigate={navigate} />);
+    expect(navigate).toHaveBeenCalledWith('/en');
+    window.history.replaceState(null, '', '/');
+  });
+});

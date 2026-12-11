@@ -48,6 +48,16 @@ const PAIRS: Pair[] = [
   { name: 'подвал (9 px)', text: 'c-text-soft', background: 'c-finale' },
   { name: 'текст кнопки маршрута', text: 'c-route-text', background: 'c-map' },
   { name: 'кольцо фокуса', text: 'c-focus', background: 'c-page', large: true },
+  // 07 · RSVP (план rsvp-site)
+  { name: 'заголовок RSVP', text: 'c-heading', background: 'c-rsvp', large: true },
+  { name: 'текст и подписи полей RSVP', text: 'c-text', background: 'c-rsvp' },
+  { name: 'подсказки и сноска RSVP', text: 'c-text-soft', background: 'c-rsvp' },
+  { name: 'невыбранный ответ и подсказка в поле', text: 'c-text-soft', background: 'c-field' },
+  { name: 'введённый текст в поле', text: 'c-heading', background: 'c-field' },
+  { name: 'выбранный ответ и кнопка', text: 'c-on-accent', background: 'c-accent' },
+  { name: 'ошибки на фоне RSVP', text: 'c-error', background: 'c-rsvp' },
+  { name: 'ошибки в поле и сводке', text: 'c-error', background: 'c-field' },
+  { name: 'кольцо фокуса в RSVP', text: 'c-focus', background: 'c-rsvp', large: true },
 ];
 
 // Принятое исключение: значения макета сохранены по решению владелицы (она продумала их

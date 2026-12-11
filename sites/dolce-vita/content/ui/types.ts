@@ -19,6 +19,7 @@ export interface SiteUi {
     location: string;
     dressCode: string;
     wishes: string;
+    rsvp: string;
     photos: string;
   };
   // союз между именами: «Анна и Михаил», «Anna & Mikhail»
@@ -41,6 +42,7 @@ export interface SiteUi {
     forHimAlt: (n: number) => string;
   };
   wishes: { title: string };
+  rsvp: RsvpUi;
   closing: { first: string; second: string };
   finale: { tagline: string; taglineSecond: string; signoff: string; brand: string };
   // плашки режимов (ADR-04): образец текстов и предпросмотр черновика
@@ -51,10 +53,59 @@ export interface SiteUi {
   previewExpired: { title: string; text: string };
 }
 
+// Неудача загрузки или отправки ответа (site-kit InvitationResult)
+export type RsvpProblem = 'invalid-link' | 'network-error' | 'server-error' | 'rate-limited';
+export type RsvpSubmitFailure = RsvpProblem | 'conflict' | 'rejected';
+
+// Блок «Вы будете с нами?» (план rsvp-site, ADR-01): ответ семьи по личной ссылке
+export interface RsvpUi {
+  title: string;
+  intro: string;
+  // без личной ссылки формы нет
+  noLink: string;
+  noscript: string;
+  loading: string;
+  retry: string;
+  reload: string;
+  problems: Record<RsvpProblem, { title: string; text: string }>;
+  greeting: (household: string) => string;
+  deadline: (date: string) => string;
+  closed: string;
+  attendanceQuestion: string;
+  child: string;
+  attending: string;
+  notAttending: string;
+  plusOne: string;
+  plusOneName: string;
+  plusOnePlaceholder: string;
+  optional: string;
+  forGuest: (name: string) => string;
+  chooseOption: string;
+  yes: string;
+  no: string;
+  submit: string;
+  submitting: string;
+  footnote: string;
+  edit: string;
+  cancelEdit: string;
+  errorSummary: string;
+  errors: {
+    'attendance-missing': string;
+    'answer-required': string;
+    'answer-invalid': string;
+    'plus-one-name-too-long': (max: number) => string;
+  };
+  submitErrors: Record<RsvpSubmitFailure, string>;
+  savedTitle: string;
+  savedText: (date: string) => string;
+  savedPlusOne: (name: string | null) => string;
+}
+
 // Надписи над заголовками разделов: «01 / IL PROGRAMMA» — номер ставит страница
 export const EYEBROWS = {
   schedule: 'IL PROGRAMMA',
   location: 'IL LUOGO',
   dressCode: 'LO STILE',
   wishes: 'I DESIDERI',
+  rsvp: 'RSVP',
 } as const;

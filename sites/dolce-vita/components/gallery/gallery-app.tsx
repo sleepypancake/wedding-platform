@@ -20,10 +20,9 @@ import {
   type GalleryFailure,
   type UploadTransport,
 } from '@wedding/site-kit';
-import { galleryMessagesFor } from '@/lib/gallery/messages';
-import { SITE_LOCALES } from '@/lib/invite/messages';
-import { LanguageSwitcher } from '../invite/language-switcher';
-import { StatusCard } from '../invite/status-card';
+import { SITE_LOCALES, galleryMessagesFor } from '@/lib/gallery/messages';
+import { LanguageSwitcher } from './language-switcher';
+import { StatusCard } from './status-card';
 import { Lightbox } from './lightbox';
 import { PasswordForm, type UnlockOutcome } from './password-form';
 import { UploadPanel } from './upload-panel';

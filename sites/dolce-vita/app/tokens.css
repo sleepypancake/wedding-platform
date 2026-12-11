@@ -18,6 +18,12 @@
   --c-route-text: #777c67; /* текст кнопки маршрута (принятое исключение по контрасту) */
   --c-pin: #7c8269; /* точка на карте */
   --c-focus: #414b32; /* кольцо фокуса */
+  /* 07 · RSVP (план rsvp-site) */
+  --c-rsvp: #e6ecf4; /* фон блока «Вы будете с нами?» */
+  --c-field: #f8f5eb; /* поля формы и невыбранный ответ */
+  --c-field-border: #d5d7c8; /* рамка поля */
+  --c-on-accent: #fffdf5; /* текст на выбранном ответе и кнопке */
+  --c-error: #a4262c; /* ошибки формы (в макете их нет) */
 
   --font-serif:
     var(--font-cormorant), var(--font-armenian-serif), Georgia, 'Times New Roman', serif;
@@ -26,6 +32,7 @@
   /* кегли телефона: px макета в rem (1rem = 16px), чтобы уважать настройки браузера */
   --fs-9: 0.5625rem;
   --fs-10: 0.625rem;
+  --fs-11: 0.6875rem;
   --fs-12: 0.75rem;
   --fs-13: 0.8125rem;
   --fs-14: 0.875rem;
@@ -40,6 +47,7 @@
   --fs-names: clamp(2.75rem, 14vw, 3.6875rem);
   --fs-title: clamp(2.125rem, 10.5vw, 2.75rem);
   --fs-time: clamp(2.75rem, 14.3vw, 3.75rem);
+  --fs-title-rsvp: clamp(2.25rem, 11.7vw, 3.0625rem); /* 49 px макета */
 
   --lh-tight: 1.04;
   --lh-title: 1.1;
@@ -63,6 +71,7 @@
     /* размеры текста на компьютере (ADR-06) */
     --fs-names: 5.5rem; /* ≈ 88 px */
     --fs-title: 3.5rem; /* ≈ 56 px */
+    --fs-title-rsvp: 3.5rem;
     --fs-time: 4rem; /* ≈ 64 px */
     --fs-event: 1.875rem; /* ≈ 30 px */
     --fs-desc: 0.9375rem; /* ≈ 15 px */

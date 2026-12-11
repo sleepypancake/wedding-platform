@@ -9,6 +9,7 @@ const ANCHORS: Record<SectionKey, string> = {
   location: '#location',
   dressCode: '#dress-code',
   wishes: '#wishes',
+  rsvp: '#rsvp',
 };
 
 // Верх страницы: на телефоне только язык (в макете меню нет), от 960 px — ещё и якорные ссылки.
@@ -19,12 +20,15 @@ export function SiteNav({
   sections,
   ui,
   previewKey,
+  invite = false,
 }: {
   locale: SiteLocale;
   locales: readonly SiteLocale[];
   sections: readonly SectionKey[];
   ui: SiteUi;
   previewKey?: string;
+  // страница по личной ссылке: языки ведут на /<язык>/invite
+  invite?: boolean;
 }) {
   const links = [
     { href: '#start', label: ui.nav.start },
@@ -50,6 +54,7 @@ export function SiteNav({
             locales={locales}
             label={ui.languageLabel}
             previewKey={previewKey}
+            invite={invite}
           />
         ) : null}
       </div>

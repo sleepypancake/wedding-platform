@@ -14,33 +14,34 @@ import {
   toRequest,
   validateForm,
   type FormErrorCode,
-  type InvitationResult,
 } from '@wedding/site-kit';
+import type { RsvpSubmitFailure, RsvpUi } from '@/content/ui';
+
 import { guestName } from '@/lib/invite/format';
-import type { Messages } from '@/lib/invite/messages';
 import { QuestionField } from './question-field';
 
-export type SubmitFailure = Exclude<InvitationResult['kind'], 'ok'>;
-
+// Форма ответа семьи по кадру «07 · RSVP» (план rsvp-site, ADR-01): поля макета сопоставлены
+// модели — «Сможете прийти?» у каждого приглашённого, «+1» вместо счётчика гостей, вопросы
+// анкеты пары вместо постоянных «питания» и «аллергий».
 export function RsvpForm({
   invitation,
   locale,
-  messages,
+  ui,
   onSubmit,
   onCancel,
   onReload,
 }: {
   invitation: GuestInvitation;
   locale: string;
-  messages: Messages;
-  onSubmit: (request: SubmitRsvpRequest) => Promise<SubmitFailure | null>;
+  ui: RsvpUi;
+  onSubmit: (request: SubmitRsvpRequest) => Promise<RsvpSubmitFailure | null>;
   // есть, пока у гостя уже есть сохранённый ответ
   onCancel?: () => void;
   onReload: () => void;
 }) {
   const [form, setForm] = useState(() => createFormState(invitation));
   const [attempts, setAttempts] = useState(0);
-  const [failure, setFailure] = useState<SubmitFailure | null>(null);
+  const [failure, setFailure] = useState<RsvpSubmitFailure | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const summaryRef = useRef<HTMLDivElement>(null);
   const idBase = useId();
@@ -50,11 +51,7 @@ export function RsvpForm({
   const check = validateForm(invitation, form);
   const errors = attempts > 0 ? check : null;
   const summary =
-    errors && !errors.valid
-      ? messages.errorSummary
-      : failure
-        ? messages.submitErrors[failure]
-        : null;
+    errors && !errors.valid ? ui.errorSummary : failure ? ui.submitErrors[failure] : null;
 
   // сводка получает фокус: читалка экрана озвучит, что пошло не так
   useEffect(() => {
@@ -63,7 +60,7 @@ export function RsvpForm({
 
   const errorText = (code: FormErrorCode | undefined) => {
     if (!code) return undefined;
-    const text = messages.errors[code];
+    const text = ui.errors[code];
     return typeof text === 'function' ? text(GUEST_NAME_MAX_LENGTH) : text;
   };
 
@@ -83,59 +80,54 @@ export function RsvpForm({
   }
 
   return (
-    <form className="invite-form" onSubmit={submit} noValidate>
-      <div ref={summaryRef} tabIndex={-1} role="alert" className="invite-summary" hidden={!summary}>
+    <form className="rsvp-form" onSubmit={submit} noValidate>
+      <div ref={summaryRef} tabIndex={-1} role="alert" className="rsvp-summary" hidden={!summary}>
         {summary}
         {failure === 'conflict' ? (
-          <button type="button" className="invite-link" onClick={onReload}>
-            {messages.reload}
+          <button type="button" className="rsvp-link" onClick={onReload}>
+            {ui.reload}
           </button>
         ) : null}
       </div>
 
-      <h2>{messages.guestsHeading}</h2>
+      <p className="rsvp-label">{ui.attendanceQuestion}</p>
       {invitation.guests.map((guest) => {
         const draft = form.guests[guest.id];
-        const name = guestName(guest);
         const code = errors?.guests[guest.id];
         const errorId = `${idBase}-guest-${guest.id}`;
+        const plusId = `${idBase}-plus-${guest.id}`;
         return (
           <fieldset
             key={guest.id}
-            className="invite-guest"
+            className="rsvp-guest"
             aria-describedby={code ? errorId : undefined}
           >
-            <legend>
-              {name}
-              {guest.isChild ? (
-                <>
-                  {' '}
-                  <span className="invite-hint">({messages.child})</span>
-                </>
-              ) : null}
+            <legend className="rsvp-guest-name">
+              {guestName(guest)}
+              {guest.isChild ? <span className="rsvp-hint"> · {ui.child}</span> : null}
             </legend>
-            {(['ACCEPTED', 'DECLINED'] as const).map((attendance) => (
-              <label key={attendance} className="invite-choice">
-                <input
-                  type="radio"
-                  name={`${idBase}-attendance-${guest.id}`}
-                  checked={draft?.attendance === attendance}
-                  onChange={() => setForm((state) => setAttendance(state, guest.id, attendance))}
-                />
-                <span>
-                  {attendance === 'ACCEPTED' ? messages.attending : messages.notAttending}
-                </span>
-              </label>
-            ))}
+            <div className="rsvp-choices">
+              {(['ACCEPTED', 'DECLINED'] as const).map((attendance) => (
+                <label key={attendance} className="rsvp-choice">
+                  <input
+                    type="radio"
+                    name={`${idBase}-attendance-${guest.id}`}
+                    checked={draft?.attendance === attendance}
+                    onChange={() => setForm((state) => setAttendance(state, guest.id, attendance))}
+                  />
+                  <span>{attendance === 'ACCEPTED' ? ui.attending : ui.notAttending}</span>
+                </label>
+              ))}
+            </div>
             {code ? (
-              <p id={errorId} className="invite-error">
+              <p id={errorId} className="rsvp-error">
                 {errorText(code)}
               </p>
             ) : null}
 
             {guest.plusOneAllowed && draft?.attendance === 'ACCEPTED' ? (
-              <div className="invite-plus-one">
-                <label className="invite-choice">
+              <div className="rsvp-plus-one">
+                <label className="rsvp-check">
                   <input
                     type="checkbox"
                     checked={draft.plusOne}
@@ -143,14 +135,18 @@ export function RsvpForm({
                       setForm((state) => setPlusOne(state, guest.id, event.target.checked))
                     }
                   />
-                  <span>{messages.plusOne}</span>
+                  <span>{ui.plusOne}</span>
                 </label>
                 {draft.plusOne ? (
-                  <div className="invite-field">
-                    <label htmlFor={`${idBase}-plus-${guest.id}`}>{messages.plusOneName}</label>
+                  <div className="rsvp-field">
+                    <label htmlFor={plusId} className="rsvp-label">
+                      {ui.plusOneName} <span className="rsvp-hint">{ui.optional}</span>
+                    </label>
                     <input
-                      id={`${idBase}-plus-${guest.id}`}
+                      id={plusId}
                       type="text"
+                      className="rsvp-input"
+                      placeholder={ui.plusOnePlaceholder}
                       value={draft.plusOneName}
                       onChange={(event) =>
                         setForm((state) => setPlusOne(state, guest.id, true, event.target.value))
@@ -164,8 +160,7 @@ export function RsvpForm({
         );
       })}
 
-      {invitation.questions.length > 0 ? <h2>{messages.questionsHeading}</h2> : null}
-      {invitation.questions.map((question) =>
+      {invitation.questions.flatMap((question) =>
         targetsOf(question, invitation, form).map((target) => {
           const key = answerKey(question.id, target);
           const guest = invitation.guests.find(({ id }) => id === target);
@@ -178,22 +173,30 @@ export function RsvpForm({
               error={errorText(errors?.answers[key])}
               locale={locale}
               main={main}
-              messages={messages}
+              ui={ui}
               onChange={(value) => setForm((state) => setAnswer(state, question.id, target, value))}
             />
           );
         }),
       )}
 
-      <div className="invite-actions">
-        <button type="submit" className="invite-button" disabled={submitting}>
-          {submitting ? messages.submitting : messages.submit}
+      <div className="rsvp-actions">
+        <button type="submit" className="rsvp-button" disabled={submitting}>
+          {submitting ? (
+            ui.submitting
+          ) : (
+            <>
+              {ui.submit}
+              <span aria-hidden="true">{'  ↗'}</span>
+            </>
+          )}
         </button>
         {onCancel ? (
-          <button type="button" className="invite-link" onClick={onCancel} disabled={submitting}>
-            {messages.cancelEdit}
+          <button type="button" className="rsvp-link" onClick={onCancel} disabled={submitting}>
+            {ui.cancelEdit}
           </button>
         ) : null}
+        <p className="rsvp-footnote">{ui.footnote}</p>
       </div>
     </form>
   );

@@ -1,5 +1,6 @@
 import type { DolceVitaContent } from '@wedding/contracts';
 import { EYEBROWS, type SiteUi } from '@/content/ui';
+import { isFeatureEnabled } from '@/lib/features';
 
 // Разделы страницы, у которых есть номер и пункт меню. Пустые необязательные разделы
 // скрываются вместе с пунктом меню (ADR-01 плана site-content).
@@ -21,6 +22,8 @@ export function visibleSections(content: DolceVitaContent): SectionKey[] {
     'location',
     ...(hasDressCode(content) ? (['dressCode'] as const) : []),
     ...(hasWishes(content) ? (['wishes'] as const) : []),
+    // ответ гостя — включаемая часть сайта (site.config.ts, план rsvp-site)
+    ...(isFeatureEnabled('rsvp') ? (['rsvp'] as const) : []),
   ];
 }
 

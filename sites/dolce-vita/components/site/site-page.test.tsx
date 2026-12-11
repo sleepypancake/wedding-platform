@@ -8,18 +8,22 @@ import { SitePage } from './site-page';
 
 // флаги выключены независимо от настоящего site.config.ts (когда владелица включит галерею,
 // тест «ссылки Фото нет» не должен падать)
+const features = vi.hoisted(() => ({ rsvp: false, gallery: false }));
 vi.mock('@/site.config', () => ({
   siteConfig: {
     locales: ['ru', 'en', 'hy'],
     mainLocale: 'ru',
-    features: { rsvp: false, gallery: false },
+    features,
   },
 }));
 
 // линия расписания читает прокрутку: в этих тестах она не нужна
 vi.mock('./drawn-line', () => ({ DrawnLine: () => <div data-testid="line" /> }));
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  features.rsvp = false;
+});
 
 const sample = (value: string) => parseSample(value)!;
 const ru = uiFor('ru');
@@ -223,6 +227,51 @@ describe('Location', () => {
     expect(screen.getByRole('img', { name: withPhoto.name })).toBeInTheDocument();
     expect(document.querySelectorAll('.point .map-placeholder, .point svg').length).toBeGreaterThan(
       0,
+    );
+  });
+});
+
+describe('SitePage: блок RSVP (план rsvp-site)', () => {
+  it('выключен флагом — ни раздела, ни пункта меню', () => {
+    render(<SitePage data={sampleSiteData('ru')} />);
+    expect(screen.queryByRole('heading', { name: ru.rsvp.title })).toBeNull();
+    expect(screen.queryByRole('link', { name: ru.nav.rsvp })).toBeNull();
+  });
+
+  it('включён — раздел после пожеланий со своим номером и пунктом меню', () => {
+    features.rsvp = true;
+    render(<SitePage data={sampleSiteData('ru')} />);
+
+    expect(screen.getByRole('heading', { level: 2, name: ru.rsvp.title })).toBeInTheDocument();
+    expect(screen.getByText('05 / RSVP')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: ru.nav.rsvp })).toHaveAttribute('href', '#rsvp');
+  });
+
+  it('номер идёт по видимым разделам: без пожеланий — 04', () => {
+    features.rsvp = true;
+    render(<SitePage data={sampleSiteData('ru', sample('e3-p1-dfull-w0'))} />);
+    expect(screen.getByText('04 / RSVP')).toBeInTheDocument();
+  });
+
+  it('образец показывает вымышленную семью; опубликованный сайт без ссылки — текст про ссылку', async () => {
+    features.rsvp = true;
+    const { unmount } = render(<SitePage data={sampleSiteData('ru')} />);
+    expect(await screen.findByText('Семья Беловых, мы ждём вас!')).toBeInTheDocument();
+    unmount();
+
+    render(<SitePage data={published(sampleSiteData('ru'))} />);
+    expect(
+      await screen.findByText('Ответить можно по личной ссылке из приглашения.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Семья Беловых, мы ждём вас!')).toBeNull();
+  });
+
+  it('состояние образца из адреса проверки вёрстки', async () => {
+    features.rsvp = true;
+    render(<SitePage data={sampleSiteData('en')} rsvpState="closed" />);
+    expect(await screen.findByText(/The reply deadline has passed/)).toHaveAttribute(
+      'role',
+      'note',
     );
   });
 });

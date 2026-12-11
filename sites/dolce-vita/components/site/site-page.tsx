@@ -1,3 +1,4 @@
+import { rsvpSample, type RsvpSampleState } from '@/content/fixtures/rsvp';
 import { uiFor } from '@/content/ui';
 import { isFeatureEnabled } from '@/lib/features';
 import { formatEventDate } from '@/lib/format';
@@ -8,6 +9,7 @@ import { Decor } from './decor';
 import { DressCode } from './dress-code';
 import { Finale } from './finale';
 import { Location } from './location';
+import { RsvpSection } from './rsvp/rsvp-section';
 import { Schedule } from './schedule';
 import { SiteNav } from './site-nav';
 import { Welcome } from './welcome';
@@ -37,8 +39,18 @@ function ModeBadge({ data }: { data: SiteData }) {
   );
 }
 
-// Одна страница-приглашение на языке data.locale
-export function SitePage({ data }: { data: SiteData }) {
+// Одна страница-приглашение на языке data.locale. По личной ссылке (/invite) — та же страница,
+// а блок RSVP прокручивается к себе (ADR-01 rsvp-site).
+export function SitePage({
+  data,
+  invite = false,
+  rsvpState,
+}: {
+  data: SiteData;
+  invite?: boolean;
+  // образец: какое состояние блока RSVP показать (проверка вёрстки)
+  rsvpState?: RsvpSampleState;
+}) {
   const ui = uiFor(data.locale);
   const sections = visibleSections(data.content);
   const eyebrow = (key: Parameters<typeof eyebrowOf>[1]) => eyebrowOf(sections, key);
@@ -53,6 +65,7 @@ export function SitePage({ data }: { data: SiteData }) {
         sections={sections}
         ui={ui}
         previewKey={data.previewKey}
+        invite={invite}
       />
       <main>
         <Decor />
@@ -64,6 +77,15 @@ export function SitePage({ data }: { data: SiteData }) {
         ) : null}
         {sections.includes('wishes') ? (
           <Wishes data={data} ui={ui} eyebrow={eyebrow('wishes')} />
+        ) : null}
+        {sections.includes('rsvp') ? (
+          <RsvpSection
+            locale={data.locale}
+            ui={ui}
+            eyebrow={eyebrow('rsvp')}
+            focus={invite}
+            sample={data.mode === 'sample' ? rsvpSample(data.locale, rsvpState) : null}
+          />
         ) : null}
         <Closing ui={ui} />
         <Finale data={data} ui={ui} />

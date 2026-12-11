@@ -1202,3 +1202,391 @@ a.route:hover {
 .soon .body-text {
   max-width: 24rem;
 }
+
+/* ---- 07 · RSVP — «Вы будете с нами?» (план rsvp-site, кадр 25:500) ---- */
+
+.rsvp {
+  background: var(--c-rsvp);
+}
+
+.rsvp-inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+.rsvp-title {
+  font-size: var(--fs-title-rsvp);
+}
+
+.rsvp-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+.rsvp-family {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.rsvp-greeting,
+.rsvp-problem-title,
+.rsvp-saved-title {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: var(--fs-25);
+  line-height: var(--lh-sub);
+  color: var(--c-heading);
+  overflow-wrap: break-word;
+}
+
+.rsvp-note,
+.rsvp-problem,
+.rsvp-saved {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.25rem 1rem;
+  background: var(--c-field);
+  font-size: var(--fs-14);
+  line-height: var(--lh-text);
+  color: var(--c-text);
+  overflow-wrap: break-word;
+}
+
+.rsvp-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.375rem;
+  margin-top: 0.75rem;
+}
+
+.rsvp-label {
+  font-size: var(--fs-12);
+  line-height: var(--lh-text);
+  color: var(--c-text);
+  overflow-wrap: break-word;
+}
+
+.rsvp-hint,
+.rsvp-for {
+  font-size: var(--fs-12);
+  line-height: var(--lh-text);
+  color: var(--c-text-soft);
+}
+
+.rsvp-for {
+  display: block;
+}
+
+/* fieldset без рамки браузера: группа — гость или вопрос */
+.rsvp-guest,
+.rsvp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.rsvp-guest {
+  gap: 0.5625rem;
+}
+
+.rsvp-guest-name {
+  padding: 0;
+  margin-bottom: 0.5625rem;
+  font-family: var(--font-serif);
+  font-size: var(--fs-23);
+  line-height: var(--lh-sub);
+  color: var(--c-heading);
+  overflow-wrap: break-word;
+}
+
+.rsvp-guest-name .rsvp-hint {
+  font-family: var(--font-sans);
+}
+
+/* «●  С радостью!» / «○  Не получится»: радиокнопки в виде двух плашек макета */
+.rsvp-choices {
+  display: flex;
+  gap: 0.625rem;
+}
+
+.rsvp-choice {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.rsvp-choice input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.rsvp-choice span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.875rem;
+  height: 100%;
+  padding: 0.875rem 0.5rem;
+  background: var(--c-field);
+  font-size: var(--fs-11);
+  line-height: var(--lh-text);
+  color: var(--c-text-soft);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.rsvp-choice span::before {
+  content: '';
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+
+.rsvp-choice input:checked + span {
+  background: var(--c-accent);
+  color: var(--c-on-accent);
+}
+
+.rsvp-choice input:checked + span::before {
+  background: currentColor;
+}
+
+.rsvp-choice input:focus-visible + span {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 3px;
+}
+
+.rsvp-plus-one {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.rsvp-checks {
+  display: flex;
+  flex-direction: column;
+}
+
+.rsvp-check {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.75rem;
+  font-size: var(--fs-13);
+  line-height: var(--lh-text);
+  color: var(--c-text);
+  cursor: pointer;
+}
+
+.rsvp-check input {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  accent-color: var(--c-accent);
+}
+
+/* поля макета: 13 px, но не меньше 16 px на телефоне — иначе iOS увеличивает страницу при вводе */
+.rsvp-input {
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--c-field-border);
+  border-radius: 0;
+  background: var(--c-field);
+  font: inherit;
+  font-size: max(1rem, var(--fs-13));
+  line-height: var(--lh-text);
+  color: var(--c-heading);
+}
+
+.rsvp-input::placeholder {
+  color: var(--c-text-soft);
+  opacity: 1;
+}
+
+.rsvp-input[aria-invalid='true'] {
+  border-color: var(--c-error);
+}
+
+.rsvp-select {
+  appearance: none;
+  padding-right: 2.75rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2362664f' stroke-width='1.2'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  cursor: pointer;
+}
+
+.rsvp-textarea {
+  min-height: 5.75rem;
+  resize: vertical;
+}
+
+/* «Обычное · Вегетарианское · Веганское» под списком */
+.rsvp-options {
+  font-size: var(--fs-10);
+  line-height: var(--lh-text);
+  color: var(--c-text-soft);
+  overflow-wrap: break-word;
+}
+
+.rsvp-error {
+  font-size: var(--fs-12);
+  line-height: var(--lh-text);
+  color: var(--c-error);
+}
+
+.rsvp-summary {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--c-error);
+  background: var(--c-field);
+  font-size: var(--fs-13);
+  line-height: var(--lh-text);
+  color: var(--c-error);
+}
+
+.rsvp-summary[hidden] {
+  display: none;
+}
+
+.rsvp-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1.375rem;
+}
+
+.rsvp-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 3.5rem;
+  padding: 1.0625rem 1rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--c-accent);
+  font: inherit;
+  font-size: var(--fs-12);
+  line-height: var(--lh-text);
+  color: var(--c-on-accent);
+  white-space: pre-wrap;
+  cursor: pointer;
+}
+
+.rsvp-button:hover {
+  background: var(--c-heading);
+}
+
+.rsvp-button:disabled {
+  cursor: progress;
+  opacity: 0.75;
+}
+
+.rsvp-button-quiet {
+  border: 1px solid var(--c-border);
+  background: transparent;
+  color: var(--c-text);
+}
+
+.rsvp-button-quiet:hover {
+  background: rgb(255 255 255 / 0.4);
+}
+
+.rsvp-link {
+  align-self: center;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--fs-13);
+  color: var(--c-text);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.rsvp-summary .rsvp-link {
+  min-height: auto;
+  padding: 0 0.25rem;
+  color: inherit;
+}
+
+.rsvp-footnote {
+  font-size: var(--fs-10);
+  line-height: var(--lh-text);
+  color: var(--c-text-soft);
+  text-align: center;
+}
+
+.rsvp-saved-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rsvp-saved-list li {
+  display: flex;
+  flex-direction: column;
+}
+
+.rsvp-saved-name {
+  font-family: var(--font-serif);
+  font-size: var(--fs-23);
+  line-height: var(--lh-sub);
+  color: var(--c-heading);
+}
+
+/* компьютер: заголовок по центру, форма — колонкой шириной с телефон */
+@media (min-width: 60rem) {
+  .rsvp-head {
+    align-items: center;
+    text-align: center;
+  }
+
+  .rsvp-block {
+    width: min(100%, 36rem);
+    margin-inline: auto;
+  }
+
+  .rsvp-label,
+  .rsvp-hint,
+  .rsvp-for,
+  .rsvp-error {
+    font-size: var(--fs-label);
+  }
+
+  .rsvp-choice span {
+    font-size: var(--fs-13);
+  }
+
+  .rsvp-button {
+    font-size: var(--fs-14);
+  }
+}
+
+/* Заголовок получает фокус программно (для экранного диктора) — рамка не нужна */
+.rsvp [tabindex='-1']:focus {
+  outline: none;
+}

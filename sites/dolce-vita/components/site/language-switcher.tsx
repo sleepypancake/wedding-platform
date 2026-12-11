@@ -13,19 +13,21 @@ export function LanguageSwitcher({
   locales,
   label,
   previewKey,
+  invite = false,
 }: {
   current: SiteLocale;
   // языки, на которых у свадьбы есть наполнение
   locales: readonly SiteLocale[];
   label: string;
   previewKey?: string;
+  invite?: boolean;
 }) {
   return (
     <nav className="langs" aria-label={label}>
       {locales.map((locale) => (
         <a
           key={locale}
-          href={localeHref(locale, previewKey)}
+          href={localeHref(locale, previewKey, invite)}
           hrefLang={locale}
           lang={locale}
           aria-current={locale === current ? 'page' : undefined}
