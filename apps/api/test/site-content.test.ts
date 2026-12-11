@@ -421,6 +421,7 @@ describe('публикация', () => {
       expect(notifier.send).toHaveBeenCalledWith(
         `${SITE}/api/revalidate`,
         TEST_SITE_REVALIDATE_SECRET,
+        { weddingId: ours },
       ),
     );
   });
@@ -431,7 +432,7 @@ describe('публикация', () => {
     expect(isSafeTarget('http://127.0.0.1:3103')).toBe(true);
     expect(isSafeTarget('http://site.example.test')).toBe(false);
     expect(isSafeTarget('http://localhost.example.test')).toBe(false);
-    expect(await notifier.notify('http://site.example.test')).toBe(false);
+    expect(await notifier.notify('http://site.example.test', ours)).toBe(false);
     expect(notifier.send).not.toHaveBeenCalled();
   });
 

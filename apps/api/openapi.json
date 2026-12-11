@@ -441,6 +441,10 @@
                       "items": {
                         "type": "string"
                       }
+                    },
+                    "siteFrontendKey": {
+                      "nullable": true,
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -452,7 +456,8 @@
                     "timezone",
                     "rsvpDeadline",
                     "siteUrl",
-                    "languages"
+                    "languages",
+                    "siteFrontendKey"
                   ],
                   "additionalProperties": false
                 }
@@ -535,6 +540,10 @@
                       "items": {
                         "type": "string"
                       }
+                    },
+                    "siteFrontendKey": {
+                      "nullable": true,
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -546,7 +555,8 @@
                     "timezone",
                     "rsvpDeadline",
                     "siteUrl",
-                    "languages"
+                    "languages",
+                    "siteFrontendKey"
                   ],
                   "additionalProperties": false
                 }
@@ -661,6 +671,10 @@
                       "items": {
                         "type": "string"
                       }
+                    },
+                    "siteFrontendKey": {
+                      "nullable": true,
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -672,7 +686,8 @@
                     "timezone",
                     "rsvpDeadline",
                     "siteUrl",
-                    "languages"
+                    "languages",
+                    "siteFrontendKey"
                   ],
                   "additionalProperties": false
                 }
@@ -796,6 +811,10 @@
                       "items": {
                         "type": "string"
                       }
+                    },
+                    "siteFrontendKey": {
+                      "nullable": true,
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -807,7 +826,8 @@
                     "timezone",
                     "rsvpDeadline",
                     "siteUrl",
-                    "languages"
+                    "languages",
+                    "siteFrontendKey"
                   ],
                   "additionalProperties": false
                 }
@@ -824,10 +844,137 @@
             "description": "Свадьбы нет или она чужая"
           },
           "409": {
-            "description": "Адрес (slug) занят"
+            "description": "Адрес (slug) занят или у свадьбы есть сайт: адрес сайта меняется в «Адресах»"
           }
         },
         "summary": "Адрес (slug), статус, адрес сайта и языки",
+        "tags": [
+          "weddings"
+        ]
+      }
+    },
+    "/weddings/{weddingId}/languages": {
+      "put": {
+        "operationId": "updateWeddingLanguages",
+        "parameters": [
+          {
+            "name": "weddingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "languages": {
+                    "minItems": 1,
+                    "maxItems": 10,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 20,
+                      "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+                    }
+                  }
+                },
+                "required": [
+                  "languages"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Изменено",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "slug": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "DRAFT",
+                        "ACTIVE",
+                        "ARCHIVED"
+                      ]
+                    },
+                    "eventDate": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "timezone": {
+                      "type": "string"
+                    },
+                    "rsvpDeadline": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "siteUrl": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "languages": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "siteFrontendKey": {
+                      "nullable": true,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "slug",
+                    "status",
+                    "eventDate",
+                    "timezone",
+                    "rsvpDeadline",
+                    "siteUrl",
+                    "languages",
+                    "siteFrontendKey"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Пустой список, повтор или язык, которого нет у дизайна"
+          },
+          "401": {
+            "description": "Нет действующей сессии"
+          },
+          "403": {
+            "description": "Нет права или запрос с чужого источника"
+          },
+          "404": {
+            "description": "Свадьбы нет или она чужая"
+          }
+        },
+        "summary": "Языки сайта: первый — основной; у свадьбы с сайтом — только языки дизайна",
         "tags": [
           "weddings"
         ]
@@ -4069,6 +4216,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "x-site-wedding-id",
+            "required": false,
+            "in": "header",
+            "description": "Свадьба адреса, на котором гость открыл ссылку: токен другой свадьбы не подходит",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -4166,6 +4322,15 @@
             "required": false,
             "in": "header",
             "description": "Отметка доступа к альбому с паролем, полученная из unlock",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-site-wedding-id",
+            "required": false,
+            "in": "header",
+            "description": "Свадьба адреса, на котором гость открыл ссылку: токен другой свадьбы не подходит",
             "schema": {
               "type": "string"
             }
@@ -4291,6 +4456,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "x-site-wedding-id",
+            "in": "header",
+            "description": "Свадьба адреса, на котором гость открыл ссылку: токен другой свадьбы не подходит",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -4385,6 +4559,15 @@
             "name": "authorization",
             "in": "header",
             "description": "Bearer <токен приглашения>: токен берётся из ссылки гостя",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-site-wedding-id",
+            "in": "header",
+            "description": "Свадьба адреса, на котором гость открыл ссылку: токен другой свадьбы не подходит",
             "required": true,
             "schema": {
               "type": "string"
@@ -4503,6 +4686,15 @@
             "name": "authorization",
             "in": "header",
             "description": "Bearer <токен приглашения>: токен берётся из ссылки гостя",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-site-wedding-id",
+            "in": "header",
+            "description": "Свадьба адреса, на котором гость открыл ссылку: токен другой свадьбы не подходит",
             "required": true,
             "schema": {
               "type": "string"
@@ -5507,6 +5699,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "x-site-wedding-id",
+            "in": "header",
+            "description": "Свадьба адреса, на котором гость открыл ссылку: токен другой свадьбы не подходит",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -5770,6 +5971,15 @@
       "put": {
         "operationId": "submitGuestRsvp",
         "parameters": [
+          {
+            "name": "x-site-wedding-id",
+            "in": "header",
+            "description": "Свадьба адреса, на котором гость открыл ссылку: токен другой свадьбы не подходит",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
           {
             "name": "Authorization",
             "in": "header",
@@ -8809,6 +9019,567 @@
           }
         },
         "summary": "Фото наполнения: только из опубликованного (или черновика по ключу)",
+        "tags": [
+          "site"
+        ]
+      }
+    },
+    "/weddings/{weddingId}/website/domains": {
+      "get": {
+        "operationId": "listWebsiteDomains",
+        "parameters": [
+          {
+            "name": "weddingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Адреса",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "domains": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+                          },
+                          "hostname": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "SUBDOMAIN",
+                              "CUSTOM"
+                            ]
+                          },
+                          "isPrimary": {
+                            "type": "boolean"
+                          },
+                          "verifiedAt": {
+                            "nullable": true,
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                          },
+                          "url": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "hostname",
+                          "kind",
+                          "isPrimary",
+                          "verifiedAt",
+                          "url"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "baseDomain": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "dnsTarget": {
+                      "type": "object",
+                      "properties": {
+                        "cname": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "addresses": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "cname",
+                        "addresses"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "domains",
+                    "baseDomain",
+                    "dnsTarget"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нет действующей сессии"
+          },
+          "403": {
+            "description": "Нет права или запрос с чужого источника"
+          },
+          "404": {
+            "description": "Свадьбы, сайта или адреса нет"
+          }
+        },
+        "summary": "Адреса сайта и подсказка, какую запись DNS создать",
+        "tags": [
+          "website"
+        ]
+      },
+      "post": {
+        "operationId": "addWebsiteDomain",
+        "parameters": [
+          {
+            "name": "weddingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "hostname": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 259
+                  }
+                },
+                "required": [
+                  "hostname"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Адрес добавлен",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+                    },
+                    "hostname": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "SUBDOMAIN",
+                        "CUSTOM"
+                      ]
+                    },
+                    "isPrimary": {
+                      "type": "boolean"
+                    },
+                    "verifiedAt": {
+                      "nullable": true,
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "hostname",
+                    "kind",
+                    "isPrimary",
+                    "verifiedAt",
+                    "url"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Не адрес: схема, путь, IP, localhost"
+          },
+          "401": {
+            "description": "Нет действующей сессии"
+          },
+          "403": {
+            "description": "Нет права или запрос с чужого источника"
+          },
+          "404": {
+            "description": "Свадьбы, сайта или адреса нет"
+          },
+          "409": {
+            "description": "Адрес уже занят или достигнут предел адресов"
+          }
+        },
+        "summary": "Добавить адрес сайта",
+        "tags": [
+          "website"
+        ]
+      }
+    },
+    "/weddings/{weddingId}/website/domains/{domainId}": {
+      "delete": {
+        "operationId": "deleteWebsiteDomain",
+        "parameters": [
+          {
+            "name": "weddingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "domainId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Удалён"
+          },
+          "401": {
+            "description": "Нет действующей сессии"
+          },
+          "403": {
+            "description": "Нет права или запрос с чужого источника"
+          },
+          "404": {
+            "description": "Свадьбы, сайта или адреса нет"
+          },
+          "409": {
+            "description": "Основной адрес удалить нельзя"
+          }
+        },
+        "summary": "Удалить адрес сайта",
+        "tags": [
+          "website"
+        ]
+      }
+    },
+    "/weddings/{weddingId}/website/domains/{domainId}/verify": {
+      "post": {
+        "operationId": "verifyWebsiteDomain",
+        "parameters": [
+          {
+            "name": "weddingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "domainId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Итог проверки",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "problem": {
+                      "nullable": true,
+                      "type": "string",
+                      "enum": [
+                        "NOT_FOUND",
+                        "WRONG_TARGET"
+                      ]
+                    },
+                    "domain": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+                        },
+                        "hostname": {
+                          "type": "string"
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "SUBDOMAIN",
+                            "CUSTOM"
+                          ]
+                        },
+                        "isPrimary": {
+                          "type": "boolean"
+                        },
+                        "verifiedAt": {
+                          "nullable": true,
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                        },
+                        "url": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "hostname",
+                        "kind",
+                        "isPrimary",
+                        "verifiedAt",
+                        "url"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "problem",
+                    "domain"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нет действующей сессии"
+          },
+          "403": {
+            "description": "Нет права или запрос с чужого источника"
+          },
+          "404": {
+            "description": "Свадьбы, сайта или адреса нет"
+          },
+          "409": {
+            "description": "Не заданы домен платформы и адреса сервера"
+          }
+        },
+        "summary": "Проверить запись DNS своего домена",
+        "tags": [
+          "website"
+        ]
+      }
+    },
+    "/weddings/{weddingId}/website/domains/{domainId}/primary": {
+      "post": {
+        "operationId": "makeWebsiteDomainPrimary",
+        "parameters": [
+          {
+            "name": "weddingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "domainId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Адрес основной",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+                    },
+                    "hostname": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "SUBDOMAIN",
+                        "CUSTOM"
+                      ]
+                    },
+                    "isPrimary": {
+                      "type": "boolean"
+                    },
+                    "verifiedAt": {
+                      "nullable": true,
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "hostname",
+                    "kind",
+                    "isPrimary",
+                    "verifiedAt",
+                    "url"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нет действующей сессии"
+          },
+          "403": {
+            "description": "Нет права или запрос с чужого источника"
+          },
+          "404": {
+            "description": "Свадьбы, сайта или адреса нет"
+          },
+          "409": {
+            "description": "Адрес ещё не проверен"
+          }
+        },
+        "summary": "Сделать адрес основным: от него строятся ссылки приглашений",
+        "tags": [
+          "website"
+        ]
+      }
+    },
+    "/site/resolve": {
+      "get": {
+        "operationId": "resolveSite",
+        "parameters": [
+          {
+            "name": "frontendKey",
+            "required": false,
+            "in": "query",
+            "description": "Дизайн сервера сайта: адрес сайта другого дизайна — 404",
+            "schema": {}
+          },
+          {
+            "name": "host",
+            "required": true,
+            "in": "query",
+            "description": "Адрес из запроса гостя (Host)",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Свадьба и основной адрес",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "weddingId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+                    },
+                    "frontendKey": {
+                      "type": "string"
+                    },
+                    "primaryHost": {
+                      "type": "string"
+                    },
+                    "primaryUrl": {
+                      "type": "string"
+                    },
+                    "isPrimary": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "weddingId",
+                    "frontendKey",
+                    "primaryHost",
+                    "primaryUrl",
+                    "isPrimary"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Адрес неизвестен, не проверен или сайт другого дизайна"
+          },
+          "429": {
+            "description": "Слишком много запросов"
+          }
+        },
+        "summary": "Свадьба по адресу сайта",
+        "tags": [
+          "site"
+        ]
+      }
+    },
+    "/site/tls-allowed": {
+      "get": {
+        "operationId": "siteTlsAllowed",
+        "parameters": [
+          {
+            "name": "domain",
+            "required": true,
+            "in": "query",
+            "description": "Адрес, для которого нужен сертификат",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Можно"
+          },
+          "404": {
+            "description": "Адрес неизвестен, не проверен или сайт другого дизайна"
+          },
+          "429": {
+            "description": "Слишком много запросов"
+          }
+        },
+        "summary": "Можно ли выпустить сертификат для адреса: только проверенные адреса",
         "tags": [
           "site"
         ]

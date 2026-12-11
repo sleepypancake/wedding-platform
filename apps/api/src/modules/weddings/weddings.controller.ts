@@ -1,5 +1,6 @@
-import { Body, Controller, Get, Header, Inject, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Get, Header, Inject, Param, Patch, Post, Put } from '@nestjs/common';
 import {
+  ApiBadRequestResponse,
   ApiConflictResponse,
   ApiCreatedResponse,
   ApiForbiddenResponse,
@@ -11,10 +12,12 @@ import {
 } from '@nestjs/swagger';
 import {
   createWeddingRequestSchema,
+  updateWeddingLanguagesRequestSchema,
   updateWeddingManagementRequestSchema,
   updateWeddingRequestSchema,
   weddingSchema,
   type CreateWeddingRequest,
+  type UpdateWeddingLanguagesRequest,
   type UpdateWeddingManagementRequest,
   type UpdateWeddingRequest,
   type Wedding,
@@ -72,11 +75,29 @@ export class WeddingsController {
   })
   @ApiOkResponse({ description: 'Изменено', standardSchema: weddingSchema })
   @ApiNotFoundResponse({ description: 'Свадьбы нет или она чужая' })
-  @ApiConflictResponse({ description: 'Адрес (slug) занят' })
+  @ApiConflictResponse({
+    description: 'Адрес (slug) занят или у свадьбы есть сайт: адрес сайта меняется в «Адресах»',
+  })
   updateManagement(
     @Param('weddingId') weddingId: string,
     @Body({ schema: updateWeddingManagementRequestSchema }) body: UpdateWeddingManagementRequest,
   ): Promise<Wedding> {
     return this.weddings.updateManagement(weddingId, body);
+  }
+
+  @Put(':weddingId/languages')
+  @RequirePermission('settings.edit')
+  @ApiOperation({
+    operationId: 'updateWeddingLanguages',
+    summary: 'Языки сайта: первый — основной; у свадьбы с сайтом — только языки дизайна',
+  })
+  @ApiOkResponse({ description: 'Изменено', standardSchema: weddingSchema })
+  @ApiBadRequestResponse({ description: 'Пустой список, повтор или язык, которого нет у дизайна' })
+  @ApiNotFoundResponse({ description: 'Свадьбы нет или она чужая' })
+  updateLanguages(
+    @Param('weddingId') weddingId: string,
+    @Body({ schema: updateWeddingLanguagesRequestSchema }) body: UpdateWeddingLanguagesRequest,
+  ): Promise<Wedding> {
+    return this.weddings.updateLanguages(weddingId, body.languages);
   }
 }

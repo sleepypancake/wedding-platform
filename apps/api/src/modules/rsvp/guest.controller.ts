@@ -22,13 +22,14 @@ import {
 } from '@nestjs/swagger';
 import { ThrottlerGuard } from '@nestjs/throttler';
 import {
+  SITE_WEDDING_HEADER,
   guestInvitationSchema,
   submitRsvpRequestSchema,
   type GuestInvitation,
   type SubmitRsvpRequest,
 } from '@wedding/contracts';
 import { Public } from '../auth/public.decorator.js';
-import { bearerToken } from './guest-token.js';
+import { GuestTokens, siteWeddingHeader } from './guest-tokens.js';
 import { RsvpService } from './rsvp.service.js';
 
 const tokenHeader = ApiHeader({
@@ -44,17 +45,24 @@ const tokenHeader = ApiHeader({
 @UseGuards(ThrottlerGuard)
 @ApiNotFoundResponse({ description: 'Ссылка недействительна: нет, отозвана, истекла' })
 @ApiTooManyRequestsResponse({ description: 'Слишком много запросов' })
+@siteWeddingHeader
 @Controller('guest')
 export class GuestController {
-  constructor(@Inject(RsvpService) private readonly rsvp: RsvpService) {}
+  constructor(
+    @Inject(RsvpService) private readonly rsvp: RsvpService,
+    @Inject(GuestTokens) private readonly tokens: GuestTokens,
+  ) {}
 
   @Get('invitation')
   @Header('Cache-Control', 'no-store')
   @tokenHeader
   @ApiOperation({ operationId: 'getGuestInvitation', summary: 'Приглашение гостя и его ответ' })
   @ApiOkResponse({ description: 'Приглашение', standardSchema: guestInvitationSchema })
-  invitation(@Headers('authorization') authorization?: string): Promise<GuestInvitation> {
-    return this.rsvp.view(this.token(authorization));
+  async invitation(
+    @Headers('authorization') authorization?: string,
+    @Headers(SITE_WEDDING_HEADER) siteWedding?: string,
+  ): Promise<GuestInvitation> {
+    return this.rsvp.view(await this.token(authorization, siteWedding));
   }
 
   @Put('rsvp')
@@ -65,15 +73,19 @@ export class GuestController {
   @ApiOkResponse({ description: 'Ответ сохранён', standardSchema: guestInvitationSchema })
   @ApiBadRequestResponse({ description: 'Ответ неполный или не подходит к анкете' })
   @ApiConflictResponse({ description: 'Срок ответа прошёл или состав приглашения изменился' })
-  submit(
+  async submit(
     @Headers('authorization') authorization: string | undefined,
     @Body({ schema: submitRsvpRequestSchema }) body: SubmitRsvpRequest,
+    @Headers(SITE_WEDDING_HEADER) siteWedding?: string,
   ): Promise<GuestInvitation> {
-    return this.rsvp.submit(this.token(authorization), body);
+    return this.rsvp.submit(await this.token(authorization, siteWedding), body);
   }
 
-  private token(authorization: string | undefined): string {
-    const token = bearerToken(authorization);
+  private async token(
+    authorization: string | undefined,
+    siteWedding: string | undefined,
+  ): Promise<string> {
+    const token = await this.tokens.token(authorization, siteWedding);
     if (!token) throw new NotFoundException();
     return token;
   }

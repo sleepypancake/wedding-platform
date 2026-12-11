@@ -14,6 +14,7 @@ import {
   SITE_PAGE_KEY,
   sectionDraftSchema,
   siteSchemaOf,
+  siteUrlOfHost,
   type ContentMedia,
   type FrontendKey,
   type PreviewKey,
@@ -26,9 +27,12 @@ import {
 } from '@wedding/contracts';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../infrastructure/database/prisma.service.js';
+import type { AppConfig } from '../../shared/config.js';
+import { APP_CONFIG } from '../../shared/config.module.js';
 import { lockWedding } from '../../shared/locks.js';
 import { mapPrismaErrors } from '../../shared/prisma-errors.js';
 import { PhotoIngest } from '../gallery/photo-ingest.js';
+import { hostOfSiteUrl, subdomainOf } from '../site-domains/site-address.js';
 import { PreviewKeys } from './preview-key.js';
 import { SiteNotifier } from './site-notifier.js';
 
@@ -57,10 +61,21 @@ const websiteSelect = {
     take: 1,
     select: { number: true, publishedAt: true },
   },
+  // основной адрес сайта (ADR-01 плана site-domains)
+  domains: {
+    where: { isPrimary: true, verifiedAt: { not: null } },
+    select: { hostname: true },
+  },
   wedding: { select: { settings: { select: { languages: true, siteUrl: true } } } },
 } satisfies Prisma.WeddingWebsiteSelect;
 
 type WebsiteRow = Prisma.WeddingWebsiteGetPayload<{ select: typeof websiteSelect }>;
+
+// Основной адрес сайта со схемой; запасной — siteUrl настроек (см. site-address.ts)
+const siteUrlOf = (website: WebsiteRow): string | null => {
+  const primary = website.domains[0];
+  return primary ? siteUrlOfHost(primary.hostname) : (website.wedding.settings?.siteUrl ?? null);
+};
 
 // Снимок публикации (ADR-03): языки и разделы в форме хранения
 export interface PublicationSnapshot {
@@ -102,12 +117,17 @@ const hasText = (value: unknown): boolean => {
 // Черновик сайта для админки: сохранение по разделу, публикация снимком (ADR-03)
 @Injectable()
 export class WebsiteService {
+  private readonly baseDomain: string | undefined;
+
   constructor(
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(PhotoIngest) private readonly ingest: PhotoIngest,
     @Inject(PreviewKeys) private readonly previewKeys: PreviewKeys,
     @Inject(SiteNotifier) private readonly notifier: SiteNotifier,
-  ) {}
+    @Inject(APP_CONFIG) config: AppConfig,
+  ) {
+    this.baseDomain = config.SITES_BASE_DOMAIN;
+  }
 
   async get(weddingId: string): Promise<Website> {
     return this.toWebsite(await this.load(this.prisma, weddingId));
@@ -115,9 +135,23 @@ export class WebsiteService {
 
   async create(weddingId: string, frontendKey: FrontendKey): Promise<Website> {
     const schema = schemaOf(frontendKey);
-    await mapPrismaErrors(
+    await this.prisma.$transaction(async (tx) => {
+      await lockWedding(tx, weddingId);
+      const website = await this.createRow(tx, weddingId, frontendKey, schema);
+      await this.createAddresses(tx, weddingId, website.id);
+    });
+    return this.get(weddingId);
+  }
+
+  private createRow(
+    tx: Prisma.TransactionClient,
+    weddingId: string,
+    frontendKey: FrontendKey,
+    schema: SiteSchema,
+  ) {
+    return mapPrismaErrors(
       () =>
-        this.prisma.weddingWebsite.create({
+        tx.weddingWebsite.create({
           data: {
             weddingId,
             frontendKey,
@@ -138,7 +172,45 @@ export class WebsiteService {
         }),
       { P2002: () => new ConflictException('Сайт у свадьбы уже есть') },
     );
-    return this.get(weddingId);
+  }
+
+  // Адреса нового сайта (ADR-01 плана site-domains): прежний адрес из настроек становится
+  // основным — по нему уже выданы ссылки; поддомен платформы — из slug, проверен сразу.
+  // Занятый другой свадьбой адрес пропускается: его добавит администратор в блоке «Адреса».
+  private async createAddresses(
+    tx: Prisma.TransactionClient,
+    weddingId: string,
+    websiteId: string,
+  ): Promise<void> {
+    const wedding = await tx.wedding.findUniqueOrThrow({
+      where: { id: weddingId },
+      select: { slug: true, settings: { select: { siteUrl: true } } },
+    });
+    const now = new Date();
+    const free = async (hostname: string) => (await tx.domain.count({ where: { hostname } })) === 0;
+
+    const previous = wedding.settings?.siteUrl ? hostOfSiteUrl(wedding.settings.siteUrl) : null;
+    let hasPrimary = false;
+    if (previous && (await free(previous))) {
+      await tx.domain.create({
+        data: { websiteId, hostname: previous, kind: 'CUSTOM', isPrimary: true, verifiedAt: now },
+      });
+      await tx.weddingSettings.update({ where: { weddingId }, data: { siteUrl: null } });
+      hasPrimary = true;
+    }
+
+    const subdomain = this.baseDomain ? subdomainOf(wedding.slug, this.baseDomain) : null;
+    if (subdomain && subdomain !== previous && (await free(subdomain))) {
+      await tx.domain.create({
+        data: {
+          websiteId,
+          hostname: subdomain,
+          kind: 'SUBDOMAIN',
+          isPrimary: !hasPrimary,
+          verifiedAt: now,
+        },
+      });
+    }
   }
 
   async saveSection(
@@ -265,11 +337,11 @@ export class WebsiteService {
         where: { id: website.id },
         data: { status: 'PUBLISHED' },
       });
-      return website.wedding.settings?.siteUrl ?? null;
+      return siteUrlOf(website);
     });
 
     // после транзакции и без ожидания: сбой сайта не задерживает и не отменяет публикацию
-    void this.notifier.notify(siteUrl);
+    void this.notifier.notify(siteUrl, weddingId);
     return this.get(weddingId);
   }
 
@@ -279,14 +351,14 @@ export class WebsiteService {
       where: { id: website.id },
       data: { status: 'UNPUBLISHED' },
     });
-    void this.notifier.notify(website.wedding.settings?.siteUrl ?? null);
+    void this.notifier.notify(siteUrlOf(website), weddingId);
     return this.get(weddingId);
   }
 
   async previewKey(weddingId: string): Promise<PreviewKey> {
     const website = await this.load(this.prisma, weddingId);
     const { key, expiresAt } = this.previewKeys.issue(weddingId);
-    const siteUrl = website.wedding.settings?.siteUrl;
+    const siteUrl = siteUrlOf(website);
 
     return {
       key,
@@ -359,7 +431,7 @@ export class WebsiteService {
       frontendKey: website.frontendKey,
       status: website.status,
       languages: languagesOf(website.wedding.settings?.languages),
-      siteUrl: website.wedding.settings?.siteUrl ?? null,
+      siteUrl: siteUrlOf(website),
       lastPublishedAt: last?.publishedAt.toISOString() ?? null,
       publicationCount: last?.number ?? 0,
       hasUnpublishedChanges: last

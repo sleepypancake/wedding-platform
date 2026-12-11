@@ -370,15 +370,15 @@ describe('Ограничения базы данных', () => {
       expect(await prisma.domain.count({ where: { websiteId } })).toBe(2);
     });
 
-    it('второй язык по умолчанию отклоняется', async () => {
+    it('у адреса есть вид: поддомен или свой домен', async () => {
       const { id: websiteId } = await createWebsite();
-      await prisma.websiteLocale.create({ data: { websiteId, locale: 'ru', isDefault: true } });
-
-      const second = prisma.websiteLocale.create({
-        data: { websiteId, locale: 'en', isDefault: true },
+      const domain = await prisma.domain.create({ data: { websiteId, hostname: hostname() } });
+      const subdomain = await prisma.domain.create({
+        data: { websiteId, hostname: hostname(), kind: 'SUBDOMAIN' },
       });
 
-      await expect(second).rejects.toMatchObject(UNIQUE_VIOLATION);
+      expect(domain.kind).toBe('CUSTOM');
+      expect(subdomain.kind).toBe('SUBDOMAIN');
     });
   });
 

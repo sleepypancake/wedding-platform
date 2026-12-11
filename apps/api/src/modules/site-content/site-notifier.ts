@@ -1,22 +1,26 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
+import type { RevalidateRequest } from '@wedding/contracts';
 import type { AppConfig } from '../../shared/config.js';
 import { APP_CONFIG } from '../../shared/config.module.js';
 
 const TIMEOUT_MS = 5_000;
-const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
+// адреса разработки: localhost и *.localhost (RFC 6761) — своя машина
+const isLocal = (hostname: string) =>
+  ['localhost', '127.0.0.1', '[::1]'].includes(hostname) || hostname.endsWith('.localhost');
 
 export function isSafeTarget(siteUrl: string): boolean {
   try {
     const url = new URL(siteUrl);
-    return url.protocol === 'https:' || (url.protocol === 'http:' && LOCAL_HOSTS.has(url.hostname));
+    return url.protocol === 'https:' || (url.protocol === 'http:' && isLocal(url.hostname));
   } catch {
     return false;
   }
 }
 
 // Просьба сайту свадьбы обновить страницы после публикации (ADR-04 плана site-content):
-// POST {siteUrl}/api/revalidate с общим секретом. Сбой не отменяет публикацию: пишется строка
-// в лог (без адреса и секрета), сайт обновится сам по таймеру.
+// POST {основной адрес}/api/revalidate с общим секретом и id свадьбы в теле — один сервер сайта
+// обслуживает много свадеб и сбрасывает кэш только этой (ADR-02 плана site-domains). Сбой не
+// отменяет публикацию: пишется строка в лог (без адреса и секрета), сайт обновится по таймеру.
 @Injectable()
 export class SiteNotifier {
   private readonly logger = new Logger(SiteNotifier.name);
@@ -26,7 +30,7 @@ export class SiteNotifier {
     this.secret = config.SITE_REVALIDATE_SECRET;
   }
 
-  async notify(siteUrl: string | null): Promise<boolean> {
+  async notify(siteUrl: string | null, weddingId: string): Promise<boolean> {
     if (!siteUrl || !this.secret) return false;
     // секрет общий для всех сайтов: открытым текстом он уходит только на свою машину
     if (!isSafeTarget(siteUrl)) {
@@ -37,6 +41,7 @@ export class SiteNotifier {
       const response = await this.send(
         `${siteUrl.replace(/\/+$/, '')}/api/revalidate`,
         this.secret,
+        { weddingId } satisfies RevalidateRequest,
       );
       if (response.ok) return true;
       this.logger.warn(`Сайт не обновился после публикации: ответ ${response.status}`);
@@ -47,11 +52,12 @@ export class SiteNotifier {
   }
 
   // отдельный метод — его подменяют тесты
-  send(url: string, secret: string): Promise<Response> {
+  send(url: string, secret: string, body: RevalidateRequest): Promise<Response> {
     return fetch(url, {
       method: 'POST',
-      headers: { authorization: `Bearer ${secret}` },
-      // адрес задаёт только администратор платформы; перенаправления не идём
+      headers: { authorization: `Bearer ${secret}`, 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+      // адрес задаёт только администратор платформы; по перенаправлениям не идём
       redirect: 'error',
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });

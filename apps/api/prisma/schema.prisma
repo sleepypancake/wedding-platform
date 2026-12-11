@@ -38,6 +38,12 @@ enum ModuleKey {
   PERSONALIZED_INVITATIONS
 }
 
+// Вид адреса сайта (ADR-01 плана site-domains)
+enum DomainKind {
+  SUBDOMAIN // <slug>.<SITES_BASE_DOMAIN>, проверен сразу
+  CUSTOM // свой домен пары, проверяется по DNS
+}
+
 enum WebsiteStatus {
   DRAFT
   PUBLISHED
@@ -208,10 +214,11 @@ model WeddingSettings {
   timezone     String    @default("Asia/Yerevan")
   // после этого момента гости не меняют ответ (ADR-03 приглашений)
   rsvpDeadline DateTime? @db.Timestamptz(3)
-  // адрес сайта свадьбы для ссылок-приглашений; меняет администратор платформы.
-  // siteUrl и languages — временно здесь: план сайта перенесёт их в Domain и WebsiteLocale
+  // адрес для ссылок-приглашений у свадьбы без сайта на платформе (демо на WEDDING_ID);
+  // меняет администратор платформы. У свадьбы с сайтом адреса — в Domain (ADR-01 site-domains)
   siteUrl      String?
-  // языки сайта, первый — основной (ADR-05 приглашений)
+  // языки сайта, первый — основной (ADR-05 приглашений); меняют пара, организатор и
+  // администратор (ADR-04 site-domains)
   languages    String[]  @default(["ru"])
   settings     Json      @default("{}")
   updatedAt    DateTime  @updatedAt @db.Timestamptz(3)
@@ -242,7 +249,6 @@ model WeddingWebsite {
 
   wedding      Wedding              @relation(fields: [weddingId], references: [id], onDelete: Cascade)
   pages        WebsitePage[]
-  locales      WebsiteLocale[]
   domains      Domain[]
   publications WebsitePublication[]
 }
@@ -298,17 +304,6 @@ model WebsiteSection {
   @@unique([pageId, sectionKey])
 }
 
-model WebsiteLocale {
-  id        String  @id @default(uuid()) @db.Uuid
-  websiteId String  @db.Uuid
-  locale    String
-  isDefault Boolean @default(false)
-
-  website WeddingWebsite @relation(fields: [websiteId], references: [id], onDelete: Cascade)
-
-  @@unique([websiteId, locale])
-}
-
 model WebsiteTranslation {
   id        String @id @default(uuid()) @db.Uuid
   sectionId String @db.Uuid
@@ -320,15 +315,21 @@ model WebsiteTranslation {
   @@unique([sectionId, locale])
 }
 
+// Адрес сайта (ADR-01 плана site-domains): хост без схемы и пути, в нижнем регистре.
+// Основной у сайта один (частичный уникальный индекс в SQL-миграции).
 model Domain {
-  id         String    @id @default(uuid()) @db.Uuid
-  websiteId  String    @db.Uuid
-  hostname   String    @unique
-  isPrimary  Boolean   @default(false)
+  id         String     @id @default(uuid()) @db.Uuid
+  websiteId  String     @db.Uuid
+  hostname   String     @unique
+  kind       DomainKind @default(CUSTOM)
+  isPrimary  Boolean    @default(false)
+  // null — свой домен ещё не проверен по DNS: сайт по нему не открывается
   verifiedAt DateTime? @db.Timestamptz(3)
   createdAt  DateTime  @default(now()) @db.Timestamptz(3)
 
   website WeddingWebsite @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+
+  @@index([websiteId])
 }
 
 // Внутри свадьбы связи идут составными ключами (id, weddingId):

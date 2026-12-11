@@ -4,10 +4,11 @@ import { GuestController } from './guest.controller.js';
 import { guestThrottle } from './guest-throttle.js';
 import { RsvpAdminController } from './rsvp-admin.controller.js';
 import { RsvpService } from './rsvp.service.js';
+import { GuestTokens } from './guest-tokens.js';
 
 @Module({
   imports: [ThrottlerModule.forRoot(guestThrottle)],
   controllers: [GuestController, RsvpAdminController],
-  providers: [RsvpService],
+  providers: [RsvpService, GuestTokens],
 })
 export class RsvpModule {}

@@ -1,7 +1,14 @@
-import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import {
   DEFAULT_LANGUAGES,
   DEFAULT_TIMEZONE,
+  siteSchemaOf,
   type CreateWeddingRequest,
   type UpdateWeddingManagementRequest,
   type UpdateWeddingRequest,
@@ -9,7 +16,9 @@ import {
 } from '@wedding/contracts';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../infrastructure/database/prisma.service.js';
+import { lockWedding } from '../../shared/locks.js';
 import { mapPrismaErrors } from '../../shared/prisma-errors.js';
+import { siteAddressSelect, siteUrlFrom } from '../site-domains/site-address.js';
 
 const select = {
   id: true,
@@ -25,24 +34,29 @@ const select = {
       languages: true,
     },
   },
+  website: siteAddressSelect.website,
 } satisfies Prisma.WeddingSelect;
 
 type Row = Prisma.WeddingGetPayload<{ select: typeof select }>;
 
 // у свадьбы, заведённой командой, настроек ещё нет
-const toWedding = ({ settings, ...wedding }: Row): Wedding => ({
+const toWedding = ({ settings, website, ...wedding }: Row): Wedding => ({
   ...wedding,
   eventDate: settings?.eventDate?.toISOString() ?? null,
   timezone: settings?.timezone ?? DEFAULT_TIMEZONE,
   rsvpDeadline: settings?.rsvpDeadline?.toISOString() ?? null,
-  siteUrl: settings?.siteUrl ?? null,
+  // у свадьбы с сайтом — основной адрес (ADR-01 плана site-domains)
+  siteUrl: siteUrlFrom({ settings, website }),
   languages: settings?.languages?.length ? settings.languages : [...DEFAULT_LANGUAGES],
+  siteFrontendKey: website?.frontendKey ?? null,
 });
 
 // undefined — не менять, null — стереть
 const toDate = (value: string | null | undefined) => (value ? new Date(value) : value);
 
 const slugTaken = () => new ConflictException('Свадьба с таким адресом уже есть');
+const addressesInSite = () =>
+  new ConflictException('У свадьбы есть сайт: адреса — в разделе «Сайт», блок «Адреса»');
 const notFound = () => new NotFoundException();
 
 @Injectable()
@@ -105,9 +119,47 @@ export class WeddingsService {
     };
 
     return toWedding(
-      await mapPrismaErrors(() => this.prisma.wedding.update({ where: { id }, data, select }), {
-        P2002: slugTaken,
-        P2025: notFound,
+      await this.prisma.$transaction(async (tx) => {
+        if (siteUrl !== undefined) {
+          // сайт и адрес меняются под блокировкой свадьбы: сайт не появится между проверкой и записью
+          await lockWedding(tx, id);
+          const website = await tx.weddingWebsite.findUnique({
+            where: { weddingId: id },
+            select: { id: true },
+          });
+          if (website) throw addressesInSite();
+        }
+        return mapPrismaErrors(() => tx.wedding.update({ where: { id }, data, select }), {
+          P2002: slugTaken,
+          P2025: notFound,
+        });
+      }),
+    );
+  }
+
+  // Языки сайта (ADR-04 плана site-domains): у свадьбы с сайтом — только языки его дизайна.
+  // Выключение языка тексты наполнения и анкеты не стирает.
+  async updateLanguages(id: string, languages: string[]): Promise<Wedding> {
+    return toWedding(
+      await this.prisma.$transaction(async (tx) => {
+        await lockWedding(tx, id);
+        const wedding = await tx.wedding.findUnique({
+          where: { id },
+          select: { website: { select: { frontendKey: true } } },
+        });
+        if (!wedding) throw notFound();
+        const schema = wedding.website ? siteSchemaOf(wedding.website.frontendKey) : null;
+        if (schema) {
+          const unsupported = languages.filter((locale) => !schema.locales.includes(locale));
+          if (unsupported.length > 0) {
+            throw new BadRequestException(`У дизайна сайта нет языков: ${unsupported.join(', ')}`);
+          }
+        }
+        return tx.wedding.update({
+          where: { id },
+          data: { settings: { upsert: { create: { languages }, update: { languages } } } },
+          select,
+        });
       }),
     );
   }
