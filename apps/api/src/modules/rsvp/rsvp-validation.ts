@@ -7,6 +7,7 @@ import {
   type QuestionOption,
   type QuestionScope,
   type QuestionType,
+  type RsvpCheckMode,
   type SubmitRsvpRequest,
 } from '@wedding/contracts';
 
@@ -65,10 +66,13 @@ function checkValue(question: QuestionRule, value: AnswerValue): AnswerValue | u
 
 // Отправка проверяется целиком (ADR-03): ответы за всех приглашённых, обязательные вопросы,
 // тип и варианты, «+1» только у разрешённых. Вопросы — только действующие.
+// Режим 'admin' (ADR-02 rsvp-site): участник свадьбы вносит ответ за гостей — обязательные
+// вопросы не требуются, остальные правила те же. Форма сайта и админки — site-kit validateForm.
 export function checkSubmission(
   request: SubmitRsvpRequest,
   invitees: InviteeRule[],
   questions: QuestionRule[],
+  mode: RsvpCheckMode = 'guest',
 ): RsvpCheck {
   const problems: string[] = [];
   const inviteeById = new Map(invitees.map((invitee) => [invitee.id, invitee]));
@@ -136,7 +140,7 @@ export function checkSubmission(
   // пустой ответ на необязательный вопрос равносилен отсутствию; на обязательный — нет
   const given = new Set(answers.map(({ questionId, guestId }) => `${questionId}:${guestId ?? ''}`));
   for (const question of questions) {
-    if (!question.isRequired) continue;
+    if (!question.isRequired || mode === 'admin') continue;
     const targets = question.scope === 'HOUSEHOLD' ? [''] : [...accepted];
     if (targets.some((target) => !given.has(`${question.id}:${target}`))) {
       problems.push('Ответьте на все обязательные вопросы');

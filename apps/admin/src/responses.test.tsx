@@ -33,6 +33,7 @@ const guest = (
   lastName: null,
   isChild: false,
   attendance,
+  plusOneAllowed: false,
   plusOne: false,
   plusOneName: null,
   ...extra,

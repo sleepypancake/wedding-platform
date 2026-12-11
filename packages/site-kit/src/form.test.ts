@@ -207,6 +207,42 @@ describe('validateForm', () => {
     expect(validateForm(invitation(), state).valid).toBe(true);
   });
 
+  describe('режим админки', () => {
+    it('обязательные вопросы не требуются, ответ за каждого гостя — требуется', () => {
+      let state = createFormState(invitation());
+      const empty = validateForm(invitation(), state, { mode: 'admin' });
+      expect(empty.answers).toEqual({});
+      expect(empty.guests).toEqual({ [IVAN]: 'attendance-missing', [MASHA]: 'attendance-missing' });
+
+      state = setAttendance(state, IVAN, 'ACCEPTED');
+      state = setAttendance(state, MASHA, 'DECLINED');
+      expect(validateForm(invitation(), state, { mode: 'admin' }).valid).toBe(true);
+      expect(validateForm(invitation(), state).valid).toBe(false);
+    });
+
+    it('негодное значение — ошибка, как у гостя', () => {
+      const state = setAnswer(answered(), MENU, IVAN, 'soup');
+
+      expect(
+        validateForm(invitation(), state, { mode: 'admin' }).answers[answerKey(MENU, IVAN)],
+      ).toBe('answer-invalid');
+    });
+
+    it('хватает состава, вопросов и ответа: остальное от приглашения не нужно', () => {
+      const { guests, questions, response } = invitation();
+      const state = setAttendance(
+        setAttendance(createFormState({ guests, questions, response }), IVAN, 'DECLINED'),
+        MASHA,
+        'DECLINED',
+      );
+
+      expect(validateForm({ guests, questions, response }, state, { mode: 'admin' }).valid).toBe(
+        true,
+      );
+      expect(toRequest({ guests, questions, response }, state).guests).toHaveLength(2);
+    });
+  });
+
   it('слишком длинное имя спутника — ошибка', () => {
     let state = setPlusOne(answered(), IVAN, true, 'а'.repeat(101));
 
