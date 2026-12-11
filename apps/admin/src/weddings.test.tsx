@@ -19,6 +19,7 @@ const wedding: Wedding = {
   rsvpDeadline: null,
   siteUrl: null,
   languages: ['ru'],
+  siteFrontendKey: null,
 };
 
 const button = (name: string) => screen.findByRole('button', { name });
@@ -174,6 +175,7 @@ describe('Настройки: срок ответа, адрес и языки с
       [GET]: json(data),
       [`PATCH ${API}`]: json(data),
       [`PATCH ${API}/management`]: json(data),
+      [`PUT ${API}/languages`]: json(data),
     });
     renderAt(PAGE);
     return api;
@@ -225,26 +227,24 @@ describe('Настройки: срок ответа, адрес и языки с
     expect(await api.sent(`PATCH ${API}`)).toEqual({ rsvpDeadline: null });
   });
 
-  it('адрес и языки сайта меняет только администратор платформы', async () => {
+  it('адрес сайта меняет только администратор, языки — и пара', async () => {
     open('COUPLE');
     await screen.findByLabelText('Название');
 
     expect(screen.queryByLabelText('Адрес сайта')).not.toBeInTheDocument();
-    expect(screen.queryByLabelText('Языки сайта')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Коды языков')).toHaveValue('ru, en');
   });
 
-  it('администратор сохраняет адрес и языки сайта', async () => {
+  it('администратор сохраняет адрес сайта свадьбы без сайта на платформе', async () => {
     const api = open('PLATFORM_ADMIN');
     await screen.findByLabelText('Адрес сайта');
 
     type('Адрес сайта', 'https://Wedding.Example.test/');
-    type('Языки сайта', 'EN, ru');
-    fireEvent.click(await button('Сохранить адрес и языки сайта'));
+    fireEvent.click(await button('Сохранить адрес сайта'));
 
     await waitFor(async () =>
       expect(await api.sent(`PATCH ${API}/management`)).toEqual({
         siteUrl: 'https://wedding.example.test',
-        languages: ['en', 'ru'],
       }),
     );
   });
@@ -254,7 +254,7 @@ describe('Настройки: срок ответа, адрес и языки с
     await screen.findByLabelText('Адрес сайта');
 
     type('Адрес сайта', '');
-    fireEvent.click(await button('Сохранить адрес и языки сайта'));
+    fireEvent.click(await button('Сохранить адрес сайта'));
 
     await waitFor(async () =>
       expect(await api.sent(`PATCH ${API}/management`)).toMatchObject({ siteUrl: null }),
@@ -262,20 +262,86 @@ describe('Настройки: срок ответа, адрес и языки с
   });
 
   it.each([
-    ['Адрес сайта', 'https://example.test/путь', 'Нужен адрес вида https://example.test без пути'],
-    ['Адрес сайта', 'example.test', 'Нужен адрес вида https://example.test без пути'],
-    ['Языки сайта', 'ru, ru', 'Коды языков через запятую'],
-    ['Языки сайта', '', 'Коды языков через запятую'],
-    ['Языки сайта', 'русский', 'Коды языков через запятую'],
-  ])('%s «%s» не отправляется', async (label, value, message) => {
+    ['https://example.test/путь', 'Нужен адрес вида https://example.test без пути'],
+    ['example.test', 'Нужен адрес вида https://example.test без пути'],
+  ])('Адрес сайта «%s» не отправляется', async (value, message) => {
     const api = open('PLATFORM_ADMIN');
     await screen.findByLabelText('Адрес сайта');
 
-    type(label, value);
-    fireEvent.click(await button('Сохранить адрес и языки сайта'));
+    type('Адрес сайта', value);
+    fireEvent.click(await button('Сохранить адрес сайта'));
 
     expect(await screen.findByText(new RegExp(message))).toBeInTheDocument();
     expect(api.requests.some(({ url }) => url.endsWith('/management'))).toBe(false);
+  });
+
+  it('у свадьбы с сайтом вместо поля — ссылка на блок «Адреса»', async () => {
+    open('PLATFORM_ADMIN', { ...site, siteFrontendKey: 'dolce-vita' });
+    expect(await screen.findByRole('link', { name: '«Сайт», блок «Адреса»' })).toHaveAttribute(
+      'href',
+      `/weddings/${WEDDING_ID}/site`,
+    );
+    expect(screen.queryByLabelText('Адрес сайта')).not.toBeInTheDocument();
+  });
+
+  it('без сайта: пара сохраняет коды языков, первый — основной', async () => {
+    const api = open('COUPLE');
+    await screen.findByLabelText('Коды языков');
+
+    type('Коды языков', 'EN, ru');
+    fireEvent.click(await button('Сохранить языки'));
+
+    await waitFor(async () =>
+      expect(await api.sent(`PUT ${API}/languages`)).toEqual({ languages: ['en', 'ru'] }),
+    );
+  });
+
+  it.each(['ru, ru', '', 'русский'])('Коды языков «%s» не отправляются', async (value) => {
+    const api = open('COUPLE');
+    await screen.findByLabelText('Коды языков');
+
+    type('Коды языков', value);
+    fireEvent.click(await button('Сохранить языки'));
+
+    expect(await screen.findByText(/Коды языков через запятую/)).toBeInTheDocument();
+    expect(api.requests.some(({ url }) => url.endsWith('/languages'))).toBe(false);
+  });
+
+  it('с сайтом: только языки дизайна, выбор основного и предупреждение при выключении', async () => {
+    const api = open('PLANNER', {
+      ...site,
+      siteFrontendKey: 'dolce-vita',
+      languages: ['ru', 'en'],
+    });
+    const armenian = await screen.findByRole('checkbox', { name: 'Армянский (hy)' });
+    expect(screen.getByRole('checkbox', { name: 'Русский (ru)' })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'Английский (en)' })).toBeChecked();
+    expect(armenian).not.toBeChecked();
+    // языков вне дизайна не предлагается
+    expect(screen.queryByLabelText('Коды языков')).not.toBeInTheDocument();
+
+    fireEvent.click(armenian);
+    fireEvent.change(screen.getByLabelText('Основной язык'), { target: { value: 'hy' } });
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Английский (en)' }));
+    fireEvent.click(await button('Сохранить языки'));
+
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog).toHaveTextContent(
+      'Семьи с этим языком получат ссылку на основном языке; тексты на нём сохранятся.',
+    );
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Выключить' }));
+    await waitFor(async () =>
+      expect(await api.sent(`PUT ${API}/languages`)).toEqual({ languages: ['hy', 'ru'] }),
+    );
+  });
+
+  it('с сайтом: снять все языки нельзя', async () => {
+    const api = open('COUPLE', { ...site, siteFrontendKey: 'dolce-vita', languages: ['ru'] });
+    fireEvent.click(await screen.findByRole('checkbox', { name: 'Русский (ru)' }));
+    fireEvent.click(await button('Сохранить языки'));
+
+    expect(await screen.findByText('Выберите хотя бы один язык')).toBeInTheDocument();
+    expect(api.requests.some(({ url }) => url.endsWith('/languages'))).toBe(false);
   });
 });
 

@@ -12,6 +12,7 @@ import {
   type WeddingStatus,
 } from '@wedding/contracts';
 import { useState, type FormEvent } from 'react';
+import { Link } from 'react-router';
 import { apiClient } from '@/api';
 import { ConfirmDialog } from '@/components/dialogs';
 import { TextField } from '@/components/fields';
@@ -22,11 +23,12 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { errorMessage } from '@/lib/error-message';
 import { formatDateTime, instantToWallTime, wallTimeToInstant } from '@/lib/event-date';
-import { formatLanguages, parseLanguages } from '@/lib/languages';
+import { formatLanguages } from '@/lib/languages';
 import { STATUS_NAMES } from '@/lib/labels';
 import { WEDDING_STATUS_TONES } from '@/lib/status-tones';
 import { formValues, useValidation } from '@/lib/use-validation';
 import { EventDateFields, readEventDate } from '@/pages/event-date-fields';
+import { SiteLanguages } from '@/pages/wedding/site-languages';
 import { useWedding } from '@/pages/wedding/wedding-context';
 import { sessionQuery } from '@/session';
 
@@ -61,6 +63,7 @@ export function SettingsPage() {
               </CardContent>
             )}
           </Card>
+          {can('settings.edit') && <SiteLanguages wedding={data} />}
           {can('wedding.manage') && <Management wedding={data} />}
         </>
       )}
@@ -190,13 +193,12 @@ const STATUS_ACTIONS: Record<WeddingStatus, { status: WeddingStatus; label: stri
   ARCHIVED: [{ status: 'DRAFT', label: 'Вернуть из архива' }],
 };
 
-// Адрес и статус — только администратору платформы
+// Адрес (slug), адрес сайта без сайта на платформе и статус — только администратору платформы
 function Management({ wedding }: { wedding: Wedding }) {
   const saved = useSaved(wedding.id);
   const validation = useValidation({
     slug: 'Латинские буквы в нижнем регистре, цифры и дефисы, до 63 символов',
     siteUrl: 'Нужен адрес вида https://example.test без пути',
-    languages: 'Коды языков через запятую, например ru, en: до 10 без повторов',
   });
   const [archiving, setArchiving] = useState(false);
   const update = useMutation({
@@ -206,7 +208,13 @@ function Management({ wedding }: { wedding: Wedding }) {
       await saved(data);
     },
   });
-  const error = update.isError ? errorMessage(update.error, { 409: 'Такой адрес уже занят' }) : '';
+  const error = update.isError
+    ? errorMessage(update.error, {
+        409: wedding.siteFrontendKey
+          ? 'У свадьбы есть сайт: адреса меняются в разделе «Сайт»'
+          : 'Такой адрес уже занят',
+      })
+    : '';
   const change = (body: UpdateWeddingManagementRequest) =>
     update.mutate({ path: { weddingId: wedding.id }, body });
 
@@ -223,7 +231,6 @@ function Management({ wedding }: { wedding: Wedding }) {
     const values = formValues(event.currentTarget);
     const body = validation.validate(event.currentTarget, updateWeddingManagementRequestSchema, {
       siteUrl: values.siteUrl?.trim() || null,
-      languages: parseLanguages(values.languages ?? ''),
     });
     if (body) change(body);
   };
@@ -255,37 +262,42 @@ function Management({ wedding }: { wedding: Wedding }) {
             Изменить адрес
           </Button>
         </form>
-        <form noValidate onSubmit={submitSite} className="flex flex-col gap-2">
-          <TextField
-            key={`site-${wedding.siteUrl}`}
-            name="siteUrl"
-            label="Адрес сайта"
-            type="url"
-            autoCapitalize="none"
-            spellCheck={false}
-            defaultValue={wedding.siteUrl ?? ''}
-            hint="Без пути, например https://example.test. В ссылки приглашений попадает именно он"
-            error={validation.error('siteUrl')}
-          />
-          <TextField
-            key={`languages-${wedding.languages.join(',')}`}
-            name="languages"
-            label="Языки сайта"
-            autoCapitalize="none"
-            spellCheck={false}
-            defaultValue={wedding.languages.join(', ')}
-            hint="Коды через запятую, первый — основной: ru, en. Список должен совпадать с тем, что умеет сайт"
-            error={validation.error('languages')}
-          />
-          <Button
-            type="submit"
-            variant="outline"
-            className="self-start"
-            disabled={update.isPending}
-          >
-            Сохранить адрес и языки сайта
-          </Button>
-        </form>
+        {wedding.siteFrontendKey ? (
+          // у свадьбы с сайтом адреса живут в разделе «Сайт» (ADR-01 плана site-domains)
+          <p>
+            Адрес сайта: <span className="break-all">{wedding.siteUrl ?? 'не задан'}</span>. Адреса
+            меняются в разделе{' '}
+            <Link
+              to={`/weddings/${wedding.id}/site`}
+              className="text-primary underline underline-offset-4"
+            >
+              «Сайт», блок «Адреса»
+            </Link>
+            .
+          </p>
+        ) : (
+          <form noValidate onSubmit={submitSite} className="flex flex-col gap-2">
+            <TextField
+              key={`site-${wedding.siteUrl}`}
+              name="siteUrl"
+              label="Адрес сайта"
+              type="url"
+              autoCapitalize="none"
+              spellCheck={false}
+              defaultValue={wedding.siteUrl ?? ''}
+              hint="Для сайта вне платформы (демо). Без пути, например https://example.test. В ссылки приглашений попадает именно он"
+              error={validation.error('siteUrl')}
+            />
+            <Button
+              type="submit"
+              variant="outline"
+              className="self-start"
+              disabled={update.isPending}
+            >
+              Сохранить адрес сайта
+            </Button>
+          </form>
+        )}
         <div className="flex flex-col gap-2">
           <p className="flex items-center gap-2">
             Статус:{' '}

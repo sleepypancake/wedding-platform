@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import type { MeResponse, Website, WebsiteSection } from '@wedding/contracts';
+import type { Domain, MeResponse, Website, WebsiteSection } from '@wedding/contracts';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { failure, json, meAs, renderAt, stubApi, WEDDING_ID } from '@/test-utils';
 
@@ -314,5 +314,109 @@ describe('Сайт: публикация', () => {
     open({ me });
     expect(await button('Предпросмотр')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Опубликовать' })).toBeNull();
+  });
+});
+
+describe('Сайт: блок «Адреса»', () => {
+  const DOMAINS = `${API}/domains`;
+  const SUB = '44444444-4444-4444-8444-444444444444';
+  const OWN = '55555555-5555-4555-8555-555555555555';
+  const domain = (over: Partial<Domain>): Domain => ({
+    id: SUB,
+    hostname: 'anna.example.test',
+    kind: 'SUBDOMAIN',
+    isPrimary: true,
+    verifiedAt: '2026-12-11T10:00:00.000Z',
+    url: 'https://anna.example.test',
+    ...over,
+  });
+  const list = (domains: Domain[], baseDomain: string | null = 'example.test') =>
+    json({
+      domains,
+      baseDomain,
+      dnsTarget: { cname: baseDomain, addresses: baseDomain ? ['192.0.2.10'] : [] },
+    });
+  const own = domain({
+    id: OWN,
+    hostname: 'anna-i-petr.example.test',
+    kind: 'CUSTOM',
+    isPrimary: false,
+    verifiedAt: null,
+    url: 'https://anna-i-petr.example.test',
+  });
+  const region = () => screen.findByRole('region', { name: 'Адреса' });
+
+  it('организатор видит адреса и пометки, но не меняет их', async () => {
+    open({ extra: { [`GET ${DOMAINS}`]: list([domain({}), own]) } });
+    const block = await region();
+    expect(await within(block).findByRole('link', { name: 'anna.example.test' })).toHaveAttribute(
+      'href',
+      'https://anna.example.test',
+    );
+    expect(within(block).getByText('основной')).toBeInTheDocument();
+    expect(within(block).getByText('ждёт проверки')).toBeInTheDocument();
+    expect(within(block).queryByRole('button')).toBeNull();
+    expect(within(block).queryByLabelText('Свой домен')).toBeNull();
+  });
+
+  it('администратор добавляет свой домен и видит, какую запись DNS создать', async () => {
+    const api = open({
+      me: meAs('PLATFORM_ADMIN'),
+      extra: {
+        [`GET ${DOMAINS}`]: list([domain({})]),
+        [`POST ${DOMAINS}`]: json(own, 201),
+      },
+    });
+    const block = await region();
+    expect(await within(block).findByText('example.test')).toBeInTheDocument();
+    fireEvent.change(within(block).getByLabelText('Свой домен'), {
+      target: { value: ' anna-i-petr.example.test ' },
+    });
+    fireEvent.click(within(block).getByRole('button', { name: 'Добавить адрес' }));
+    await waitFor(async () =>
+      expect(await api.sent(`POST ${DOMAINS}`)).toEqual({ hostname: 'anna-i-petr.example.test' }),
+    );
+  });
+
+  it('проверка: «запись не найдена»; основным — после предупреждения о ссылках', async () => {
+    const verified = { ...own, verifiedAt: '2026-12-11T11:00:00.000Z' };
+    const api = open({
+      me: meAs('PLATFORM_ADMIN'),
+      extra: {
+        [`GET ${DOMAINS}`]: list([
+          domain({}),
+          own,
+          { ...verified, id: SUB.replace('4444', '6666'), hostname: 'old.example.test' },
+        ]),
+        [`POST ${DOMAINS}/${OWN}/verify`]: json({ ok: false, problem: 'NOT_FOUND', domain: own }),
+        [`POST ${DOMAINS}/${SUB.replace('4444', '6666')}/primary`]: json({
+          ...verified,
+          isPrimary: true,
+        }),
+      },
+    });
+    const block = await region();
+    const [check] = await within(block).findAllByRole('button', { name: 'Проверить' });
+    fireEvent.click(check!);
+    expect(await within(block).findByText(/Запись DNS не найдена/)).toBeInTheDocument();
+
+    fireEvent.click(within(block).getByRole('button', { name: 'Сделать основным' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog).toHaveTextContent(
+      'Ссылки приглашений поменяются; старые продолжат работать и будут вести на новый адрес.',
+    );
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Сделать основным' }));
+    await waitFor(() =>
+      expect(
+        api.requests.some(
+          (request) => request.url.endsWith(`/primary`) && request.method === 'POST',
+        ),
+      ).toBe(true),
+    );
+  });
+
+  it('домен платформы не задан — подсказка администратору', async () => {
+    open({ me: meAs('PLATFORM_ADMIN'), extra: { [`GET ${DOMAINS}`]: list([], null) } });
+    expect(await screen.findByText(/Домен платформы не задан/)).toBeInTheDocument();
   });
 });
