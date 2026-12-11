@@ -54,6 +54,7 @@ const toProblem = (kind: Exclude<InvitationResult['kind'], 'ok'>): RsvpProblem =
 function sampleView(sample: RsvpSample): View {
   switch (sample.state) {
     case 'form':
+    case 'solo':
     case 'saved':
     case 'closed':
       return { kind: 'ready', invitation: sample.invitation };

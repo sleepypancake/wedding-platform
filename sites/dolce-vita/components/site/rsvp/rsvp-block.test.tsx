@@ -3,7 +3,7 @@ import type { GuestInvitation, SubmitRsvpRequest } from '@wedding/contracts';
 import { TOKEN_STORAGE_KEY, type FetchLike } from '@wedding/site-kit';
 import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { RSVP_SAMPLE_IDS, rsvpSample } from '@/content/fixtures/rsvp';
+import { RSVP_SAMPLE_IDS, RSVP_SAMPLE_STATES, rsvpSample } from '@/content/fixtures/rsvp';
 import { RsvpBlock } from './rsvp-block';
 
 // Блок «Вы будете с нами?» (план rsvp-site, ADR-01): ответ семьи по личной ссылке
@@ -492,8 +492,8 @@ describe('образец для портфолио', () => {
     fireEvent.click(radio('Ольга Белова', 'С радостью!'));
     fireEvent.click(radio('Артём Белов', 'С радостью!'));
     fireEvent.click(radio('Соня', 'Не получится'));
-    // «+1» разрешён только Артёму
-    expect(screen.getAllByRole('checkbox', { name: 'Приду со спутником (+1)' })).toHaveLength(1);
+    // в семье «+1» не бывает
+    expect(screen.queryByRole('checkbox', { name: 'Приду со спутником (+1)' })).toBeNull();
     for (const select of screen.getAllByRole('combobox')) {
       fireEvent.change(select, { target: { value: 'vegetarian' } });
     }
@@ -519,6 +519,16 @@ describe('образец для портфолио', () => {
     expect(await screen.findByRole('heading', { name: 'Ссылка не работает' })).toBeInTheDocument();
   });
 
+  it('«+1» — у одиночного гостя, семья из одного человека', async () => {
+    render(<RsvpBlock locale="ru" sample={rsvpSample('ru', 'solo')} />);
+    expect(await screen.findByText('Михаил Орлов, мы ждём вас!')).toBeInTheDocument();
+    fireEvent.click(radio('Михаил Орлов', 'С радостью!'));
+    expect(screen.getByRole('checkbox', { name: 'Приду со спутником (+1)' })).toBeInTheDocument();
+    // гость один — подписи «Для: …» у вопроса нет
+    expect(screen.getByRole('combobox')).toBeInTheDocument();
+    expect(screen.queryByText(/^Для:/)).toBeNull();
+  });
+
   it('до запуска JavaScript образец не рисуется: даты — в часовом поясе гостя', () => {
     const html = renderToString(<RsvpBlock locale="ru" sample={rsvpSample('ru', 'saved')} />);
     expect(html).not.toContain('Семья Беловых');
@@ -532,7 +542,15 @@ describe('образец для портфолио', () => {
       RSVP_SAMPLE_IDS.allergies,
     ]);
     expect(sample.guests.filter(({ isChild }) => isChild)).toHaveLength(1);
-    expect(sample.guests.filter(({ plusOneAllowed }) => plusOneAllowed)).toHaveLength(1);
+  });
+
+  it('«+1» в образцах — только у гостя, который в семье один', () => {
+    for (const state of RSVP_SAMPLE_STATES) {
+      const { guests } = rsvpSample('ru', state).invitation;
+      if (guests.length > 1)
+        expect(guests.some(({ plusOneAllowed }) => plusOneAllowed)).toBe(false);
+    }
+    expect(rsvpSample('ru', 'solo').invitation.guests).toMatchObject([{ plusOneAllowed: true }]);
   });
 });
 

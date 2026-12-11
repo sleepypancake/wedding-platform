@@ -2,13 +2,16 @@ import type { GuestInvitation } from '@wedding/contracts';
 import type { SiteLocale } from '@/site.config';
 
 // Образец блока RSVP для портфолио (план rsvp-site, вопрос 2): вымышленная семья из трёх
-// человек — один ребёнок, одному разрешён «+1» — и два вопроса анкеты из макета. Работает только
-// при CONTENT_SOURCE=fixtures: блок не ходит в API, «сохранённый» ответ живёт до перезагрузки.
+// человек с ребёнком и два вопроса анкеты из макета. «+1» бывает только у гостя, который в семье
+// один (docs/features/guests.md), поэтому его показывает отдельный образец — одиночный гость.
+// Работает только при CONTENT_SOURCE=fixtures: блок не ходит в API, «сохранённый» ответ живёт
+// до перезагрузки.
 
 // Что показать в образце. Обычный — форма; остальные — для проверки вёрстки состояний
 // (/<язык>/samples/<вариант>?rsvp=<состояние>).
 export const RSVP_SAMPLE_STATES = [
   'form',
+  'solo',
   'no-link',
   'loading',
   'saved',
@@ -32,31 +35,41 @@ export const RSVP_SAMPLE_IDS = {
   adult: '6f1c0a52-0401-4c00-8000-000000000401',
   partner: '6f1c0a52-0402-4c00-8000-000000000402',
   child: '6f1c0a52-0403-4c00-8000-000000000403',
+  solo: '6f1c0a52-0404-4c00-8000-000000000404',
   diet: '6f1c0a52-0411-4c00-8000-000000000411',
   allergies: '6f1c0a52-0412-4c00-8000-000000000412',
 } as const;
 
 const FAMILY: Record<
   SiteLocale,
-  { household: string; adult: [string, string]; partner: [string, string]; child: string }
+  {
+    household: string;
+    adult: [string, string];
+    partner: [string, string];
+    child: string;
+    solo: [string, string];
+  }
 > = {
   ru: {
     household: 'Семья Беловых',
     adult: ['Ольга', 'Белова'],
     partner: ['Артём', 'Белов'],
     child: 'Соня',
+    solo: ['Михаил', 'Орлов'],
   },
   en: {
     household: 'The Bellamy family',
     adult: ['Olivia', 'Bellamy'],
     partner: ['Arthur', 'Bellamy'],
     child: 'Sophie',
+    solo: ['Michael', 'Orwell'],
   },
   hy: {
     household: 'Բելյանների ընտանիք',
     adult: ['Աննա', 'Բելյան'],
     partner: ['Արամ', 'Բելյան'],
     child: 'Սոնա',
+    solo: ['Միքայել', 'Օրբելյան'],
   },
 };
 
@@ -98,7 +111,29 @@ const DEADLINE_AHEAD = '2027-05-01T15:00:00.000Z';
 const DEADLINE_PASSED = '2026-01-10T20:00:00.000Z';
 const SAVED_AT = '2026-12-01T09:30:00.000Z';
 
+// Одиночный гость — семья из одного человека, названная по его имени; только ему пара может
+// разрешить «+1»
+function soloSample(locale: SiteLocale): RsvpSample {
+  const [firstName, lastName] = FAMILY[locale].solo;
+  return {
+    state: 'solo',
+    invitation: {
+      weddingName: 'La dolce vita',
+      householdName: `${firstName} ${lastName}`,
+      guests: [
+        { id: RSVP_SAMPLE_IDS.solo, firstName, lastName, isChild: false, plusOneAllowed: true },
+      ],
+      questions: QUESTIONS,
+      languages: ['ru', 'en', 'hy'],
+      rsvpDeadline: DEADLINE_AHEAD,
+      closed: false,
+      response: null,
+    },
+  };
+}
+
 export function rsvpSample(locale: SiteLocale, state: RsvpSampleState = 'form'): RsvpSample {
+  if (state === 'solo') return soloSample(locale);
   const family = FAMILY[locale];
   const answered = state === 'saved' || state === 'closed';
   const invitation: GuestInvitation = {
@@ -117,7 +152,7 @@ export function rsvpSample(locale: SiteLocale, state: RsvpSampleState = 'form'):
         firstName: family.partner[0],
         lastName: family.partner[1],
         isChild: false,
-        plusOneAllowed: true,
+        plusOneAllowed: false,
       },
       {
         id: RSVP_SAMPLE_IDS.child,
@@ -144,8 +179,8 @@ export function rsvpSample(locale: SiteLocale, state: RsvpSampleState = 'form'):
             {
               guestId: RSVP_SAMPLE_IDS.partner,
               attendance: 'ACCEPTED',
-              plusOne: true,
-              plusOneName: locale === 'en' ? 'Leo' : locale === 'hy' ? 'Լևոն' : 'Лев',
+              plusOne: false,
+              plusOneName: null,
             },
             {
               guestId: RSVP_SAMPLE_IDS.child,

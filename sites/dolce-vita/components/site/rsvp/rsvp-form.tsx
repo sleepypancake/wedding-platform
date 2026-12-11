@@ -168,7 +168,8 @@ export function RsvpForm({
             <QuestionField
               key={key}
               question={question}
-              guestName={guest ? guestName(guest) : null}
+              // одному гостю подпись «для кого» не нужна
+              guestName={guest && invitation.guests.length > 1 ? guestName(guest) : null}
               value={form.answers[key]}
               error={errorText(errors?.answers[key])}
               locale={locale}
