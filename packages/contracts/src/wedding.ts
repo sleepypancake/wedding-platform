@@ -41,8 +41,9 @@ export const eventDateSchema = z.iso.datetime({ offset: true }).refine((value) =
   return year >= 1900 && year <= 2200;
 }, 'Год вне допустимых границ');
 
-// Адрес сайта свадьбы: только источник (схема, хост, порт), без пути. В ссылку с токеном
-// попадает именно он, поэтому меняет его только администратор платформы (ADR-02).
+// Адрес сайта свадьбы без сайта на платформе: только источник (схема, хост, порт), без пути.
+// В ссылку с токеном попадает именно он, поэтому меняет его только администратор платформы
+// (ADR-02). У свадьбы с сайтом адреса живут в разделе «Сайт» (ADR-01 плана site-domains).
 export const siteUrlSchema = z
   .string()
   .max(200)
@@ -68,7 +69,8 @@ export const updateWeddingRequestSchema = z.object({
 });
 
 // slug, статус, адрес и языки сайта меняет только администратор платформы
-// (ADR-02 свадеб; ADR-02 и ADR-05 приглашений)
+// (ADR-02 свадеб; ADR-02 и ADR-05 приглашений). siteUrl — только у свадьбы без сайта, иначе 409;
+// languages оставлены для совместимости, языки сайта меняются маршрутом языков (ADR-04 site-domains)
 export const updateWeddingManagementRequestSchema = z.object({
   slug: weddingSlugSchema.optional(),
   status: weddingStatusSchema.optional(),
@@ -84,9 +86,18 @@ export const weddingSchema = z.object({
   eventDate: z.string().nullable(),
   timezone: z.string(),
   rsvpDeadline: z.string().nullable(),
+  // у свадьбы с сайтом — основной адрес со схемой (только чтение), без сайта — поле настроек
   siteUrl: z.string().nullable(),
   // языки сайта: первый — основной
   languages: z.array(z.string()),
+  // дизайн сайта свадьбы; null — сайта на платформе нет
+  siteFrontendKey: z.string().nullable(),
+});
+
+// Языки сайта из админки (ADR-04 плана site-domains): первый — основной; если сайт есть —
+// только языки его дизайна
+export const updateWeddingLanguagesRequestSchema = z.object({
+  languages: weddingLanguagesSchema,
 });
 
 // языки по умолчанию, если у свадьбы нет настроек; совпадает со значением в WeddingSettings
@@ -97,3 +108,4 @@ export type CreateWeddingRequest = z.infer<typeof createWeddingRequestSchema>;
 export type UpdateWeddingRequest = z.infer<typeof updateWeddingRequestSchema>;
 export type UpdateWeddingManagementRequest = z.infer<typeof updateWeddingManagementRequestSchema>;
 export type Wedding = z.infer<typeof weddingSchema>;
+export type UpdateWeddingLanguagesRequest = z.infer<typeof updateWeddingLanguagesRequestSchema>;
