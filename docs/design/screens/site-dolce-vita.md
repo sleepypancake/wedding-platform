@@ -4,7 +4,7 @@ category: screen
 status: draft
 platforms: [web]
 code:
-  web: "sites/dolce-vita/components/site/, sites/dolce-vita/app/(site)/page.tsx, sites/dolce-vita/app/(site)/preview/page.tsx, sites/dolce-vita/app/[locale]/page.tsx, sites/dolce-vita/app/[locale]/samples/[sample]/page.tsx, sites/dolce-vita/app/site.css, sites/dolce-vita/app/tokens.css, sites/dolce-vita/app/fonts.ts, sites/dolce-vita/content/, sites/dolce-vita/lib/content-source.ts"
+  web: "sites/dolce-vita/components/site/, sites/dolce-vita/app/invite/page.tsx, sites/dolce-vita/app/[locale]/invite/page.tsx, sites/dolce-vita/app/(site)/page.tsx, sites/dolce-vita/app/(site)/preview/page.tsx, sites/dolce-vita/app/[locale]/page.tsx, sites/dolce-vita/app/[locale]/samples/[sample]/page.tsx, sites/dolce-vita/app/site.css, sites/dolce-vita/app/tokens.css, sites/dolce-vita/app/fonts.ts, sites/dolce-vita/content/, sites/dolce-vita/lib/content-source.ts"
 tokens: []
 a11y: not verified
 updated: "2026-12-11"
@@ -23,8 +23,9 @@ source: "Figma BBvB8t1QrV5EcAiOFK83Ip, кадр 25:269"
 
 - Гость открывает ссылку и за одну прокрутку узнаёт: кто женится, когда и где, программу дня,
   как добраться, что надеть.
-- Включаемые части сайта (форма ответа `rsvp`, галерея `gallery`) выключены флагами в
-  `site.config.ts`: страниц `/invite` и `/gallery` нет (404), ссылок на них на странице нет.
+- Семья по личной ссылке отвечает в блоке «Вы будете с нами?» прямо на главной ([[site-rsvp-block]],
+  флаг `rsvp` включён, план rsvp-site). Галерея (`gallery`) выключена флагом в `site.config.ts`:
+  страницы `/gallery` нет (404), ссылок на неё на странице нет.
 
 ## Входы и выходы
 
@@ -33,8 +34,9 @@ source: "Figma BBvB8t1QrV5EcAiOFK83Ip, кадр 25:269"
 | Вход | `/` | язык берётся по порядку: запомненный выбор → язык браузера (`ru`, `en`, `hy`) → основной (`ru`); при отличии от основного — переход на `/<язык>` |
 | Вход | `/ru`, `/en`, `/hy` | страница на языке адреса, `<html lang>` совпадает; языки — опубликованные языки свадьбы |
 | Вход | `/preview?key=…&lang=…` | предпросмотр черновика по ключу из админки (15 минут), `noindex` |
-| Вход | `/<язык>/samples/<вариант>` | образец текстов для вёрстки, только при `CONTENT_SOURCE=fixtures`, `noindex` |
-| Выход | якоря `#start`, `#schedule`, `#location`, `#dress-code`, `#wishes` | меню разделов; пункты пустых разделов скрыты |
+| Вход | `/<язык>/samples/<вариант>` | образец текстов для вёрстки, только при `CONTENT_SOURCE=fixtures`, `noindex`; `?rsvp=<состояние>` — состояние блока RSVP |
+| Вход | `/invite#<токен>`, `/<язык>/invite#<токен>` | личная ссылка семьи: главная целиком, прокрутка к блоку RSVP; `/invite` получает язык так же, как `/`; `noindex`, `no-referrer` ([[rsvp-guest-link]]) |
+| Выход | якоря `#start`, `#schedule`, `#location`, `#dress-code`, `#wishes`, `#rsvp` | меню разделов; пункты пустых разделов скрыты |
 | Выход | название площадки, «Построить маршрут» | внешние ссылки (`venueUrl`, `routeUrl`); у маршрута нет адреса в макете — пока заглушка; карта — рисунок без ссылки |
 | Выход | «Фото» в меню и подвале | только при включённой галерее (сейчас нет) |
 
@@ -47,6 +49,7 @@ source: "Figma BBvB8t1QrV5EcAiOFK83Ip, кадр 25:269"
 | Место (`#location`) | 1–4 точки: название, адрес, фото или карта-заглушка, «На карте» и «Маршрут»; лимонная веточка в углу |
 | Дресс-код (`#dress-code`) | настроение, текст, фото палитры, до 6 референсов для неё и до 6 для него; без наполнения раздела и пункта меню нет |
 | Пожелания (`#wishes`) | до 6 пожеланий; пустой список — раздела и пункта меню нет |
+| RSVP (`#rsvp`) | «Вы будете с нами?»: по личной ссылке — семья поимённо, «+1», вопросы анкеты, сохранённый ответ; без ссылки — где ответить ([[site-rsvp-block]], Figma 25:500) |
 | Украшения | акварельные цветы по краям от 960 px (`Decor`), надписи-подписи разделов (`Eyebrow`), рисунки (`Illustration`), `alt=""` |
 | Финал | «Ci vediamo alla nostra festa!» и подпись «С любовью» |
 
@@ -69,7 +72,8 @@ source: "Figma BBvB8t1QrV5EcAiOFK83Ip, кадр 25:269"
 | «Уменьшить движение» | да | целая линия без лодки, подписок на прокрутку и покачивания нет |
 | Ссылка маршрута без адреса | да | `routeUrl = null` — кнопка недоступна, как в макете; сейчас задана заглушка `example.test` |
 | Отсчёт после начала | да | отсчёт не показывается (остаётся дата); меньше часа до начала — тоже не показывается |
-| Страницы выключенных частей | да | 404 |
+| Страницы выключенных частей | да | 404 (галерея) |
+| Блок RSVP | да | состояния — [[site-rsvp-block]]: без ссылки, загрузка, форма, ошибки, ответ сохранён, срок прошёл, ссылка не работает, сбои связи |
 | Сайт не опубликован | да | «Сайт скоро откроется» без имён, даты и мест, `noindex` |
 | Предпросмотр | да | черновик с плашкой «Предпросмотр черновика», ссылки языка ведут на предпросмотр с тем же ключом |
 | Ключ предпросмотра истёк | да | «Ссылка устарела» и подсказка открыть предпросмотр из админки ещё раз |
@@ -95,7 +99,8 @@ source: "Figma BBvB8t1QrV5EcAiOFK83Ip, кадр 25:269"
 | Location, MapPlaceholder, Pin | место и карта-заглушка | `location.tsx`, `map-placeholder.tsx`, `pin.tsx` |
 | DressCode, Finale | дресс-код и финал | `dress-code.tsx`, `finale.tsx` |
 | Decor, Eyebrow, Illustration | украшения, подписи разделов, рисунки | `decor.tsx`, `eyebrow.tsx`, `illustration.tsx` |
-| SiteNav, LanguageSwitcher, LocaleResolver | меню, язык, выбор языка на `/` | `site-nav.tsx`, `language-switcher.tsx`, `locale-resolver.tsx` |
+| SiteNav, LanguageSwitcher, LocaleResolver | меню, язык, выбор языка на `/` и `/invite` | `site-nav.tsx`, `language-switcher.tsx`, `locale-resolver.tsx` |
+| RsvpSection, RsvpBlock | раздел и блок ответа | [[site-rsvp-block]] |
 
 ## Контент
 
@@ -155,5 +160,5 @@ source: "Figma BBvB8t1QrV5EcAiOFK83Ip, кадр 25:269"
 
 ## Связи
 
-- [[site-invite]], [[site-gallery]]
+- [[site-invite]], [[site-gallery]], [[site-rsvp-block]], [[rsvp-guest-link]]
 - План: [[plans/test-site/test-site|тестовый сайт по макету]]
