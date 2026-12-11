@@ -1,5 +1,36 @@
 # Changelog
 
+## 0.13.0 — 2026-12-11
+
+- Адреса сайта (план site-domains, фича `site-domains`): поддомен платформы `<slug>.<SITES_BASE_DOMAIN>`
+  создаётся вместе с сайтом, свои домены пары проверяются по DNS (CNAME на домен платформы или
+  A/AAAA на `SITES_PUBLIC_IPS`; `*.localhost` — без DNS, если сама платформа на `localhost`).
+  API `weddings/:weddingId/website/domains…`: список — `wedding.view`, добавление, удаление,
+  проверка и выбор основного — `wedding.manage`. Ссылки приглашений, предпросмотр и сброс кэша
+  строятся от основного адреса; `siteUrl` настроек — запасной для свадьбы без сайта, у свадьбы с
+  сайтом `siteUrl` в `PATCH …/management` — 409.
+- Миграция `20261211200000_site_domains`: enum `DomainKind`, `Domain.kind`, индекс по `websiteId`,
+  перенос `siteUrl` свадеб с сайтом в основной адрес, удаление таблицы `WebsiteLocale`.
+- Один сервер dolce-vita на все свадьбы: свадьба по адресу запроса (`GET /site/resolve`, кэш в
+  памяти 5 минут), переход 308 на основной адрес без кэша браузера, «Сайт не найден» (404) по
+  языку браузера, 503 без API и кэша; `WEDDING_ID` оставляет режим одной свадьбы. Тег кэша и
+  `/api/revalidate` — по свадьбе (`{ weddingId }`); сайт забывает адреса свадьбы после смены
+  основного адреса и удаления адреса.
+- Безопасность: сервер сайта передаёт API свадьбу адреса (`x-site-wedding-id`) — токен гостя другой
+  свадьбы получает 404 (ответ гостя, альбомы, загрузки); `GET /site/tls-allowed` разрешает
+  сертификат только проверенным адресам; просьба сбросить кэш уходит на `SITES_INTERNAL_URL`, а не
+  на домены пар.
+- Языки сайта: `PUT /weddings/:weddingId/languages` (право `settings.edit` — пара, организатор,
+  администратор), у свадьбы с сайтом — только языки дизайна; блок «Языки сайта» в настройках.
+  В админке — блок «Адреса» в разделе «Сайт».
+- ENV: `SITES_BASE_DOMAIN`, `SITES_PUBLIC_IPS`, `SITES_INTERNAL_URL` (API), `TRUST_PROXY` (dolce-vita).
+- Выкладка: образы `apps/api/Dockerfile` (с целью `migrate`), `apps/admin/Dockerfile`,
+  `sites/dolce-vita/Dockerfile` (`output: 'standalone'`), образец `deploy/` — Docker Compose и
+  Caddy с сертификатами по запросу.
+- Документация: новый док `docs/features/site-domains.md` с sequence-диаграммой; обновлены
+  `site-content`, `site-dolce-vita`, `weddings`, `invitations`, `rsvp`, `gallery`, центральные доки
+  `01`–`05`; в `03-Доступы` исправлено: языки сайта — `settings.edit`.
+
 ## 0.12.0 — 2026-12-11
 
 - RSVP на сайте dolce-vita (план rsvp-site): блок «Вы будете с нами?» на главной по макету Figma
