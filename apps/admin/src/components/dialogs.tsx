@@ -10,7 +10,9 @@ import {
 } from '@/components/ui/dialog';
 
 // на телефоне длинная форма прокручивается внутри окна
-const CONTENT_CLASS = 'max-h-[calc(100svh-2rem)] overflow-y-auto';
+export const CONTENT_CLASS = 'max-h-[calc(100svh-2rem)] overflow-y-auto';
+// окно для длинной формы или списка: на компьютере шире обычного
+export const WIDE_CLASS = 'sm:max-w-lg';
 
 interface DialogProps {
   title: string;
@@ -35,15 +37,17 @@ export function FormDialog({
   onClose,
   submitLabel,
   onSubmit,
+  wide = false,
   children,
 }: DialogProps & {
   submitLabel: string;
   onSubmit: (form: HTMLFormElement) => void;
+  wide?: boolean;
   children: ReactNode;
 }) {
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className={CONTENT_CLASS}>
+      <DialogContent className={wide ? `${CONTENT_CLASS} ${WIDE_CLASS}` : CONTENT_CLASS}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           {description && <DialogDescription>{description}</DialogDescription>}
