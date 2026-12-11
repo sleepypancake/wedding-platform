@@ -2,8 +2,9 @@ import { expect, test, type Page } from '@playwright/test';
 import { DOLCE_URL } from '../playwright.config';
 import { collectErrors } from './helpers';
 
-// Сайт dolce-vita: одна страница-приглашение на трёх языках, RSVP и галерея выключены флагами,
-// API не нужен (его адрес в конфиге указывает на закрытый порт).
+// Сайт dolce-vita: одна страница-приглашение на трёх языках с блоком RSVP, галерея выключена
+// флагом. На образце текстов блок RSVP показывает вымышленную семью, поэтому API не нужен (его
+// адрес в конфиге указывает на закрытый порт). Ответ по настоящей ссылке — в site-content.spec.
 
 const LOCALES = ['ru', 'en', 'hy'] as const;
 
@@ -168,13 +169,64 @@ for (const width of [320, 375, 430, 1280]) {
 }
 
 test('выключенные части сайта отвечают 404', async ({ request }) => {
-  for (const path of ['/invite', '/gallery', '/ru/invite', '/ru/gallery', '/media/x']) {
+  for (const path of ['/gallery', '/ru/gallery', '/media/x']) {
     expect((await request.get(`${DOLCE_URL}${path}`)).status(), path).toBe(404);
   }
   // методы, которые есть у маршрутов шаблона: при выключенном флаге ответ тот же — 404
-  expect((await request.get(`${DOLCE_URL}/api/guest/invitation`)).status()).toBe(404);
   expect((await request.get(`${DOLCE_URL}/api/gallery/public`)).status()).toBe(404);
-  expect((await request.put(`${DOLCE_URL}/api/guest/rsvp`, { data: {} })).status()).toBe(404);
+});
+
+test.describe('блок RSVP на образце', () => {
+  test.use({ locale: 'ru-RU' });
+
+  for (const locale of LOCALES) {
+    test(`/${locale}/invite — главная с блоком RSVP, пункт меню ведёт к нему`, async ({ page }) => {
+      const errors = collectErrors(page);
+      await page.goto(`${DOLCE_URL}/${locale}/invite`);
+
+      const block = page.locator('#rsvp');
+      await expect(block).toBeInViewport();
+      await expect(block.getByRole('heading', { level: 2 })).toHaveText(
+        { ru: 'Вы будете с нами?', en: 'Will you join us?', hy: /.+/ }[locale],
+      );
+      // вымышленная семья образца: трое гостей и кнопка ответа
+      await expect(block.getByRole('group')).toHaveCount(3);
+      await expect(page.locator('nav a[href="#rsvp"]').first()).toBeAttached();
+      expect(errors).toEqual([]);
+    });
+  }
+
+  test('ответ на образце сохраняется без API', async ({ page }) => {
+    const api: string[] = [];
+    page.on('request', (request) => {
+      if (new URL(request.url()).pathname.startsWith('/api/')) api.push(request.url());
+    });
+    await page.goto(`${DOLCE_URL}/ru#rsvp`);
+
+    const block = page.locator('#rsvp');
+    for (const name of ['Ольга Белова', 'Артём Белов']) {
+      await block.getByRole('group', { name }).getByRole('radio', { name: 'С радостью!' }).check();
+    }
+    await block
+      .getByRole('group', { name: /^Соня/ })
+      .getByRole('radio', { name: 'Не получится' })
+      .check();
+    for (const select of await block.getByRole('combobox').all()) {
+      await select.selectOption('vegetarian');
+    }
+    await block.getByRole('button', { name: /Подтвердить присутствие/ }).click();
+
+    await expect(block.getByRole('heading', { name: 'Спасибо, ответ сохранён' })).toBeFocused();
+    expect(api).toEqual([]);
+  });
+
+  test('одиночному гостю образца разрешён «+1»', async ({ page }) => {
+    await page.goto(`${DOLCE_URL}/ru/samples/e8-p2-dfull-w2?rsvp=solo#rsvp`);
+
+    const block = page.locator('#rsvp');
+    await block.getByRole('radio', { name: 'С радостью!' }).check();
+    await expect(block.getByRole('checkbox', { name: 'Приду со спутником (+1)' })).toBeVisible();
+  });
 });
 
 test.describe('линия расписания', () => {

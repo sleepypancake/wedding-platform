@@ -378,8 +378,30 @@ describe('Ответы: ответ за гостей', () => {
     expect(dialog.getByRole('button', { name: 'Сохранить ответ' })).toBeEnabled();
   });
 
+  it('окно держит семью на момент открытия: новый гость после перечитывания не ломает форму', async () => {
+    const api = open({ extra: { [PUT_H1]: failure(400) } });
+    fireEvent.click(
+      (await card('Семёновы')).getByRole('button', { name: 'Изменить ответ: Семёновы' }),
+    );
+    const dialog = within(await screen.findByRole('dialog', { name: 'Изменить ответ' }));
+    const grown = overview();
+    grown.households[0]!.guests.push(guest('g9', 'Новый', null));
+    api.handlers[RESPONSES] = json(grown);
+
+    fireEvent.click(dialog.getByRole('button', { name: 'Сохранить ответ' }));
+
+    expect(await dialog.findByRole('alert')).toHaveTextContent('Обновите страницу');
+    await waitFor(() =>
+      expect(api.requests.filter(({ url }) => url.endsWith('/responses')).length).toBeGreaterThan(
+        1,
+      ),
+    );
+    expect(dialog.queryByRole('group', { name: 'Новый' })).not.toBeInTheDocument();
+    expect(dialog.getByRole('group', { name: 'Алёна' })).toBeInTheDocument();
+  });
+
   it.each([
-    [409, 'Приглашение отозвано: ответ за него не сохранить'],
+    [409, 'Ответ не сохранён: приглашение отозвано или изменилось. Обновите страницу'],
     [400, 'Ответ не принят: состав семьи или вопросы могли измениться. Обновите страницу'],
     [403, 'Недостаточно прав'],
   ])('ошибка API %i объясняется в окне', async (status, text) => {

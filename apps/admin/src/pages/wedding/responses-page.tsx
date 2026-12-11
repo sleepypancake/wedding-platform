@@ -155,6 +155,7 @@ function HouseholdCard({ household, ...data }: CardData & { household: Household
   const { can } = useWedding();
   const [dialog, setDialog] = useState<'answer' | 'history' | null>(null);
   const answered = household.submittedAt !== null;
+  const answerLabel = answered ? 'Изменить ответ' : 'Ответить за гостей';
   const nameOf = (guestId: string | null) => {
     const guest = household.guests.find((item) => item.guestId === guestId);
     return guest ? [guest.firstName, guest.lastName].filter(Boolean).join(' ') : '';
@@ -172,15 +173,23 @@ function HouseholdCard({ household, ...data }: CardData & { household: Household
         </p>
         <div className="flex flex-wrap gap-2">
           {can('guests.edit') && (
-            <Button variant="outline" size="sm" onClick={() => setDialog('answer')}>
-              {answered ? 'Изменить ответ' : 'Ответить за гостей'}
-              <span className="sr-only">: {household.householdName}</span>
+            <Button
+              variant="outline"
+              size="sm"
+              aria-label={`${answerLabel}: ${household.householdName}`}
+              onClick={() => setDialog('answer')}
+            >
+              {answerLabel}
             </Button>
           )}
           {answered && (
-            <Button variant="ghost" size="sm" onClick={() => setDialog('history')}>
+            <Button
+              variant="ghost"
+              size="sm"
+              aria-label={`История: ${household.householdName}`}
+              onClick={() => setDialog('history')}
+            >
               История
-              <span className="sr-only">: {household.householdName}</span>
             </Button>
           )}
         </div>

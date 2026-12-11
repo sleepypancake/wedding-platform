@@ -24,7 +24,7 @@ import {
   type FormInvitation,
   type FormState,
 } from '@wedding/site-kit';
-import { useId, useMemo, useState } from 'react';
+import { useId, useState } from 'react';
 import { apiClient } from '@/api';
 import { CONTENT_CLASS, FormDialog, WIDE_CLASS } from '@/components/dialogs';
 import { EmptyState } from '@/components/empty-state';
@@ -67,10 +67,9 @@ export function RsvpAnswerDialog({
   const { wedding } = useWedding();
   const weddingId = wedding.id;
   const queryClient = useQueryClient();
-  const invitation = useMemo(
-    () => toFormInvitation(household, overview.questions),
-    [household, overview.questions],
-  );
+  // Окно работает с семьёй и анкетой на момент открытия: «Ответы» могут перечитаться, пока оно
+  // открыто (возврат в окно браузера, неудачная отправка), а форма должна совпадать с полями
+  const [invitation] = useState(() => toFormInvitation(household, overview.questions));
   const [form, setForm] = useState(() => createFormState(invitation));
   // ошибки показываются после первой попытки сохранить и дальше обновляются на ходу
   const [tried, setTried] = useState(false);
@@ -417,8 +416,9 @@ function HistoryList({
               </p>
             )}
             <ul className="list-disc pl-5 break-words">
-              {item.changes.map((change) => (
-                <li key={change}>{change}</li>
+              {item.changes.map((change, index) => (
+                // одинаковые строки возможны: два удалённых гостя подписываются одинаково
+                <li key={index}>{change}</li>
               ))}
             </ul>
           </li>

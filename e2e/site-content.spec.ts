@@ -5,7 +5,9 @@ import { collectErrors, signIn, solidPng } from './helpers';
 
 // Наполнение сайта из админки (план site-content): администратор подключает сайт, пара
 // заполняет разделы и публикует, сайт dolce-vita на живом API показывает опубликованное.
-// Один сценарий по шагам: входы в админку ограничены по частоте.
+// Затем RSVP (план rsvp-site): гость отвечает в блоке на главной по личной ссылке, пара —
+// из админки после срока, история показывает обе правки. Сценарии идут по порядку: входы
+// в админку ограничены по частоте, поэтому у каждого — один вход.
 
 test.describe.configure({ mode: 'serial' });
 
@@ -34,6 +36,12 @@ test('администратор подключает сайт с дизайно
   await openSite(page, ADMIN_EMAIL);
   await page.getByRole('button', { name: 'Создать сайт' }).click();
   await expect(page.getByRole('heading', { name: 'Приветствие' })).toBeVisible();
+
+  // адрес сайта попадает в ссылки приглашений (сценарий RSVP ниже)
+  await page.goto(`${ADMIN_URL}/weddings/${SITE_WEDDING.id}`);
+  await page.getByLabel('Адрес сайта', { exact: true }).fill(DOLCE_LIVE_URL);
+  await page.getByRole('button', { name: 'Сохранить адрес и языки сайта' }).click();
+  await expect(page.getByText(`Адрес сайта: ${DOLCE_LIVE_URL}`)).toBeVisible();
 });
 
 test('пара заполняет разделы, публикует и видит сайт гостей', async ({
@@ -175,11 +183,177 @@ test('пара заполняет разделы, публикует и види
     ).toBe(0);
   });
 
+  expect(errors).toEqual([]);
+});
+
+// ---- RSVP на сайте (план rsvp-site) ----
+
+const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+
+// снимок окна — после анимации открытия, иначе окно выходит полупрозрачным
+async function settledScreenshot(page: Page, path: string) {
+  await page.waitForFunction(() =>
+    document.getAnimations().every((animation) => animation.playState !== 'running'),
+  );
+  await page.screenshot({ path });
+}
+
+async function expectNoSidewaysScroll(page: Page) {
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
+  ).toBeLessThanOrEqual(0);
+}
+
+test('RSVP: гость отвечает на главной по ссылке, пара — из админки после срока, история', async ({
+  page,
+  browser,
+}, testInfo) => {
+  test.setTimeout(120_000);
+  const errors = collectErrors(page);
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], {
+    origin: ADMIN_URL,
+  });
+  await openSite(page, COUPLE_EMAIL);
+  const wedding = `${ADMIN_URL}/weddings/${SITE_WEDDING.id}`;
+
+  const link = await test.step('семья и приглашение', async () => {
+    await page.goto(`${wedding}/guests`);
+    await button(page, 'Добавить семью').click();
+    const person = (number: number) => page.getByRole('group', { name: `Гость ${number}` });
+    await person(1).getByLabel('Имя').fill('Ольга');
+    await person(2).getByLabel('Имя').fill('Пётр');
+    await page.getByLabel('Название семьи').fill('Беловы');
+    await page.getByRole('dialog').getByRole('button', { name: 'Добавить', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Беловы' })).toBeVisible();
+
+    await page.goto(`${wedding}/invitations`);
+    await button(page, 'Создать приглашения для всех семей').click();
+    await button(page, 'Скопировать ссылку: Беловы').click();
+    await expect(page.getByText('Ссылка скопирована: Беловы')).toBeVisible();
+    return page.evaluate(() => navigator.clipboard.readText());
+  });
+  expect(link).toMatch(new RegExp(`^${DOLCE_LIVE_URL}/invite#[\\w-]{43}$`));
+
+  const guestContext = await browser.newContext({
+    locale: 'ru-RU',
+    viewport: { width: 375, height: 800 },
+  });
+  const guest = await guestContext.newPage();
+  const guestErrors = collectErrors(guest);
+  const family = (name: string) => guest.locator('#rsvp').getByRole('group', { name });
+
+  await test.step('гость открывает ссылку: главная с блоком своей семьи', async () => {
+    // один переход: повторный goto на тот же путь с другим фрагментом страницу не перезагружает
+    await guest.goto(link);
+    await expect(guest.getByText('Беловы, мы ждём вас!')).toBeVisible({ timeout: 15_000 });
+    // язык браузера — основной язык свадьбы: адрес без языка, как у `/`; токена в адресе нет
+    await expect(guest).toHaveURL(`${DOLCE_LIVE_URL}/invite`);
+    await expect(guest.getByRole('heading', { level: 1 })).toHaveText(/Анна\s*и Пётр/);
+    await expect(guest.locator('#rsvp')).toBeInViewport();
+  });
+
+  await test.step('гость отвечает и правит ответ', async () => {
+    await family('Ольга').getByRole('radio', { name: 'С радостью!' }).check();
+    await family('Пётр').getByRole('radio', { name: 'С радостью!' }).check();
+    await guest.getByRole('button', { name: /Подтвердить присутствие/ }).click();
+    await expect(guest.getByRole('heading', { name: 'Спасибо, ответ сохранён' })).toBeVisible();
+
+    await guest.getByRole('button', { name: 'Изменить ответ' }).click();
+    await family('Пётр').getByRole('radio', { name: 'Не получится' }).check();
+    await guest.getByRole('button', { name: /Подтвердить присутствие/ }).click();
+    await expect(guest.getByRole('heading', { name: 'Спасибо, ответ сохранён' })).toBeVisible();
+    await expect(guest.locator('#rsvp li').filter({ hasText: 'Пётр' })).toContainText(
+      'Не получится',
+    );
+  });
+
+  await test.step('после перезагрузки ответ виден; ширина 320, 375 и 1280 без прокрутки вбок', async () => {
+    for (const width of [320, 375, 1280]) {
+      await guest.setViewportSize({ width, height: 800 });
+      await guest.reload();
+      await expect(guest.getByRole('heading', { name: 'Спасибо, ответ сохранён' })).toBeVisible();
+      await expectNoSidewaysScroll(guest);
+    }
+  });
+
+  await test.step('без личной ссылки блок подсказывает, где ответить', async () => {
+    const stranger = await browser.newContext({ locale: 'ru-RU' });
+    const strangerPage = await stranger.newPage();
+    await strangerPage.goto(`${DOLCE_LIVE_URL}/ru#rsvp`);
+    await expect(
+      strangerPage.getByText('Ответить можно по личной ссылке из приглашения.'),
+    ).toBeVisible();
+    await stranger.close();
+  });
+
+  await test.step('срок ответа прошёл: гость только смотрит ответ', async () => {
+    await page.goto(wedding);
+    await page.getByLabel('Срок ответа гостей').fill('2026-01-10T12:00');
+    await button(page, 'Сохранить').click();
+    await expect(page.getByRole('status').filter({ hasText: 'Сохранено' })).toBeVisible();
+
+    await guest.reload();
+    await expect(guest.locator('#rsvp').getByRole('note')).toContainText('Срок ответа прошёл');
+    await expect(guest.getByRole('button', { name: 'Изменить ответ' })).toHaveCount(0);
+  });
+
+  await test.step('пара отвечает за гостей после срока', async () => {
+    await page.goto(`${wedding}/responses`);
+    await button(page, 'Изменить ответ: Беловы').click();
+    const dialog = page.getByRole('dialog', { name: 'Изменить ответ' });
+    await expect(dialog.getByText('Срок ответа прошёл, гости ответ уже не меняют.')).toBeVisible();
+    await settledScreenshot(page, testInfo.outputPath('admin-rsvp-answer-desktop.png'));
+    await dialog
+      .getByRole('group', { name: 'Пётр' })
+      .getByRole('radio', { name: 'Придёт', exact: true })
+      .check();
+    await dialog.getByRole('button', { name: 'Сохранить ответ' }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(page.getByRole('listitem').filter({ hasText: /^Пётр:/ })).toHaveText(
+      'Пётр: придёт',
+    );
+
+    await guest.reload();
+    await expect(guest.locator('#rsvp li').filter({ hasText: 'Пётр' })).toContainText(
+      'С радостью!',
+    );
+  });
+
+  await test.step('история: правки гостя и пары с автором', async () => {
+    await button(page, 'История: Беловы').click();
+    const versions = page
+      .getByRole('dialog', { name: 'История ответа' })
+      .getByRole('list', { name: 'Версии ответа' })
+      .locator(':scope > li');
+    await expect(versions).toHaveCount(3);
+    await expect(versions.nth(0)).toContainText(COUPLE_EMAIL);
+    await expect(versions.nth(0)).toContainText('Пётр: не придёт → придёт');
+    await expect(versions.nth(1)).toContainText('Гость по ссылке');
+    await expect(versions.nth(1)).toContainText('Пётр: придёт → не придёт');
+    await expect(versions.nth(2)).toContainText('Первый ответ:');
+    await settledScreenshot(page, testInfo.outputPath('admin-rsvp-history-desktop.png'));
+    await page.keyboard.press('Escape');
+
+    // телефон: оба окна помещаются по ширине
+    await page.setViewportSize({ width: 375, height: 812 });
+    await button(page, 'История: Беловы').click();
+    await expect(page.getByRole('dialog', { name: 'История ответа' })).toBeVisible();
+    await settledScreenshot(page, testInfo.outputPath('admin-rsvp-history-phone.png'));
+    await page.keyboard.press('Escape');
+    await button(page, 'Изменить ответ: Беловы').click();
+    await expect(page.getByRole('dialog', { name: 'Изменить ответ' })).toBeVisible();
+    await settledScreenshot(page, testInfo.outputPath('admin-rsvp-answer-phone.png'));
+    await expectNoSidewaysScroll(page);
+    await page.keyboard.press('Escape');
+    await page.setViewportSize({ width: 1280, height: 900 });
+  });
+
   await test.step('снятие с публикации возвращает заглушку', async () => {
+    await page.goto(`${wedding}/site`);
     await page.getByRole('button', { name: 'Снять с публикации' }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Снять с публикации' }).click();
     await expect(page.getByText('Снят с публикации')).toBeVisible();
-    const site = await context.newPage();
+    const site = await page.context().newPage();
     await expect
       .poll(async () => {
         await site.goto(`${DOLCE_LIVE_URL}/ru`);
@@ -189,5 +363,7 @@ test('пара заполняет разделы, публикует и види
     await site.close();
   });
 
+  await guestContext.close();
   expect(errors).toEqual([]);
+  expect(guestErrors).toEqual([]);
 });

@@ -210,10 +210,7 @@ describe('describeHistory', () => {
     const first = version();
     const second = version({ answers: [{ questionId: Q_FOOD, guestId: ANNA, value: 'fish' }] });
     const items = describeHistory(
-      [
-        entry('e2', second, { source: 'ADMIN', author: 'couple@example.test' }),
-        entry('e1', first),
-      ],
+      [entry('e2', second, { source: 'ADMIN', author: 'couple@example.test' }), entry('e1', first)],
       context,
     );
 
